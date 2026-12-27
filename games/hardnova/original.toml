@@ -1,0 +1,5 @@
+# Added to the files of your own copy.
+
+[[add]]
+file = "HARDGAME.DAT"    # the running game; the original starts it from the same file
+from = "HARDGAME.NEW"

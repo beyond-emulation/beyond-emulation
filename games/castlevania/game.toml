@@ -1,0 +1,17 @@
+title = "Castlevania"
+files = "castlevania"
+parts = ["*.EXE", "*.DRV"]
+up = "CEGA"
+settings = """
+[dosbox]
+machine=ega
+"""
+
+[start]
+command = "CEGA.EXE ADL"
+cycles = 4000
+
+[points]
+start = ""
+keys = "game:play/points.play"
+expected = "game:play/points.ticks"

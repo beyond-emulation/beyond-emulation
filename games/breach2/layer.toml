@@ -1,0 +1,55 @@
+theme = {font="font.png", grid=[16,6], first=32, letter=[6,9], advance=7, line=14, pad=5, rule=1, paper=0x0f1d31, heading=0x253b57, ink=0xeff7fe, accent=0x82f2d9}
+
+change = [
+  {name="Readout", kind="panel", on=false, width=186, title="SQUAD", lines=[
+    ">{named.lead}", "Health   {named.hp1}%", "",
+    ">{named.second}", "Health   {named.hp2}%", "",
+    ">{named.third}", "Health   {named.hp3}%"]},
+  {name="New keys", kind="keys", when=["mission=1"], tap=10, bindings=[["w","up"],["a","left"],["s","down"],["d","right"],["up","up"],["left","left"],["down","down"],["right","right"],["e","t"],["space","z"],["f","a"],["q","n"],["tab","p"],["enter","kp5"],["1","d"],["2","s"],["3","w"]], help="Shift + WASD or arrows to walk. Tab plots, Enter goes. E take, Space fire, F arm, Q next."},
+  {name="Save anywhere", kind="slots", save="f8", load="f9", slot="quick", help="Save / load"},
+  {name="Pause", kind="pause", key="f5", help="Pause / resume"},
+  {name="Controls", kind="help", key="f4", title="BREACH 2   /   CONTROLS", help="Help / back"},
+  {name="Squad health", kind="panel", width=186, when=["mission=1"], title="SQUAD              HEALTH", lines=[
+    "?leaderRank:>{leaderName:18} {leaderHealth:3}%",
+    "?marine1Rank:{marine1Name:18} {marine1Health:3}%",
+    "?marine2Rank:{marine2Name:18} {marine2Health:3}%",
+    "?marine3Rank:{marine3Name:18} {marine3Health:3}%",
+    "?marine4Rank:{marine4Name:18} {marine4Health:3}%",
+    "?marine5Rank:{marine5Name:18} {marine5Health:3}%",
+    "?marine6Rank:{marine6Name:18} {marine6Health:3}%",
+    "?marine7Rank:{marine7Name:18} {marine7Health:3}%",
+    "?marine8Rank:{marine8Name:18} {marine8Health:3}%",
+    "?marine9Rank:{marine9Name:18} {marine9Health:3}%"]}]
+
+[fields]
+mission = "BREACH2+32AFE"
+leaderName = "pstr:19:BREACH2+30606>4950"
+leaderRank = "BREACH2+30606>4964"
+leaderHealth = "BREACH2+30606>4966"
+marine1Name = "pstr:19:BREACH2+30606>46C8"
+marine1Rank = "BREACH2+30606>46DC"
+marine1Health = "BREACH2+30606>46DE"
+marine2Name = "pstr:19:BREACH2+30606>4710"
+marine2Rank = "BREACH2+30606>4724"
+marine2Health = "BREACH2+30606>4726"
+marine3Name = "pstr:19:BREACH2+30606>4758"
+marine3Rank = "BREACH2+30606>476C"
+marine3Health = "BREACH2+30606>476E"
+marine4Name = "pstr:19:BREACH2+30606>47A0"
+marine4Rank = "BREACH2+30606>47B4"
+marine4Health = "BREACH2+30606>47B6"
+marine5Name = "pstr:19:BREACH2+30606>47E8"
+marine5Rank = "BREACH2+30606>47FC"
+marine5Health = "BREACH2+30606>47FE"
+marine6Name = "pstr:19:BREACH2+30606>4830"
+marine6Rank = "BREACH2+30606>4844"
+marine6Health = "BREACH2+30606>4846"
+marine7Name = "pstr:19:BREACH2+30606>4878"
+marine7Rank = "BREACH2+30606>488C"
+marine7Health = "BREACH2+30606>488E"
+marine8Name = "pstr:19:BREACH2+30606>48C0"
+marine8Rank = "BREACH2+30606>48D4"
+marine8Health = "BREACH2+30606>48D6"
+marine9Name = "pstr:19:BREACH2+30606>4908"
+marine9Rank = "BREACH2+30606>491C"
+marine9Health = "BREACH2+30606>491E"

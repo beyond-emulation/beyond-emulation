@@ -1,0 +1,37 @@
+click = [135,65]
+key = "f4"
+typing = ["v","b","g","u"]
+slow_ms = 720
+fast_ms = 80
+pause = "f6"
+walk = "left"
+position = ["POCUS+33C3C"]
+min_height = 12
+letters = [[76,44,170,14],[76,60,170,14],[76,76,170,14],[68,118,60,12]]
+[game_click]
+switches = ["Readout"]
+point = [19, 199]
+place = "POCUS+3B186"
+expect = "atlas"
+keys = """
++100 press 1
++1100 press enter
++29000 press n
++200 press e
++200 press m
++200 press o
++200 press enter
++500 press a
++200 press t
++200 press l
++200 press a
++200 press s
++200 press enter
++2500 mark ready
+"""
+[help]
+Pause = "F6 pauses and resumes, including while steering."
+"Save anywhere" = "F8 saves and F9 loads, including after closing."
+"New keys" = "WASD or arrows. In harbour Space/J or pad A gives full ahead and left Ctrl/K or pad B full astern. Home or pad X centres both. Right Ctrl with arrows operates the thruster."
+Controls = "F4 or click the player count question to see controls."
+

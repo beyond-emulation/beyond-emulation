@@ -1,0 +1,30 @@
+title = "Wizardry I"
+width = 1280
+height = 960
+aspect = [4, 3]
+scaling = "integer"
+fullscreen = false
+intro = """
++7928 press s
++6600 mark play
+"""
+exercise = """
++3900 press g
++1700 pad b
++1000 press enter
+"""
+
+[pad]
+a = "enter"
+b = "escape"
+x = "s"
+y = "g"
+start = "enter"
+up = "up"
+down = "down"
+left = "left"
+right = "right"
+stick_up = "up"
+stick_down = "down"
+stick_left = "left"
+stick_right = "right"

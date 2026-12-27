@@ -46,6 +46,9 @@ IF IT DOES NOT START
 A window says why; the same words stand in Game\Player\error.txt.
 It has to be allowed to write into its own folder: do not put it into
 "Program Files".
+"Smart App Control blocked an app that may be unsafe": this protection, on in
+some copies of Windows 11, lets nothing through that is new to Windows and not
+signed. While it is on, the game does not run on that PC.
 
 KNOWN FAULTS
 The sharp picture has small flaws: the corners of thin cockpit lines, and things

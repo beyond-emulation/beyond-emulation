@@ -1,0 +1,34 @@
+title = "Wizardry"
+files = "wizardry1"
+parts = ["*.COM"]
+up = "WIZ1"
+settings = """
+[dosbox]
+machine=cga
+memsize=1
+[cpu]
+core=normal
+cputype=8086
+"""
+
+[start]
+command = "wiz1"
+cycles = 1000
+
+[points]
+start = ""
+keys = "game:fixes/kandi-points.play"
+expected = "game:fixes/kandi-points.ticks"
+
+[script]
+file = "WIZ1.DSK"
+interpreter = ["31800+4000"]
+routines = [
+  "00E00+19E6", "02800+0310", "02C00+1222", "04000+0BD8", "04C00+0A74", "05800+1C58", "07600+1A40", "09200+15D0",
+  "0A800+16F8", "0C000+1196", "0D200+13E4", "0E600+14AA", "0FC00+17E0", "11400+1604", "12C00+2046", "14E00+195C",
+]
+within = "WIZ1+00810+10000"
+fetch = "318E7"
+position = "ds:si"
+loaded = ["34297"]
+index = { at = "3499D", entry = "ss:sp", table = "ss:sp+2", into = "ds", size = "ds:si", unit = 2 }

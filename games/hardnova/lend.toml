@@ -1,0 +1,37 @@
+[stars]
+on = false
+numbers = [["SPACE:0192:0804", "5E", "7E"]]
+
+[[stars.tables]]
+first = "SPACE+00F45"
+bytes = 2
+old = 48
+lent = ["0A 08", "1E 24", "35 0F", "48 2C", "5B 06", "6D 31", "7F 1B", "12 37", "29 1D", "3F 33", "52 14", "66 28", "79 0B", "17 2F", "44 02", "5F 1F"]
+rules = [
+  { at = "SPACE:0192:0806", address = "ds:bx+f45", back = "SPACE:0192:080A" },
+  { at = "SPACE:0192:081C", address = "ds:bx+f46", back = "SPACE:0192:0820" },
+]
+
+[skill]
+on = false
+numbers = [
+  ["INDOOR:02A6:11EE", "11", "12"],
+  ["INDOOR:02A6:1B09", "11", "12"],
+  ["INDOOR+00AC8", "51", "52"],
+]
+
+[[skill.tables]]
+first = "INDOOR+00E4A"
+old = 17
+lent = ["Endurance:*"]
+rules = [{ at = "GRAFX:010F:09CA", entry = "ah", address = "es:di" }]
+
+[[skill.tables]]
+first = "MERC+00A40"
+bytes = 2
+old = 17
+lent = 1
+records = 16
+apart = 192
+room = "MERC+00A62"
+saved = true

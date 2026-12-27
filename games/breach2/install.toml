@@ -1,0 +1,16 @@
+click = [470,20]
+key = "f4"
+typing = ["v","g","i","h"]
+slow_ms = 720
+fast_ms = 80
+pause = "f5"
+walk = "down"
+position = ["BREACH2+30698"]
+min_height = 12
+letters = [[11,61,236,9],[11,71,236,9],[11,81,236,9],[312,62,162,9]]
+[help]
+"Save anywhere" = "Save with F8 and load with F9, including after closing. The Game menu shares this slot."
+"New keys" = "During missions hold Shift or LB with arrows, WASD or the pad to face and walk. Tab or Back plots a path. Enter or Start follows it. Space or A fires, E or B takes, F or X arms, U or Y uses, Q or RB selects the next marine. 1 drops, 2 uses a shaft and 3 scales."
+"Squad health" = "See every marine and health percentage to the right during a mission."
+Pause = "F5 pauses and resumes."
+Controls = "F4 shows controls. Click the Help label on the deployment screen for the same list."

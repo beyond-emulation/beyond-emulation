@@ -1,0 +1,11 @@
+title = "Castlevania"
+width = 1280
+height = 960
+aspect = [4, 3]
+scaling = "smooth"
+intro = "+0 press enter\n+2500 mark show\n+0 press enter\n+1100 mark play"
+show_ms = 2200
+exercise = "+100 press down\n+700 press enter\n+1300 press enter\n+7500 pad stick_right 1800\n+500 press left 700\n+500 pad a 300\n+500 press right 2400\n+500 press space\n+1200 press enter"
+pad = { a="space", b="leftctrl", start="enter", back="escape", up="up", down="down", left="left", right="right", stick_up="up", stick_down="down", stick_left="left", stick_right="right" }
+buttons = [{rect=[8,0,48,8], key="f1", change="Controls"}]
+commands = [["Save anywhere","Save game   F8","f8"],["Save anywhere","Load game   F9","f9"]]

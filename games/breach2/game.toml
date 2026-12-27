@@ -1,0 +1,13 @@
+title = "Breach 2"
+files = "breach2"
+parts = ["*.EXE", "BREACH2.ALB"]
+up = "BREACH2"
+
+[start]
+command = "BREACH2.EXE"
+cycles = 12000
+
+[points]
+start = ""
+keys = "game:play/points.play"
+expected = "game:play/points.ticks"

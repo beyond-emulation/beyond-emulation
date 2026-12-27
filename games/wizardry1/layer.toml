@@ -1,0 +1,13 @@
+[[change]]
+name = "KANDI"
+kind = "number"
+place = "WIZ1.DSK+106BA"
+old = [161, 4]
+new = [93, 7]
+
+[[change]]
+name = "Raising the dead"
+kind = "number"
+place = "WIZ1.DSK+1047A"
+old = [7]
+new = [6]

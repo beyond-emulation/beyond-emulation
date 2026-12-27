@@ -1,0 +1,12 @@
+title = "Ports of Call"
+width = 1280
+height = 960
+aspect = [4,3]
+scaling = "smooth"
+fullscreen = false
+intro = "+1200 press 1\n+300 press enter\n+5600 mark show\n+14000 press n\n+28500 press n\n+950 press enter\n+1600 press 1\n+500 press enter\n+28250 press enter\n+31300 mark play"
+show_ms = 2600
+exercise = "+500 pad stick_left\n+1000 pad start\n+28900 press n\n+100 press e\n+100 press m\n+100 press o\n+100 press enter\n+400 press b\n+100 press l\n+100 press u\n+100 press e\n+100 press enter\n+400 press enter\n+1400 press enter\n+1700 press enter\n+1700 press enter\n+2700 press 2\n+1000 press 1\n+1200 press i\n+1150 press 4\n+2200 press enter\n+950 press enter\n+1100 press enter\n+1000 press 3\n+1000 press 1\n+1800 press 1\n+27900 press 1\n+44200 press 3\n+1900 press 3\n+1000 press t\n+100 press i\n+100 press d\n+100 press e\n+100 press enter\n+400 press enter\n+1200 press enter\n+1600 press enter\n+1200 press enter\n+1400 press enter\n+2200 press 2\n+1000 press 1\n+1200 press i\n+1150 press 4\n+1100 press enter\n+950 press enter\n+1100 press enter\n+1000 press space\n+12200 press 3\n+1100 press 5\n+800 press enter\n+1200 press enter\n+9600 press 1\n+7900 pad left 2000\n+600 pad a 2000"
+pad = {a="space", b="leftctrl", x="home", start="enter", back="escape", up="up", down="down", left="left", right="right", stick_up="up", stick_down="down", stick_left="left", stick_right="right"}
+buttons = [{rect=[60,40,200,61], key="f4", change="Controls"}]
+commands = [["Save anywhere","Save game   F8","f8"],["Save anywhere","Load game   F9","f9"]]

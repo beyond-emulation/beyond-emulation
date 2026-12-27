@@ -9,6 +9,11 @@ You need your own copy of the original DOS game. We do not provide one and we do
 | Game | Edition we know | Files | Main program |
 |---|---|---|---|
 | Flames of Freedom (Midwinter II) | English, DOS | 231 | `FLAMES.EXE`, 555,712 bytes |
+| Hard Nova | English, DOS, set up for VGA and AdLib | 69 | `MERC.EXE`, 44,920 bytes |
+| Breach 2 | English, DOS, version 2.0 | 19 | `BREACH2.EXE`, 105,775 bytes |
+| Ports of Call | English, DOS, the authors' free version 2.01 | 8 | `POCUS.EXE`, 111,609 bytes |
+| Castlevania | English, DOS, the program for EGA | 138 | `CEGA.EXE`, 116,301 bytes |
+| Wizardry: Proving Grounds of the Mad Overlord | English, DOS, from the CD "The Ultimate Wizardry Archives" of 1998 | 2 | `WIZ1.COM`, 1,808 bytes |
 
 More about editions and copies: [docs/YOUR-COPY.md](docs/YOUR-COPY.md).
 

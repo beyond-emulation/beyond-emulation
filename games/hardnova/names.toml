@@ -1,0 +1,30 @@
+[display]
+description = "{named.leader} {named.health} HP | {named.partner} {named.partner_health} HP | {named.credits} credits | {named.room}"
+panel = "Readout"
+
+[fields.leader]
+place = "MERC+00A00"
+kind = "pascal"
+width = 5
+
+[fields.health]
+place = "MERC+00A26"
+width = 2
+
+[fields.partner]
+place = "MERC+00D00"
+kind = "pascal"
+width = 11
+
+[fields.partner_health]
+place = "MERC+00D26"
+width = 2
+
+[fields.credits]
+place = "MERC+00A3C"
+width = 4
+
+[fields.room]
+place = "INDOOR+0259A"
+table = "MERC+05E10"
+width = 2

@@ -1,0 +1,68 @@
+title = "Hard Nova"
+width = 1280
+height = 960
+dots = [320, 200]
+aspect = [4, 3]
+scaling = "integer"
+fullscreen = false
+buttons = [
+  { rect = [320, 101, 108, 10], key = "tab" },
+  { rect = [320, 111, 108, 10], key = "p" },
+  { rect = [320, 121, 108, 10], key = "pause" },
+  { rect = [320, 151, 108, 10], key = "f8" },
+  { rect = [320, 161, 108, 10], key = "f9" },
+  { rect = [320, 181, 108, 10], key = "f12" },
+]
+intro = """
+~200 type space
+~200 type space
++3000 mark play
+"""
+probe = ["a", "space"]
+exercise = """
++500 type enter
+~200 type a
+~200 type a
++15000 type space
++10000 type space
++20000 type a
++6000 pad stick_down 2500
++1000 press up 2500
++1000 press right 2000
++1000 press left 2000
++700 press right
++700 press right
++17000 press tab
++4000 press down 1000
++1000 press right 500
++9000 press tab
++1000 press down 2000
++500 press up 2000
++1000 pad start
++1000 press enter
++1000 press enter
++1000 press f1
++3000 press 2
++3000 press escape
++1000 press f2
++3000 press escape
++2000 press f10
++12000 press a
++4000 press a
+"""
+
+[pad]
+a = "space"
+b = "escape"
+x = "a"
+y = "tab"
+start = "enter"
+back = "f10"
+up = "up"
+down = "down"
+left = "left"
+right = "right"
+stick_up = "up"
+stick_down = "down"
+stick_left = "left"
+stick_right = "right"

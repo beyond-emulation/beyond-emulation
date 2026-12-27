@@ -2,7 +2,7 @@
 
 ## Build and run
 - `cargo build --release` in the folder of this repository, then `target/release/port.exe` from there. One crate: `-p <crate>`.
-- `port install GAME --to FOLDER --without "Sharp picture" --without "Voice" --check` omits the named switches and any switches that require them. Repeat `--without NAME` as needed. They stay off when opening older saves. Reinstalling keeps `Player`, including `settings.toml` with the last window position, size, maximized and full-screen states.
+- `port install GAME --to FOLDER --without "Sharp picture" --check` omits the named switches and any switches that require them. Repeat `--without NAME` as needed. They stay off when opening older saves. Reinstalling keeps `Player`, including `settings.toml` with the last window position, size, maximized and full-screen states.
 - The first window uses the Castlevania measurement of 1710 × 1237 at 540,451 on 5120 × 2160. Other games use their picture and panel proportions, preferring a clean scale within 3% of that height. The shares scale with the monitor. A missing monitor falls back to the first placement.
 - `--check` runs an isolated copy on a hidden desktop with muted audio. It measures the first window, moves and resizes it, then checks both measurements after reopening. Wizardry I uses its keyboard controls for the input check.
 - `port run <game> --points`: the game with every change switched off against the comparison points of its `[points]`, and again from a moment in a fresh process (10 s for Hard Nova). Run it after every change that touches a session.

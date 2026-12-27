@@ -13,8 +13,13 @@ On top of the running game lie additions: today's keys, mouse and gamepad, a pac
 | Game | From | What is added |
 |---|---|---|
 | Flames of Freedom (Midwinter II) | Maelstrom Games, MicroProse, 1991 | The same few keys, mouse or gamepad in all 22 ways of moving; aiming and firing with the mouse; the 3D world drawn sharp and smooth at the size of the window; pace, pause, saving anywhere; eleven repairs |
+| Hard Nova | Malibu Interactive, Electronic Arts, 1990 | Arrow keys or gamepad to walk, turn and fly; a key that holds time while you think; pace, pause, saving anywhere; position, money and keys beside the picture; one repair |
+| Breach 2 | Omnitrend Software, Mindcraft, 1990 | Every order of a mission on one key or pad button; the health of each marine beside the picture; pause, saving anywhere |
+| Ports of Call | Rolf-Dieter Klein, Martin Ulrich, 1998 | WASD, arrow keys or gamepad in the harbour, full ahead and full astern on one key each; pause, also while steering; saving anywhere |
+| Castlevania | Distinctive Software, Konami, 1990 | Arrow keys, WASD or gamepad, whip and jump on one key each; pause, saving anywhere; two repairs |
+| Wizardry: Proving Grounds of the Mad Overlord | Sir-Tech, 1981 | Two repairs: the spell KANDI finds a lost companion, and a companion lost while being raised from the dead is shown as lost |
 
-*Flames of Freedom* is the first game here: a 3D game, with every way of moving and every weapon on the same few keys, mouse or gamepad. Five smaller games run on the same program and follow.
+*Flames of Freedom* is the furthest along: a 3D game, with every way of moving and every weapon on the same few keys, mouse or gamepad.
 
 ## Try it
 
@@ -33,6 +38,8 @@ python make.py flames --copy "D:\old games\flames"
 It checks your copy file by file, fetches the public sources of the core and builds it, builds the program, and puts a playable folder into `made/flames`. Start `Play.exe` there. Your copy is only read.
 
 In *Flames of Freedom* W and S drive the Jeep you begin in, A and D steer, and F11 shows every key.
+
+For another game, put its name in place of `flames`: `hardnova`, `breach2`, `portsofcall`, `castlevania`, `wizardry1`.
 
 The first time takes about ten minutes on a fast PC with a fast line, longer on others. The window counts seven steps for the core; in the first one nothing moves while 1.2 GB are fetched. Lines that begin with "warning" do no harm. It is finished when the last line says "Done. Start" and the place of `Play.exe`.
 

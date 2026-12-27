@@ -1,0 +1,7 @@
+[[cheat]]
+name = "Five lives"
+sentence = "New games begin with five lives instead of three."
+place = "CEGA+64EC"
+instruction = [199, 6, 244, 192]
+old = 3
+new = 5

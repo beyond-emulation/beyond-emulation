@@ -1,0 +1,13 @@
+title = "Ports of Call"
+files = "portsofcall"
+parts = ["*.EXE"]
+up = "POCUS"
+
+[start]
+command = "POCUS.EXE"
+cycles = 12000
+
+[points]
+start = ""
+keys = "game:play/points.play"
+expected = "game:play/points.ticks"

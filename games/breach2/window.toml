@@ -1,0 +1,12 @@
+title = "Breach 2"
+width = 1440
+height = 1080
+aspect = [4,3]
+scaling = "smooth"
+fullscreen = false
+intro = "+26000 mark show\n+1000 press enter 80\n+7000 mark play"
+show_ms = 3500
+exercise = "+300 pad down\n+300 pad down\n+300 press tab\n+300 press m\n+800 press s\n+300 press i\n+300 press x\n+300 press enter\n+500 press b\n+2500 press p\n+4500 press f6\n+300 press o\n+300 pad b\n+300 pad up\n+300 pad back\n+300 pad right\n+300 pad start\n+900 press e\n+300 press d\n+300 press tab\n+300 press kp9\n+300 press enter\n+900 pad y\n+300 pad down\n+300 pad y\n+700 press d\n+300 press d\n+300 press d\n+300 press d\n+300 press d\n+300 press s\n+300 press s\n+300 press s\n+600 pad a\n+3000 pad rb\n+800 pad back\n+300 press kp9\n+300 press kp9\n+300 press kp9\n+300 pad right\n+300 pad start\n+2000 pad x\n+500 press r\n+500 press o"
+pad = {a="space", b="e", x="f", y="u", lb="leftshift", rb="q", start="enter", back="tab", up="up", down="down", left="left", right="right", stick_up="up", stick_down="down", stick_left="left", stick_right="right"}
+buttons = [{rect=[447,12,67,15],key="f4",change="Controls"}]
+commands = [["Save anywhere","Save game   F8","f8"],["Save anywhere","Load game   F9","f9"]]

@@ -1,0 +1,23 @@
+[display]
+description = "{named.company} | ${named.money}k | Fleet {named.fleet} | {named.ship}"
+panel = "Readout"
+
+[fields.company]
+place = "POCUS+3B186"
+kind = "ascii"
+width = 10
+
+[fields.money]
+place = "POCUS+3B196"
+width = 4
+
+[fields.fleet]
+place = "POCUS+3B1BC"
+kind = "chain"
+width = 4
+
+[fields.ship]
+place = "POCUS+3B1BC"
+kind = "ascii"
+offset = 4
+width = 4

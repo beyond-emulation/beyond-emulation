@@ -1,0 +1,222 @@
+[fields]
+mode = "MERC+84C"
+busy = "MERC+84E"
+event = "byte:MERC+858"
+waiting = "MERC+840"
+passes = "MERC+36FC"
+x = "MERC+A14"
+y = "MERC+A16"
+facing = "MERC+A18"
+blocked = "INDOOR+2574"
+dialog = "INDOOR+2576"
+moving = "INDOOR+2584"
+page = "INDOOR+25C6"
+menu = "DUME+124B"
+command = "byte:INDOOR+293D@event"
+handler = "INDOOR+28DD@command"
+drive = "byte:OUTDOOR+1262@event"
+action = "OUTDOOR+122C@drive"
+order = "byte:SPACE+160B@event"
+flight = "SPACE+15C9@order"
+speed = "MERC+6AFA"
+lock = "MERC+6B00"
+head = "MERC+6B02"
+height = "MERC+6B08"
+east = "MERC+6B04"
+north = "MERC+6B06"
+fuel = "MERC+6AF8"
+cash = "long:MERC+A3C"
+other_x = "MERC+6B14"
+other_y = "MERC+6B16"
+target = "OUTDOOR+416"
+display = "OUTDOOR+41A"
+
+[bench]
+file = "HARDGAME.DAT"
+mode = "mode"
+valid = ["busy=0"]
+pages = { 0 = "page", 5 = "menu" }
+groups = { 0 = ["directions", "profiles"], 1 = ["hover"] }
+columns = ["speed","head","height","east","north","fuel","other_x","other_y","target","display"]
+peek = "HN_PEEK"
+dump = 0xA0000
+limit = 900000
+scale = [4,5]
+
+[theme]
+font = "font.png"
+grid = [16,6]
+first = 32
+letter = [5,6]
+advance = 6
+line = 10
+pad = 6
+rule = 1
+paper = 0x111926
+heading = 0x243552
+ink = 0xe7eef6
+accent = 0xf6c767
+
+[[change]]
+name = "freeze"
+kind = "pause"
+key = "pause"
+help = "Stop or resume everything"
+
+[[change]]
+name = "pace"
+kind = "speed"
+key = "f11"
+rates = [2.0, 0.5, 1.0]
+help = "Double / half / normal speed"
+
+[[change]]
+name = "quick"
+kind = "slots"
+save = "f8"
+load = "f9"
+slot = "quick"
+help = "Save / load quick slot"
+
+[[change]]
+name = "foot"
+kind = "hold"
+key = "tab"
+when = ["mode=0"]
+available = ["busy=0"]
+help = "On foot - hold or release time"
+rules = [
+  { at="INDOOR:2A6:03C6", jump="INDOOR:2A6:03E2" },
+  { at="INDOOR:2A6:044D", jump="INDOOR:2A6:0450" },
+  { at="INDOOR:2A6:0459", jump="INDOOR:2A6:045C" },
+  { at="INDOOR:2A6:3EE3", when=["waiting=1","command!=0x32","handler=0x3F7B..0x3FD8|0x40A5|0x40AE"], unless=["blocked!=0","dialog=0"], set=["waiting",0] },
+  { at="INDOOR:2A6:40A1" }, { at="INDOOR:2A6:2F1D" }, { at="INDOOR:2A6:0472" },
+  { at="GRAFX:10F:0B05" }, { at="GRAFX:10F:017F" }, { at="GRAFX:10F:021A" },
+  { at="GRAFX:10F:0F05" }, { at="GRAFX:10F:14CD" }, { at="GRAFX:10F:14FD" },
+  { at="GRAFX:10F:1482" }, { at="GRAFX:10F:0718" }, { at="GRAFX:10F:0015" },
+  { at="GRAFX:10F:0037" }, { at="GRAFX:10F:0130" }, { at="GRAFX:10F:0335" },
+  { at="GRAFX:10F:1997" }, { at="MERC:A6D:0671" }, { at="MERC:A6D:043F" },
+  { at="DUME:14A:0866" }, { at="DUME:14A:0C03" },
+]
+
+[[change]]
+name = "hover"
+kind = "hold"
+key = "p"
+when = ["mode=1"]
+available = ["busy=0"]
+help = "Hover - stop or restore speed"
+block = ["enter"]
+throttle = { value="speed", words=[0x29,0x21,0x40,0x23], delay=125, ready=["lock=0..9"] }
+rules = [
+  { at="OUTDOOR:14C:0252", set=["passes",1] },
+  { at="OUTDOOR:14C:0340", jump="OUTDOOR:14C:0343" },
+  { at="OUTDOOR:14C:10BD", when=["waiting=1","action=0x11B0"], set=["waiting",0] },
+  { at="OUTDOOR:14C:0370" }, { at="OUTDOOR:14C:024E" },
+]
+
+[[change]]
+name = "space"
+kind = "hold"
+key = "p"
+when = ["mode=3"]
+available = ["busy=0"]
+suspend = ["mode=7"]
+help = "Space - hold or release time"
+rules = [
+  { at="SPACE:192:0221", set=["passes",1], jump="SPACE:192:0239" },
+  { at="SPACE:192:026D", jump="SPACE:192:0270" },
+  { at="SPACE:192:3201", when=["waiting=1","order!=0x42","flight=0x323A..0x32F9"], set=["waiting",0] },
+  { at="SPACE:192:0276" }, { at="SPACE:192:1521" },
+]
+
+[[change]]
+name = "directions"
+kind = "steer"
+when = ["mode=0","busy=0","page=0..65535"]
+unless = ["blocked!=0","dialog=0"]
+directions = [["up","kp8"],["right","kp6"],["down","kp2"],["left","kp4"]]
+facing = "facing"
+unit = 2
+forward = 0x4800
+left = 0x4B00
+right = 0x4D00
+delay = 77
+ready = ["moving=0"]
+stopped_by = "foot"
+help = "Walk"
+
+[[change]]
+name = "profiles"
+kind = "type"
+when = ["mode=0","busy=0","page=0..65535"]
+unless = ["blocked!=0","dialog=0"]
+bindings = [
+  { key="1", modifiers=["leftshift","rightshift"], words=[0x3B00] },
+  { key="2", modifiers=["leftshift","rightshift"], words=[0x3C00] },
+  { key="3", modifiers=["leftshift","rightshift"], words=[0x3D00] },
+  { key="4", modifiers=["leftshift","rightshift"], words=[0x3E00] },
+  { key="escape", when=["page=10"], words=[0x3B00] },
+  { key="escape", when=["page!=0|9|10"], words=[0x4000] },
+]
+help = "Profiles / back"
+
+[[change]]
+name = "instruments"
+kind = "panel"
+width = 108
+title = "HARD NOVA"
+lines = [
+  ">NAVIGATION",
+  "X     {x}",
+  "Y     {y}",
+  "FACE  {facing}",
+  "CASH  {cash}",
+  "",
+  ">CONTROLS",
+  "ARROWS   WALK",
+  "TAB      HOLD",
+  "P        SHIP",
+  "PAUSE    FREEZE",
+  "",
+  ">QUICK SLOT",
+  "F8       SAVE",
+  "F9       LOAD",
+  "",
+  "F12      HELP",
+]
+
+[[change]]
+name = "help"
+kind = "help"
+key = "f12"
+title = "CONTROLS"
+help = "Close help"
+
+[[change]]
+name = "Readout"
+kind = "panel"
+on = false
+help = "Crew health, credits and room"
+width = 166
+title = "CREW"
+lines = [
+  ">{named.leader}",
+  "Health   {named.health}",
+  "",
+  ">{named.partner}",
+  "Health   {named.partner_health}",
+  "",
+  ">CREDITS",
+  "{named.credits}",
+  "",
+  ">ROOM",
+  "{named.room}",
+]
+
+[[change]]
+name = "Ariel Auriga"
+kind = "number"
+place = "SPACE:0192:1C1F"
+old = [54, 139, 151, 6, 153, 54, 139, 135, 8, 153, 54, 137, 14, 20, 10, 54, 137, 22, 22, 10, 54, 163, 18, 10, 54, 139, 135, 10, 153, 54, 163, 118, 10, 54, 199, 6, 116, 10, 0, 0, 54, 199, 6, 196, 8, 0, 0, 54, 199, 6, 76, 8, 0, 0, 54, 199, 6, 78, 8, 1, 0, 195]
+new = [227, 57, 54, 139, 151, 6, 153, 54, 139, 135, 8, 153, 54, 137, 14, 20, 10, 54, 137, 22, 22, 10, 54, 163, 18, 10, 54, 139, 135, 10, 153, 54, 163, 118, 10, 54, 131, 38, 116, 10, 0, 54, 199, 6, 196, 8, 0, 0, 102, 54, 199, 6, 76, 8, 0, 0, 1, 0, 195, 233, 211, 11]

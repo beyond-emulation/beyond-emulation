@@ -1,0 +1,88 @@
+[seven]
+on = false
+numbers = [
+  ["WIZ1.DSK+0224D", "06", "07"],
+  ["WIZ1.DSK+0716B", "06", "07"],
+  ["WIZ1.DSK+071A6", "06", "07"],
+  ["WIZ1.DSK+0A5A9", "0A", "0B"],
+  ["WIZ1.DSK+0C375", "02", "01"],
+  ["WIZ1.DSK+0C3A9", "06", "07"],
+  ["WIZ1.DSK+0E4B2", "0F", "0E"],
+  ["WIZ1.DSK+0E4B4", "09", "0A"],
+  ["WIZ1.DSK+0E4C1", "10", "0F"],
+  ["WIZ1.DSK+0E4C3", "09", "0A"],
+  ["WIZ1.DSK+0D3CF", "05", "06"],
+  ["WIZ1.DSK+0D8BE", "06", "07"],
+  ["WIZ1.DSK+0D6C2", "06", "07"],
+  ["WIZ1.DSK+13ECB", "0C", "0E"],
+  ["WIZ1.DSK+162F2", "06", "07"],
+  ["WIZ1.DSK+16417", "10", "0F"],
+  ["WIZ1.DSK+16419", "09", "0A"],
+]
+jumps = [{ at = "WIZ1.DSK+0D8ED", from = 8 }, { at = "WIZ1.DSK+11357", from = 6 }]
+
+[[seven.lists]]
+name = "records"
+start = "ds:[ds:600]+2E0"
+bytes = 208
+old = 6
+lent = 1
+room = "WIZ1+104F0"
+
+[[seven.lists]]
+name = "roster slots"
+start = "ds:[ds:600]+84"
+bytes = 2
+old = 6
+lent = 1
+room = "WIZ1+1069C"
+
+[[seven.lists]]
+name = "slots in a fight"
+places = ["WIZ1.DSK+055D4", "WIZ1.DSK+071D9"]
+bytes = 2
+old = 6
+lent = 1
+room = "WIZ1+106AC"
+
+[[seven.lists]]
+name = "drained"
+places = ["WIZ1.DSK+02F89", "WIZ1.DSK+0418F", "WIZ1.DSK+04321", "WIZ1.DSK+07144", "WIZ1.DSK+0714E", "WIZ1.DSK+07155", "WIZ1.DSK+0715E", "WIZ1.DSK+127F6"]
+cleared = ["WIZ1.DSK+055C0"]
+bytes = 2
+old = 6
+lent = 1
+room = "WIZ1+106BC"
+
+[[seven.lists]]
+name = "items used"
+places = ["WIZ1.DSK+0595E", "WIZ1.DSK+05CAB", "WIZ1.DSK+05E5E", "WIZ1.DSK+05E8E", "WIZ1.DSK+0676B", "WIZ1.DSK+0678D", "WIZ1.DSK+0679D", "WIZ1.DSK+067D1"]
+bytes = 2
+old = 6
+lent = 1
+room = "WIZ1+106CC"
+
+[[seven.lists]]
+name = "items used, by whom"
+places = ["WIZ1.DSK+05CBC", "WIZ1.DSK+05E68", "WIZ1.DSK+05E98", "WIZ1.DSK+0677D", "WIZ1.DSK+067AF", "WIZ1.DSK+067C1", "WIZ1.DSK+067E3", "WIZ1.DSK+067F5"]
+bytes = 2
+old = 6
+lent = 1
+room = "WIZ1+106DC"
+
+[[seven.lists]]
+name = "new order"
+places = ["WIZ1.DSK+0A5CB", "WIZ1.DSK+0A631", "WIZ1.DSK+0A63B", "WIZ1.DSK+0A688", "WIZ1.DSK+0A68E", "WIZ1.DSK+0A6D4", "WIZ1.DSK+0A6DC", "WIZ1.DSK+0A6E1", "WIZ1.DSK+0A6E8"]
+bytes = 2
+old = 6
+lent = 1
+room = "WIZ1+106EC"
+
+[[seven.lists]]
+name = "inspected"
+places = ["WIZ1.DSK+11B28", "WIZ1.DSK+11B4D"]
+cleared = ["WIZ1.DSK+11DCE"]
+bytes = 2
+old = 6
+lent = 1
+room = "WIZ1+106FC"

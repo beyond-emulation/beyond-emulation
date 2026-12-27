@@ -1,0 +1,6 @@
+# Added to the files of your own copy.
+
+[[add]]
+file = "SAVE1.DSK"       # the characters: your own if your copy has them, else those that come with the game
+own = true
+from = "WIZ1.DSK"

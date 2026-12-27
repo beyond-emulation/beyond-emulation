@@ -1,0 +1,7 @@
+[[cheat]]
+name = "Double capital"
+sentence = "Each new company starts with $8 million instead of $4 million."
+place = "POCUS+4C02"
+instruction = [38, 199, 71, 44]
+old = 4000
+new = 8000

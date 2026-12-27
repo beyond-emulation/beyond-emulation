@@ -1,0 +1,8 @@
+# Added to the files of your own copy.
+
+[[add]]
+folder = "GAMES"         # for the games it saves
+
+[[add]]
+file = "register.lic"    # your registration, only if your copy has one
+own = true

@@ -1,0 +1,10 @@
+theme = {font="font.png", grid=[16,6], first=32, letter=[8,10], advance=9, line=13, pad=3, rule=1, paper=0x082435, heading=0x174459, ink=0xf5f5df, accent=0xf5f5df}
+fields = {lastButton="POCUS+33C22", firstX="POCUS+3A61A", firstWidth="POCUS+3A61E"}
+change = [
+  {name="Readout", kind="panel", on=false, width=184, title="COMPANY", lines=[
+    ">{named.company}", "USD {named.money}k", "",
+    ">FLEET   {named.fleet}", "{named.ship}"]},
+  {name="Pause", kind="help", key="f6", title="PAUSED", help="Pause or resume"},
+  {name="Save anywhere", kind="slots", save="f8", load="f9", slot="quick", help="Save / load"},
+  {name="New keys", kind="keys", when=["lastButton=4|28|65535","firstX=131|8|171","firstWidth=18|98|138"], tap=10, bindings=[["w","up"],["s","down"],["a","left"],["d","right"],["up","up"],["down","down"],["left","left"],["right","right"],["j","pageup"],["space","pageup"],["k","pagedown"],["leftctrl","pagedown"]], help="WASD / arrows   Space J ahead   Left Ctrl K astern"},
+  {name="Controls", kind="help", key="f4", title="CONTROLS", help="Help / back   Home centres helm"}]

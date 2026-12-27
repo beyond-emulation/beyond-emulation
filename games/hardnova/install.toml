@@ -1,0 +1,26 @@
+withhold = ["stars", "skill"]
+click = [353, 185]
+key = "f12"
+typing = ["j", "k", "l", "i"]
+slow_ms = 720
+fast_ms = 65
+pause = "tab"
+walk = "right"
+position = ["MERC+A14", "MERC+A16", "MERC+A18"]
+min_height = 12
+letters = [[108, 117, 48, 5], [108, 126, 144, 5], [326, 23, 60, 6]]
+
+[help]
+Readout = "Crew health, credits and room"
+stars = "Extra entries in the star table"
+instruments = "Navigation and controls panel"
+directions = "Arrow keys to turn and walk"
+profiles = "Shift and 1 to 4 for profiles, Esc to go back"
+foot = "Tab to hold time on foot"
+freeze = "Pause to stop or resume everything"
+pace = "F11 for double, half or normal speed"
+quick = "F8 to save, F9 to load"
+hover = "P to stop or restore hover speed"
+space = "P to hold or release time in space"
+help = "F12 for controls"
+"Ariel Auriga" = "An Auriga refuses boarders. In the original you are stuck inside"

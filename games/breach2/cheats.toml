@@ -1,0 +1,7 @@
+[[cheat]]
+name = "Leader ammo"
+sentence = "In new missions the leader starts with 100 rounds instead of 50."
+place = "BREACH2+55AC"
+instruction = [38, 199, 135, 150, 73]
+old = 50
+new = 100

@@ -1,0 +1,18 @@
+click = [26, 4]
+key = "f1"
+typing = ["q", "h", "u", "v"]
+slow_ms = 720
+fast_ms = 80
+pause = "p"
+walk = "right"
+position = ["CEGA+22090", "CEGA+22C10", "CEGA+22C30"]
+min_height = 12
+letters = [[8,0,40,7], [8,8,48,7], [8,16,40,7], [248,0,42,7]]
+
+[help]
+Pause = "P stops or resumes play"
+"Save anywhere" = "F8 saves and F9 loads the quick save"
+"New keys" = "Arrows or WASD move, Space or J whips, Ctrl or K jumps. Pad A whips and B jumps."
+Controls = "Click SCORE or press F1 for controls"
+"Crystal after a boss" = "A beaten boss always leaves its crystal. In the original it can be missing, and you are stuck"
+"Mummies after a restore" = "The Mummies have their full strength. In the original one hit can beat them after a restore"

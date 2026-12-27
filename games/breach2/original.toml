@@ -1,0 +1,5 @@
+# Added to the files of your own copy.
+
+[[add]]
+file = "BREACH2.CFG"     # what the game's own setup writes for VGA and AdLib
+hex = "04 00 03 00 01 00"

@@ -1,0 +1,30 @@
+[display]
+description = "{named.lead} {named.hp1}% | {named.second} {named.hp2}% | {named.third} {named.hp3}%"
+panel = "Readout"
+
+[fields.lead]
+place = "BREACH2+750E6"
+kind = "pascal"
+width = 11
+
+[fields.hp1]
+place = "BREACH2+750FC"
+width = 2
+
+[fields.second]
+place = "BREACH2+74E5E"
+kind = "pascal"
+width = 10
+
+[fields.hp2]
+place = "BREACH2+74E74"
+width = 2
+
+[fields.third]
+place = "BREACH2+74EA6"
+kind = "pascal"
+width = 10
+
+[fields.hp3]
+place = "BREACH2+74EBC"
+width = 2

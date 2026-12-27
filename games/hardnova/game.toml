@@ -1,0 +1,16 @@
+title = "Hard Nova"
+files = "hardnova"
+parts = ["*.EXE"]
+up = "MERC"
+
+[start]
+command = "MERC HMS"
+cycles = 3000
+
+[start.points]
+command = "hardnova"
+
+[points]
+start = "points"
+keys = "points/hardnova/keys.txt"
+expected = "points/hardnova/expected.txt"
