@@ -13,6 +13,8 @@ The core is DOSBox-X, version 2026.12.01, changed and built as a guest of BizHaw
 
 Of the new lines in `dosbox-x.patch` about two in five are Sergio Martin's, word for word; the rest is ours. The complete list of parts with their copyright lines: [../licences/THIRD-PARTY-CORE.md](../licences/THIRD-PARTY-CORE.md).
 
+This is not DOSBox-X. Please do not report faults of this core to the DOSBox-X project or on its Discord; report them here, under "Issues". Most of our changes were written by AI coding agents, and DOSBox-X takes no AI-generated code into its main version ([its rules](https://github.com/joncampbell123/dosbox-x/blob/5ca87b10d73a5d1ed497ce0512f2db7992bcffcb/CODE_OF_CONDUCT.md)).
+
 Left out: the DOS programs that DOSBox-X carries on its drive Z:, because some of them are commercial or come without a licence; its Japanese screen fonts; the tables of the IBM Music Feature card. `without-dos-programs.patch` takes out what calls them, `left-out.txt` names the source files that are not compiled.
 
 The built core as a whole is under version 3 of the GNU General Public License, because parts of DOSBox-X are.

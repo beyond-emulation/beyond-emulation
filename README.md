@@ -43,6 +43,10 @@ Which copies are accepted: [docs/YOUR-COPY.md](docs/YOUR-COPY.md).
 - **The tool**, `port`, is how a game gets there: it runs a game without a window, finds places and numbers in it, tries a change against the unchanged game and compares memory, picture and sound. Its commands: [docs/TOOL.md](docs/TOOL.md).
 - **The player**, `Play.exe`, is the window with the menus.
 
+## This is not DOSBox-X
+
+The core is our own changed copy of DOSBox-X. The people of the DOSBox-X project did not make it and do not support it. Please do not report faults of this program to them or on their Discord. Report them here, under "Issues". Most of our changes were written by AI coding agents, and DOSBox-X takes no AI-generated code into its main version ([its rules](https://github.com/joncampbell123/dosbox-x/blob/5ca87b10d73a5d1ed497ce0512f2db7992bcffcb/CODE_OF_CONDUCT.md)).
+
 ## State
 
 It has run on Windows 11, 64-bit. Not tried yet: Windows 10, Linux, Steam Deck.
