@@ -61,6 +61,9 @@ fn main() {
         Err(e) => {
             let _ = fs::write(root.join("Player/error.txt"), &e);
             eprintln!("play: {e}");
+            if std::env::var_os("PORTKIT_CHECK").is_none() {
+                window::fail(&e);
+            }
             1
         }
     };

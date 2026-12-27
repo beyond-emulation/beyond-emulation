@@ -1,23 +1,29 @@
 mod axes;
 mod bench;
+mod book;
 pub mod cheats;
 mod config;
 mod controls;
 mod fields;
 mod named;
+mod notes;
 mod pace;
 mod paint;
 mod reticle;
+mod way;
 
+use book::{whereabouts, Book, Here};
 use config::{Action, Config};
 use controls::{Control, Flags, Line, Shared};
 use fields::{decimal, Fields};
 use game::{read, write, Game, Offered};
+use session::{Session, World};
 pub use named::{describe, read_name};
 use paint::{Art, Font};
 pub use paint::read_art;
 use std::collections::BTreeMap;
 use std::rc::Rc;
+use way::Chart;
 use toml_edit::{value, Array, ArrayOfTables, Document, Item, Table};
 
 const FILE: &str = "layer.toml";
@@ -72,11 +78,21 @@ fn build(game: &Game, mut cfg: Config) -> Result<Offered, String> {
         }
         spec.validate(&fields).map_err(|e| format!("{}: {e}", spec.name))?;
         help.extend(spec.help_lines().into_iter().map(|(when, text)| Line { change: spec.name.clone(), when, text }));
-        if matches!(spec.action, Action::Help { .. }) {
+        if matches!(spec.action, Action::Help { .. } | Action::Away { .. }) {
             pages.push(spec.name.clone());
         }
     }
     let font = cfg.theme.map(|t| Font::load(game, t)).transpose()?;
+    let mut books = BTreeMap::new();
+    for spec in &cfg.change {
+        let Action::Help { book: files, .. } = &spec.action else { continue };
+        if files.is_empty() {
+            continue;
+        }
+        let book = Book::load(game, files, &mut fields).map_err(|e| format!("{}: {e}", spec.name))?;
+        font.iter().try_for_each(|font| book.fits(font)).map_err(|e| format!("{}: {e}", spec.name))?;
+        books.insert(spec.name.clone(), book);
+    }
     if let Some(font) = &font {
         let titles = cfg.change.iter().filter_map(|spec| match &spec.action {
             Action::Help { title, .. } => Some((&spec.name, title)),
@@ -93,8 +109,20 @@ fn build(game: &Game, mut cfg: Config) -> Result<Offered, String> {
         for (name, text) in titles.chain(says.flatten()).chain(holds.flatten()).chain(help.iter().map(|line| (&line.change, &line.text))) {
             text.lines().try_for_each(|line| font.fits(line)).map_err(|e| format!("{name}: {e}"))?;
         }
+        for spec in &cfg.change {
+            let Action::Notes { notes } = &spec.action else { continue };
+            notes.iter().try_for_each(|note| font.fits(&fields.widest(&note.say))).map_err(|e| format!("{}: {e}", spec.name))?;
+        }
     }
-    let shared = Rc::new(Shared { fields, flags, down: Default::default(), help, pages, font, typing: cfg.typing, typed: Default::default() });
+    let here = books.values_mut().flat_map(|book| std::mem::take(&mut book.here)).collect();
+    let ways: Vec<_> = books.values_mut().flat_map(|book| std::mem::take(&mut book.ways)).collect();
+    let charts = cfg.change.iter().filter_map(|spec| {
+        let (Action::Marks(marks), Some(font)) = (&spec.action, &font) else { return None };
+        let cell = (font.theme.advance, font.theme.letter[1]);
+        Some(Chart { change: spec.name.clone(), when: spec.when.clone(), unless: spec.unless.clone(), marks: marks.clone(), ways: ways.clone(), cell })
+    });
+    let charts = charts.collect();
+    let shared = Rc::new(Shared { fields, here, charts, flags, down: Default::default(), help, pages, font, typing: cfg.typing, typed: Default::default() });
     cfg.change.sort_by_key(|s| matches!(s.action, Action::Help { .. }));
     let mut changes = Offered::new();
     for spec in cfg.change {
@@ -102,7 +130,10 @@ fn build(game: &Game, mut cfg: Config) -> Result<Offered, String> {
             Action::Picture { original, replacement, tolerance, misses } => {
                 Some(Art::load(game, original, replacement, *tolerance, *misses)?)
             }
-            Action::Panel { .. } | Action::Help { .. } | Action::Pace { .. } if shared.font.is_none() => {
+            Action::Panel { .. } | Action::Marks(_) | Action::Notes { .. } | Action::Help { .. } | Action::Away { .. } if shared.font.is_none() => {
+                return Err("supply [theme] to draw text".into())
+            }
+            Action::Pace { say, .. } if shared.font.is_none() && !say.is_empty() => {
                 return Err("supply [theme] to draw text".into())
             }
             Action::Keys { also, .. } if shared.font.is_none() && also.iter().any(|more| more.hold.is_some()) => {
@@ -124,12 +155,14 @@ fn build(game: &Game, mut cfg: Config) -> Result<Offered, String> {
             _ => None,
         };
         let on = spec.on;
+        let book = books.remove(&spec.name);
         changes.push((
             match spec.action {
+                Action::Notes { .. } => Box::new(notes::Notes::new(spec, shared.clone())),
                 Action::Reticle { center } => Box::new(reticle::Reticle::new(spec, shared.clone(), center)),
                 Action::Pace { .. } => Box::new(pace::Pace::new(spec, shared.clone())),
                 Action::Axes { .. } => Box::new(axes::Axes::new(spec, shared.clone())),
-                _ => Box::new(Control::new(spec, shared.clone(), art)),
+                _ => Box::new(Control::new(spec, shared.clone(), art, book)),
             },
             on,
         ));
@@ -139,6 +172,51 @@ fn build(game: &Game, mut cfg: Config) -> Result<Offered, String> {
 
 pub fn changes(game: &Game) -> Result<Offered, String> {
     build(game, parse(&source(game)?)?)
+}
+
+#[derive(Default)]
+pub struct Held {
+    pub pause: bool,
+    pub note: bool,
+    pub steps: Vec<Option<String>>,
+}
+
+pub fn held(s: &Session) -> Held {
+    let mut held = Held::default();
+    for (name, on) in s.switches() {
+        if let Some(control) = s.change::<Control>(&name) {
+            control.tell(on, &mut held);
+        } else if let Some(pace) = s.change::<pace::Pace>(&name) {
+            held.steps.push(pace.step());
+        }
+    }
+    held
+}
+
+fn times(by: f64) -> String {
+    format!("Speed x{}", (by * 100.).round() / 100.)
+}
+
+pub struct Where {
+    fields: Fields,
+    here: Vec<Here>,
+}
+
+impl Where {
+    pub fn read(game: &Game) -> Result<Self, String> {
+        let cfg = parse(&source(game)?)?;
+        let mut fields = Fields::load(game, &cfg.fields)?;
+        let files = cfg.change.iter().filter_map(|spec| match &spec.action {
+            Action::Help { book, .. } if !book.is_empty() => Some(book),
+            _ => None,
+        });
+        let books = files.map(|files| Book::load(game, files, &mut fields)).collect::<Result<Vec<_>, _>>()?;
+        Ok(Self { fields, here: books.into_iter().flat_map(|book| book.here).collect() })
+    }
+
+    pub fn here(&self, world: &World) -> Option<(String, String)> {
+        whereabouts(&self.here, &self.fields, world)
+    }
 }
 
 fn bytes(words: &str) -> Result<Item, String> {

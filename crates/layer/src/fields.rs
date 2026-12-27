@@ -25,29 +25,31 @@ pub struct Field {
     place: Place,
     width: usize,
     index: Option<String>,
-    indirect: Option<usize>,
+    links: Vec<usize>,
     string: bool,
+    signed: bool,
+    mask: u32,
 }
 
 impl Field {
     fn parse(text: &str) -> Result<Self, String> {
+        let (text, mask) = text.split_once('&').map_or((text, Ok(u32::MAX)), |(text, mask)| (text, u32::from_str_radix(mask, 16)));
+        let mask = mask.map_err(|e| e.to_string())?;
         let (data, index) = text.split_once('@').map_or((text, None), |(f, i)| (f, Some(i.to_owned())));
-        let string = data.starts_with("pstr:");
+        let (string, signed) = (data.starts_with("pstr:"), data.starts_with("sbyte:"));
         let (width, place) = if let Some(p) = data.strip_prefix("pstr:") {
             let (size, at) = p.split_once(':').ok_or("missing counted string size")?;
             (size.parse::<u8>().map_err(|e| e.to_string())? as usize + 1, at)
-        } else if let Some(p) = data.strip_prefix("byte:") {
+        } else if let Some(p) = data.strip_prefix("byte:").or(data.strip_prefix("sbyte:")) {
             (1, p)
         } else if let Some(p) = data.strip_prefix("long:") {
             (4, p)
         } else {
             (2, data.strip_prefix("word:").unwrap_or(data))
         };
-        let (place, indirect) = match place.split_once('>') {
-            Some((base, displacement)) => (base, Some(usize::from_str_radix(displacement, 16).map_err(|e| e.to_string())?)),
-            None => (place, None),
-        };
-        Ok(Self { place: At::try_from(place.to_owned())?.0, width, index, indirect, string })
+        let (place, links) = place.split_once('>').map_or((place, None), |(place, links)| (place, Some(links)));
+        let links = links.into_iter().flat_map(|links| links.split('>')).map(|step| usize::from_str_radix(step, 16).map_err(|e| e.to_string())).collect::<Result<_, _>>()?;
+        Ok(Self { place: At::try_from(place.to_owned())?.0, width, index, links, string, signed, mask })
     }
 }
 
@@ -55,6 +57,35 @@ impl Field {
 pub struct Fields {
     values: BTreeMap<String, Field>,
     pub names: Names,
+    pub words: BTreeMap<String, BTreeMap<u32, String>>,
+}
+
+const MINUTES: u32 = 24 * 60;
+const MONTHS: [(&str, u32); 12] = [
+    ("JANUARY", 31), ("FEBRUARY", 28), ("MARCH", 31), ("APRIL", 30), ("MAY", 31), ("JUNE", 30),
+    ("JULY", 31), ("AUGUST", 31), ("SEPTEMBER", 30), ("OCTOBER", 31), ("NOVEMBER", 30), ("DECEMBER", 31),
+];
+
+fn day_of(mut day: u32) -> (u32, &'static str) {
+    day %= 365;
+    for (name, days) in MONTHS {
+        if day < days {
+            return (day + 1, name);
+        }
+        day -= days;
+    }
+    unreachable!()
+}
+
+fn date(minutes: u32) -> String {
+    let ((day, month), minute) = (day_of(minutes / MINUTES), minutes % MINUTES);
+    format!("{day} {month} {:02}:{:02}", minute / 60, minute % 60)
+}
+
+fn about(day: u32) -> String {
+    let (day, month) = day_of(day);
+    let part = match day { 1..=10 => "EARLY", 11..=20 => "THE MIDDLE OF", _ => "LATE" };
+    format!("{part} {month}")
 }
 
 impl Fields {
@@ -70,7 +101,12 @@ impl Fields {
                 }
             }
         }
-        for field in all.values.values() {
+        all.indexed()?;
+        Ok(all)
+    }
+
+    pub fn indexed(&self) -> Result<(), String> {
+        for field in self.values.values() {
             let mut index = &field.index;
             let mut seen = Vec::new();
             while let Some(i) = index {
@@ -78,10 +114,24 @@ impl Fields {
                     return Err(format!("circular field index {i}"));
                 }
                 seen.push(i);
-                index = &all.values.get(i).ok_or_else(|| format!("unknown index {i}"))?.index;
+                index = &self.values.get(i).ok_or_else(|| format!("unknown index {i}"))?.index;
             }
         }
-        Ok(all)
+        Ok(())
+    }
+
+    pub fn join(&mut self, more: &BTreeMap<String, String>) -> Result<(), String> {
+        for (name, s) in more {
+            if self.values.contains_key(name) {
+                return Err(format!("the field {name} exists already"));
+            }
+            self.values.insert(name.clone(), Field::parse(s).map_err(|e| format!("{name}: {e}"))?);
+        }
+        Ok(())
+    }
+
+    pub fn guard(line: &str) -> Option<(&str, &str)> {
+        line.strip_prefix('?')?.split_once(':')
     }
 
     fn external(&mut self, name: &str, row: &toml::Table) -> Result<(), String> {
@@ -97,15 +147,21 @@ impl Fields {
     }
 
     pub fn expand(&self, w: &World, mut line: &str) -> String {
-        if let Some((guard, body)) = line.strip_prefix('?').and_then(|l| l.split_once(':')) {
-            if self.get(w, guard).unwrap_or(0) == 0 { return String::new() }
+        if let Some((guard, body)) = Self::guard(line) {
+            let is_shown = if guard.contains('=') {
+                Test::try_from(guard.to_owned()).is_ok_and(|test| self.matches(w, &[test]))
+            } else {
+                self.get(w, guard).unwrap_or(0) != 0
+            };
+            if !is_shown { return String::new() }
             line = body;
         }
         let mut out = String::new();
         while let Some((text, rest)) = line.split_once('{') {
             let Some((key, tail)) = rest.split_once('}') else { break };
             out.push_str(text);
-            let (key, width) = key.split_once(':').map_or((key, 0), |(k,n)| (k,n.parse::<u8>().unwrap_or(0) as usize));
+            let (key, form) = key.split_once(':').unwrap_or((key, ""));
+            let width = form.parse::<u8>().unwrap_or(0) as usize;
             if let Some(name) = key.strip_prefix("named.") {
                 let value = self.names.read(w, name);
                 let value = value.as_deref().unwrap_or("--");
@@ -117,11 +173,30 @@ impl Fields {
                     out.push_str(&format!("{label:<width$}"));
                 }
             } else {
-                out.push_str(&self.get(w, key).map_or_else(|| "--".to_string(), |n| format!("{n:>width$}")));
+                let text = self.get(w, key).map_or_else(|| "--".to_string(), |n| self.told(key, form, n));
+                out.push_str(&format!("{text:>width$}"));
             }
             line = tail;
         }
         out + line
+    }
+
+    pub fn widest(&self, line: &str) -> String {
+        self.words.iter().fold(line.to_string(), |line, (field, names)| {
+            let longest = names.values().max_by_key(|name| name.chars().count());
+            longest.map_or(line.clone(), |name| line.replace(&format!("{{{field}}}"), name))
+        })
+    }
+
+    fn told(&self, key: &str, form: &str, n: u32) -> String {
+        match form {
+            "date" => date(n),
+            "about" => about(n),
+            _ => self.words.get(key).and_then(|words| words.get(&n)).cloned().unwrap_or_else(|| match self.values.get(key) {
+                Some(field) if field.signed => (n as u8 as i8).to_string(),
+                _ => n.to_string(),
+            }),
+        }
     }
 
     pub fn require(&self, key: &str) -> Result<(), String> {
@@ -133,11 +208,13 @@ impl Fields {
     }
 
     fn address(&self, w: &World, field: &Field) -> Option<usize> {
-        let base = w.find(&field.place)?;
-        let base = if let Some(offset) = field.indirect {
-            if base+4 > w.ram.len() { return None }
-            (usize::from(w.word(base+2))*16 + usize::from(w.word(base))).checked_add(offset)?
-        } else { base };
+        let mut base = w.find(&field.place)?;
+        for step in &field.links {
+            if base + 4 > w.ram.len() { return None }
+            let link = (w.word(base), w.word(base + 2));
+            if field.links.len() > 1 && link == (0, 0) { return None }
+            base = (usize::from(link.1) * 16 + usize::from(link.0)).checked_add(*step)?;
+        }
         let at = match &field.index {
             None => base,
             Some(index) => base.checked_add(self.get(w, index)? as usize)?,
@@ -149,12 +226,13 @@ impl Fields {
         let field = self.values.get(key)?;
         if field.string { return None }
         let at = self.address(w, field)?;
-        Some(match field.width {
+        let number = match field.width {
             1 => w.byte(at) as u32,
             2 => w.word(at) as u32,
             3 => w.word(at) as u32 | (w.byte(at + 2) as u32) << 16,
             _ => w.long(at),
-        })
+        };
+        Some(number & field.mask)
     }
 
     pub fn set(&self, w: &mut World, key: &str, number: u32) {

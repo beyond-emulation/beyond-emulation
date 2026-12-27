@@ -205,3 +205,11 @@ A `Span` is `WHERE/BYTES`, read with `parse()`; `Span { at: Where, bytes }`, `Wh
 
 ### The file
 One file, first line `port tape 1`. Blocks of 262,144 events, packed, each with a list of the pages it touches, so a question about a few bytes opens a few blocks; the start memory at the front, the end memory, the doers, the steps and where the parts lay at the back. Only this crate reads and writes it. A tape without its end (the process was ended) is refused. Tapes contain the game's own data: they stay out of git and out of anything given away.
+
+## `window.toml`: words for a game that is played for days (example: `games/flames/window.toml`)
+- `away = "NAME"`: the switch of the kind `away` in `layer.toml` that holds while another window or a menu is in front.
+- `pages = "NAME"`: the switch of the kind `help` whose pages the Help menu opens.
+- `keeps = { minutes = 5 }`: the window keeps places by itself: one every so many minutes, one at every arrival (`[[here]]` of the book), one at every press of the save key. The Play menu lists them with place and date; the oldest go first. A place this version cannot open is put aside as `.refused` and the player is told.
+- `[[start]]`: an entry of the Play menu that starts the game anew. `label`; optional `keys`, a script as in `play/` that ends with `mark play`; `page = true` opens the first page of the book on arrival. The first entry without `keys` runs `intro`.
+- `[manual]`: `file` (a PDF beside the program), `label`, `before` (sheets before printed page 1), `chapters = [["NAME", PAGE], ..]`: a submenu of Help that opens the book at the page. Without the file the submenu is not there.
+- `about = ["LINE", ..]`: lines at the end of the Help menu.

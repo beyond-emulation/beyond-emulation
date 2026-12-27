@@ -1,5 +1,6 @@
 use crate::fields::{At, Fields, Test};
 use crate::paint::Theme;
+use crate::way::Marks;
 use serde::Deserialize;
 use session::{key_name, key_number, Place};
 use std::collections::BTreeMap;
@@ -150,6 +151,7 @@ pub enum Action {
         slower: Key,
         faster: Key,
         cycles: u32,
+        #[serde(default)]
         say: String,
         each: Option<String>,
         #[serde(default)]
@@ -214,9 +216,19 @@ pub enum Action {
         title: String,
         lines: Vec<String>,
     },
+    Marks(Marks),
+    Notes {
+        notes: Vec<Note>,
+    },
     Help {
         key: Key,
         title: String,
+        #[serde(default)]
+        book: Vec<String>,
+    },
+    Away {
+        say: String,
+        back: String,
     },
 }
 
@@ -302,11 +314,28 @@ pub struct Home {
 #[serde(deny_unknown_fields)]
 pub struct Also {
     pub when: Vec<Test>,
+    #[serde(default)]
     pub bindings: Vec<[Key; 2]>,
+    #[serde(default)]
+    pub quiet: Vec<Key>,
     #[serde(default)]
     pub once: bool,
     pub help: Option<String>,
     pub hold: Option<Hold>,
+}
+
+#[derive(Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct Note {
+    pub at: Option<At>,
+    pub end: Option<At>,
+    #[serde(default)]
+    pub when: Vec<Test>,
+    #[serde(default, rename = "while")]
+    pub keep: Vec<Test>,
+    #[serde(default)]
+    pub ms: u64,
+    pub say: String,
 }
 
 #[derive(Deserialize)]
@@ -398,6 +427,7 @@ impl Spec {
             Action::Hold { rules, .. } => p.extend(rules.iter().map(|r| r.at.0.clone())),
             Action::Pace { at, long, .. } => p.extend(std::iter::once(at).chain(long).map(|a| a.0.clone())),
             Action::Axes { at, .. } => p.push(at.0.clone()),
+            Action::Notes { notes } => p.extend(notes.iter().flat_map(|note| note.at.iter().chain(&note.end)).map(|a| a.0.clone())),
             _ => {}
         }
         p
@@ -408,8 +438,14 @@ impl Spec {
         check(&self.when)?;
         check(&self.unless)?;
         match &self.action {
-            Action::Reticle { .. } if !self.enter.is_empty() || !self.leave.is_empty() => {
-                return Err("use field conditions for a reticle".into())
+            Action::Reticle { .. } | Action::Notes { .. } if !self.enter.is_empty() || !self.leave.is_empty() => {
+                return Err("use field conditions for a reticle and for notes".into())
+            }
+            Action::Notes { notes } => {
+                if notes.is_empty() || notes.iter().any(|note| note.at.is_some() != (note.ms > 0) || note.at.is_none() && (note.end.is_some() || !note.keep.is_empty())) {
+                    return Err("a note with a place needs its time, one without a place stands as long as its tests hold".into());
+                }
+                notes.iter().try_for_each(|note| check(&note.when).and_then(|()| check(&note.keep)))?;
             }
             Action::Number { old, new, .. } if old.len() != new.len() || old.is_empty() => {
                 return Err("the byte lists must be the same nonzero length".into())
@@ -466,7 +502,7 @@ impl Spec {
             Action::Speed { rates, .. } if rates.is_empty() || rates.iter().any(|r| !r.is_finite() || *r <= 0.) => {
                 return Err("supply positive speeds".into())
             }
-            Action::Slots { slot, save, load } if slot.is_empty() || save.0 == load.0 => {
+            Action::Slots { slot, save, load, .. } if slot.is_empty() || save.0 == load.0 => {
                 return Err("supply a slot and distinct keys".into())
             }
             Action::Steer { directions, unit, facing, ready, .. } => {
@@ -508,6 +544,7 @@ impl Spec {
                 }
             }
             Action::Panel { width, .. } if *width == 0 => return Err("supply a panel width".into()),
+            Action::Marks(marks) => marks.validate(fields)?,
             _ => {}
         }
         Ok(())
@@ -528,7 +565,7 @@ impl Spec {
 
     pub fn help_line(&self) -> Option<String> {
         let label = match &self.action {
-            Action::Keys { .. } | Action::Point { .. } | Action::Axes { .. } | Action::Pace { .. } | Action::Flag { .. } => return self.help.clone(),
+            Action::Keys { .. } | Action::Point { .. } | Action::Axes { .. } | Action::Pace { .. } | Action::Flag { .. } | Action::Marks(_) => return self.help.clone(),
             Action::Key { key, to } => return Some(format!("{}  {}", key.0, self.help.as_ref().unwrap_or(&to.0))),
             Action::Type { bindings } => bindings
                 .iter()

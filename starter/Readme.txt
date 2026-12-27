@@ -15,12 +15,18 @@ NOTHING OF THE ORIGINAL GAME IS IN HERE. You need your own copy: the English
 DOS edition.
 
 START
-Double-click "Flames of Freedom". The first time it asks for your copy: choose
-FLAMES.EXE in the folder of your copy, or the zip file it came in.
-Your files are checked and copied, never changed.
+Double-click "Flames of Freedom". Windows may hold it back once, "Windows
+protected your PC": click More info, then Run anyway. The first start can take
+half a minute: Windows checks every new program. Then it asks for your copy,
+this one time: choose FLAMES.EXE in the folder of your copy, or the zip file it
+came in. Your files are checked and copied, never changed.
 After a few seconds you sit in a Jeep. The keys are on one page: open
-"Start card". Does your copy ask you to identify a member of the Secret Police
-first? The answer stands in the manual of the game; click the right name.
+"Start card". You begin in the training, where nothing counts. The real game,
+the campaign: menu Play, first line.
+
+Does your copy ask you first to identify a member of the Secret Police? The
+answer stands in the manual of the game; click the right name. You then stand
+in the headquarters: F11, then D, says what to click.
 
 TURN THINGS OFF
 The menu Changes at the top of the window: a click turns a line off or on.
@@ -28,9 +34,17 @@ The menu Help says what each line does.
 In full screen the menu is hidden; Alt+Enter goes back to the window.
 
 YOUR SAVED GAMES
-F8 saves, F9 loads. Closing the window saves too: next time you go on there.
-Saves and settings lie in Game\Player. A new version keeps them if you
-leave that folder in place.
+F8 saves, F9 goes back to it. Closing the window saves too: next time you go on
+there. The menu Play lists every place that was kept: each F8, each arrival, one
+every five minutes. Saves and settings lie in Game\Player.
+
+A NEW VERSION
+Unpack it over this folder and let Windows replace the files. In a new folder
+the game begins anew and asks for your copy again.
+
+YOUR MANUAL
+If you have it as a PDF, put it into the folder Game as Manual.pdf: the menu
+Help then opens it by chapter.
 
 REMOVE IT
 Delete the folder. Nothing else is left.

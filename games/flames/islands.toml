@@ -1,0 +1,2124 @@
+[names.island]
+1 = "AGORA"
+2 = "LOBOS"
+3 = "DHAFRA"
+4 = "CAMARGO"
+5 = "PANAO"
+6 = "VICENZA"
+7 = "GAMBOA"
+8 = "IQUITOS"
+9 = "MARACAY"
+10 = "CALABAR"
+11 = "ALEDO"
+12 = "COROZAL"
+13 = "JEBBA"
+14 = "QAMAR"
+15 = "MAJI"
+16 = "CUBANGO"
+17 = "GAU"
+18 = "VITORIA"
+19 = "SIKASSO"
+20 = "ZAFRIYA"
+21 = "DJOUM"
+22 = "SATARA"
+23 = "THAR"
+24 = "GRAN PARADISO"
+25 = "BOUREM"
+26 = "MAGHAR"
+27 = "JEREZ"
+28 = "BENI MAZAR"
+29 = "GHAZAL"
+30 = "NDOLA"
+31 = "MAKAT"
+32 = "KHASH"
+33 = "MOCORITO"
+34 = "HEMET"
+35 = "CAJAMARCA"
+36 = "NICOBAR"
+37 = "ALMIRANTE"
+38 = "CRISTOBAL"
+39 = "AOSTA"
+40 = "GALVA"
+41 = "ANDARA"
+42 = "MUAR"
+
+[fields]
+goals = "FLAMES+30D3E"
+goal1 = "byte:FLAMES+30D3D@goals&80"
+goal2 = "byte:FLAMES+30D3F@goals&80"
+goal3 = "byte:FLAMES+30D41@goals&80"
+goal4 = "byte:FLAMES+30D43@goals&80"
+goal5 = "byte:FLAMES+30D45@goals&80"
+goal6 = "byte:FLAMES+30D47@goals&80"
+goal7 = "byte:FLAMES+30D49@goals&80"
+goal8 = "byte:FLAMES+30D4B@goals&80"
+free2 = "byte:FLAMES+2F498"
+free3 = "byte:FLAMES+2F499"
+free4 = "byte:FLAMES+2F49A"
+free5 = "byte:FLAMES+2F49B"
+free6 = "byte:FLAMES+2F49C"
+free7 = "byte:FLAMES+2F49D"
+free8 = "byte:FLAMES+2F49E"
+free9 = "byte:FLAMES+2F49F"
+free10 = "byte:FLAMES+2F4A0"
+free11 = "byte:FLAMES+2F4A1"
+free12 = "byte:FLAMES+2F4A2"
+free13 = "byte:FLAMES+2F4A3"
+free14 = "byte:FLAMES+2F4A4"
+free15 = "byte:FLAMES+2F4A5"
+free16 = "byte:FLAMES+2F4A6"
+free17 = "byte:FLAMES+2F4A7"
+free18 = "byte:FLAMES+2F4A8"
+free19 = "byte:FLAMES+2F4A9"
+free20 = "byte:FLAMES+2F4AA"
+free21 = "byte:FLAMES+2F4AB"
+free22 = "byte:FLAMES+2F4AC"
+free23 = "byte:FLAMES+2F4AD"
+free24 = "byte:FLAMES+2F4AE"
+free25 = "byte:FLAMES+2F4AF"
+free26 = "byte:FLAMES+2F4B0"
+free27 = "byte:FLAMES+2F4B1"
+free28 = "byte:FLAMES+2F4B2"
+free29 = "byte:FLAMES+2F4B3"
+free30 = "byte:FLAMES+2F4B4"
+free31 = "byte:FLAMES+2F4B5"
+free32 = "byte:FLAMES+2F4B6"
+free33 = "byte:FLAMES+2F4B7"
+free34 = "byte:FLAMES+2F4B8"
+free35 = "byte:FLAMES+2F4B9"
+free36 = "byte:FLAMES+2F4BA"
+free37 = "byte:FLAMES+2F4BB"
+free38 = "byte:FLAMES+2F4BC"
+free39 = "byte:FLAMES+2F4BD"
+free40 = "byte:FLAMES+2F4BE"
+free41 = "byte:FLAMES+2F4BF"
+free42 = "byte:FLAMES+2F4C0"
+q19 = "FLAMES+2FE3A&80"
+k19 = "FLAMES+2FE3C&1FFF"
+q33 = "FLAMES+300DA&80"
+k33 = "FLAMES+300DC&1FFF"
+q20 = "FLAMES+2FE6A&80"
+k20 = "FLAMES+2FE6C&1FFF"
+q3 = "FLAMES+2FB3A&80"
+k3 = "FLAMES+2FB3C&1FFF"
+q4 = "FLAMES+2FB6A&80"
+k4 = "FLAMES+2FB6C&1FFF"
+q5 = "FLAMES+2FB9A&80"
+k5 = "FLAMES+2FB9C&1FFF"
+q6 = "FLAMES+2FBCA&80"
+k6 = "FLAMES+2FBCC&1FFF"
+q0 = "FLAMES+2FAAA&80"
+k0 = "FLAMES+2FAAC&1FFF"
+q1 = "FLAMES+2FADA&80"
+k1 = "FLAMES+2FADC&1FFF"
+q2 = "FLAMES+2FB0A&80"
+k2 = "FLAMES+2FB0C&1FFF"
+q7 = "FLAMES+2FBFA&80"
+k7 = "FLAMES+2FBFC&1FFF"
+q9 = "FLAMES+2FC5A&80"
+k9 = "FLAMES+2FC5C&1FFF"
+q11 = "FLAMES+2FCBA&80"
+k11 = "FLAMES+2FCBC&1FFF"
+q13 = "FLAMES+2FD1A&80"
+k13 = "FLAMES+2FD1C&1FFF"
+q14 = "FLAMES+2FD4A&80"
+k14 = "FLAMES+2FD4C&1FFF"
+q15 = "FLAMES+2FD7A&80"
+k15 = "FLAMES+2FD7C&1FFF"
+q16 = "FLAMES+2FDAA&80"
+k16 = "FLAMES+2FDAC&1FFF"
+q17 = "FLAMES+2FDDA&80"
+k17 = "FLAMES+2FDDC&1FFF"
+q18 = "FLAMES+2FE0A&80"
+k18 = "FLAMES+2FE0C&1FFF"
+
+[names.goal1]
+0 = "[ ]"
+128 = "[X]"
+
+[names.goal2]
+0 = "[ ]"
+128 = "[X]"
+
+[names.goal3]
+0 = "[ ]"
+128 = "[X]"
+
+[names.goal4]
+0 = "[ ]"
+128 = "[X]"
+
+[names.goal5]
+0 = "[ ]"
+128 = "[X]"
+
+[names.goal6]
+0 = "[ ]"
+128 = "[X]"
+
+[names.goal7]
+0 = "[ ]"
+128 = "[X]"
+
+[names.goal8]
+0 = "[ ]"
+128 = "[X]"
+
+[names.free2]
+1 = "[ ]"
+2 = "[ ]"
+4 = "[X]"
+
+[names.free3]
+1 = "[ ]"
+2 = "[ ]"
+4 = "[X]"
+
+[names.free4]
+1 = "[ ]"
+2 = "[ ]"
+4 = "[X]"
+
+[names.free5]
+1 = "[ ]"
+2 = "[ ]"
+4 = "[X]"
+
+[names.free6]
+1 = "[ ]"
+2 = "[ ]"
+4 = "[X]"
+
+[names.free7]
+1 = "[ ]"
+2 = "[ ]"
+4 = "[X]"
+
+[names.free8]
+1 = "[ ]"
+2 = "[ ]"
+4 = "[X]"
+
+[names.free9]
+1 = "[ ]"
+2 = "[ ]"
+4 = "[X]"
+
+[names.free10]
+1 = "[ ]"
+2 = "[ ]"
+4 = "[X]"
+
+[names.free11]
+1 = "[ ]"
+2 = "[ ]"
+4 = "[X]"
+
+[names.free12]
+1 = "[ ]"
+2 = "[ ]"
+4 = "[X]"
+
+[names.free13]
+1 = "[ ]"
+2 = "[ ]"
+4 = "[X]"
+
+[names.free14]
+1 = "[ ]"
+2 = "[ ]"
+4 = "[X]"
+
+[names.free15]
+1 = "[ ]"
+2 = "[ ]"
+4 = "[X]"
+
+[names.free16]
+1 = "[ ]"
+2 = "[ ]"
+4 = "[X]"
+
+[names.free17]
+1 = "[ ]"
+2 = "[ ]"
+4 = "[X]"
+
+[names.free18]
+1 = "[ ]"
+2 = "[ ]"
+4 = "[X]"
+
+[names.free19]
+1 = "[ ]"
+2 = "[ ]"
+4 = "[X]"
+
+[names.free20]
+1 = "[ ]"
+2 = "[ ]"
+4 = "[X]"
+
+[names.free21]
+1 = "[ ]"
+2 = "[ ]"
+4 = "[X]"
+
+[names.free22]
+1 = "[ ]"
+2 = "[ ]"
+4 = "[X]"
+
+[names.free23]
+1 = "[ ]"
+2 = "[ ]"
+4 = "[X]"
+
+[names.free24]
+1 = "[ ]"
+2 = "[ ]"
+4 = "[X]"
+
+[names.free25]
+1 = "[ ]"
+2 = "[ ]"
+4 = "[X]"
+
+[names.free26]
+1 = "[ ]"
+2 = "[ ]"
+4 = "[X]"
+
+[names.free27]
+1 = "[ ]"
+2 = "[ ]"
+4 = "[X]"
+
+[names.free28]
+1 = "[ ]"
+2 = "[ ]"
+4 = "[X]"
+
+[names.free29]
+1 = "[ ]"
+2 = "[ ]"
+4 = "[X]"
+
+[names.free30]
+1 = "[ ]"
+2 = "[ ]"
+4 = "[X]"
+
+[names.free31]
+1 = "[ ]"
+2 = "[ ]"
+4 = "[X]"
+
+[names.free32]
+1 = "[ ]"
+2 = "[ ]"
+4 = "[X]"
+
+[names.free33]
+1 = "[ ]"
+2 = "[ ]"
+4 = "[X]"
+
+[names.free34]
+1 = "[ ]"
+2 = "[ ]"
+4 = "[X]"
+
+[names.free35]
+1 = "[ ]"
+2 = "[ ]"
+4 = "[X]"
+
+[names.free36]
+1 = "[ ]"
+2 = "[ ]"
+4 = "[X]"
+
+[names.free37]
+1 = "[ ]"
+2 = "[ ]"
+4 = "[X]"
+
+[names.free38]
+1 = "[ ]"
+2 = "[ ]"
+4 = "[X]"
+
+[names.free39]
+1 = "[ ]"
+2 = "[ ]"
+4 = "[X]"
+
+[names.free40]
+1 = "[ ]"
+2 = "[ ]"
+4 = "[X]"
+
+[names.free41]
+1 = "[ ]"
+2 = "[ ]"
+4 = "[X]"
+
+[names.free42]
+1 = "[ ]"
+2 = "[ ]"
+4 = "[X]"
+
+[[here]]
+when = ["sailed!=0"]
+text = "THE ARMADA IS COMING, {clock:date}"
+mark = "armada"
+
+[[here]]
+when = ["sails=65535", "world=0", "icons=0x7F72|0x80FE|0x8118"]
+text = "HEADQUARTERS, NO CAMPAIGN YET"
+mark = "before"
+
+[[here]]
+when = ["sails=65535", "island=1", "world=0", "icons=0x805A"]
+text = "TRAINING, THE MENU"
+mark = "training"
+
+[[here]]
+when = ["sails=65535", "island=2..42", "world=0", "icons=0x805A"]
+text = "TRAINING, THE MENU"
+mark = "raid {island}"
+
+[[here]]
+when = ["sails=65535", "world=0", "icons=0x805A"]
+text = "TRAINING, THE MENU"
+mark = "before"
+
+[[here]]
+when = ["screen=0", "world=0", "icons=0x805A"]
+text = "TRAINING, THE MENU"
+mark = "headquarters"
+
+[[here]]
+when = ["world=0", "icons=0x805A"]
+text = "TRAINING, THE MENU"
+mark = "{island}"
+
+[[here]]
+when = ["sails=65535", "island=1", "world=0", "icons=0x808C|0x80BE"]
+text = "TRAINING, THE VEHICLES"
+mark = "training"
+
+[[here]]
+when = ["sails=65535", "island=2..42", "world=0", "icons=0x808C|0x80BE"]
+text = "TRAINING, THE VEHICLES"
+mark = "raid {island}"
+
+[[here]]
+when = ["sails=65535", "world=0", "icons=0x808C|0x80BE"]
+text = "TRAINING, THE VEHICLES"
+mark = "before"
+
+[[here]]
+when = ["screen=0", "world=0", "icons=0x808C|0x80BE"]
+text = "TRAINING, THE VEHICLES"
+mark = "headquarters"
+
+[[here]]
+when = ["world=0", "icons=0x808C|0x80BE"]
+text = "TRAINING, THE VEHICLES"
+mark = "{island}"
+
+[[here]]
+when = ["sails=65535", "island=1", "screen=1", "world=2", "mode=0..21"]
+text = "TRAINING, {mode}"
+mark = "training"
+
+[[here]]
+when = ["sails=65535", "island=1", "world=0", "icons=0x8404"]
+text = "TRAINING, PRISON"
+mark = "training"
+
+[[here]]
+when = ["sails=65535", "island=1", "world=0", "screen=2"]
+text = "TRAINING, TALKING"
+mark = "training"
+
+[[here]]
+when = ["sails=65535", "island=1", "world=0", "screen=3"]
+text = "TRAINING, RESTING"
+mark = "training"
+
+[[here]]
+when = ["sails=65535", "island=1", "world=0", "screen=4"]
+text = "TRAINING, THE MAP"
+mark = "training"
+
+[[here]]
+when = ["sails=65535", "island=1"]
+text = "TRAINING"
+mark = "training"
+
+[[here]]
+when = ["sails=65535", "island=2..42", "icons=0x805A", "screen=1", "world=2", "mode=0..21"]
+text = "TRAINING, FIREFIGHT"
+mark = "raid {island}"
+
+[[here]]
+when = ["sails=65535", "island=2..42", "screen=1", "world=2", "mode=0..21"]
+text = "RAID ON {island}, {mode}"
+mark = "raid {island}"
+
+[[here]]
+when = ["sails=65535", "island=2..42", "world=0", "icons=0x8404"]
+text = "RAID ON {island}, PRISON"
+mark = "raid {island}"
+
+[[here]]
+when = ["sails=65535", "island=2..42", "world=0", "screen=2"]
+text = "RAID ON {island}, TALKING"
+mark = "raid {island}"
+
+[[here]]
+when = ["sails=65535", "island=2..42", "world=0", "screen=3"]
+text = "RAID ON {island}, RESTING"
+mark = "raid {island}"
+
+[[here]]
+when = ["sails=65535", "island=2..42", "world=0", "screen=4"]
+text = "RAID ON {island}, THE MAP"
+mark = "raid {island}"
+
+[[here]]
+when = ["sails=65535", "island=2..42"]
+text = "RAID ON {island}"
+mark = "raid {island}"
+
+[[here]]
+when = ["sails=65535"]
+text = "BEFORE THE CAMPAIGN"
+mark = "before"
+
+[[here]]
+when = ["screen=0"]
+text = "HEADQUARTERS, {clock:date}"
+mark = "headquarters"
+
+[[here]]
+when = ["screen=1", "world=0", "icons=0x7F72|0x80FE|0x8118|0x7FB0|0x7FBE|0x7FEA"]
+text = "HEADQUARTERS, {clock:date}"
+mark = "headquarters"
+
+[[here]]
+when = ["island=1", "screen=1", "world=2", "mode=0..21"]
+text = "TRAINING, {mode}"
+mark = "{island}"
+
+[[here]]
+when = ["icons=0x805A", "screen=1", "world=2", "mode=0..21"]
+text = "TRAINING, FIREFIGHT"
+mark = "{island}"
+
+[[here]]
+when = ["island=24", "screen=1", "world=2", "mode=0..21"]
+text = "{island} {clock:date} {mode}"
+mark = "{island}"
+
+[[here]]
+when = ["screen=1", "world=2", "mode=0..21"]
+text = "{island}, {clock:date}, {mode}"
+mark = "{island}"
+
+[[here]]
+when = ["world=0", "icons=0x8404"]
+text = "{island}, {clock:date}, PRISON"
+mark = "{island}"
+
+[[here]]
+when = ["world=0", "screen=2"]
+text = "{island}, {clock:date}, TALKING"
+mark = "{island}"
+
+[[here]]
+when = ["world=0", "screen=3"]
+text = "{island}, {clock:date}, RESTING"
+mark = "{island}"
+
+[[here]]
+when = ["world=0", "screen=4"]
+text = "{island}, {clock:date}, THE MAP"
+mark = "{island}"
+
+[[here]]
+text = "{island}, {clock:date}"
+mark = "{island}"
+
+[[page]]
+at = 1
+title = "MAKAT: NOT YET"
+when = ["screen=1", "world=2", "island=31", "sails!=65535", "sailed=0", "free34!=4"]
+text = """
+THIS ISLAND IS YOUR BASE FOR THE LAST
+BATTLE. IT COMES LAST. DO NOT FREE IT
+
+1  AT CONTROL'S DESK: THUMB DOWN
+   ON THE ISLAND: F10, ABORT. IT IS THE DAY
+   YOU LEFT AGAIN, NOTHING IS LOST
+2  CONTROL, AN ISLAND OF THE LIST"""
+
+[[page]]
+at = 1
+title = "MAKAT: NOT YET"
+when = ["screen=1", "world=2", "island=31", "sails!=65535", "sailed=0", "free40!=4", "free34=4"]
+text = """
+THIS ISLAND IS YOUR BASE FOR THE LAST
+BATTLE. IT COMES LAST. DO NOT FREE IT
+
+1  AT CONTROL'S DESK: THUMB DOWN
+   ON THE ISLAND: F10, ABORT. IT IS THE DAY
+   YOU LEFT AGAIN, NOTHING IS LOST
+2  CONTROL, AN ISLAND OF THE LIST"""
+
+[[page]]
+at = 1
+title = "MAKAT: NOT YET"
+when = ["screen=1", "world=2", "island=31", "sails!=65535", "sailed=0", "free16!=4", "free34=4", "free40=4"]
+text = """
+THIS ISLAND IS YOUR BASE FOR THE LAST
+BATTLE. IT COMES LAST. DO NOT FREE IT
+
+1  AT CONTROL'S DESK: THUMB DOWN
+   ON THE ISLAND: F10, ABORT. IT IS THE DAY
+   YOU LEFT AGAIN, NOTHING IS LOST
+2  CONTROL, AN ISLAND OF THE LIST"""
+
+[[page]]
+at = 1
+title = "MAKAT: NOT YET"
+when = ["screen=1", "world=2", "island=31", "sails!=65535", "sailed=0", "free21!=4", "free34=4", "free40=4", "free16=4"]
+text = """
+THIS ISLAND IS YOUR BASE FOR THE LAST
+BATTLE. IT COMES LAST. DO NOT FREE IT
+
+1  AT CONTROL'S DESK: THUMB DOWN
+   ON THE ISLAND: F10, ABORT. IT IS THE DAY
+   YOU LEFT AGAIN, NOTHING IS LOST
+2  CONTROL, AN ISLAND OF THE LIST"""
+
+[[page]]
+at = 1
+title = "MAKAT: NOT YET"
+when = ["screen=1", "world=2", "island=31", "sails!=65535", "sailed=0", "free24!=4", "free34=4", "free40=4", "free16=4", "free21=4"]
+text = """
+THIS ISLAND IS YOUR BASE FOR THE LAST
+BATTLE. IT COMES LAST. DO NOT FREE IT
+
+1  AT CONTROL'S DESK: THUMB DOWN
+   ON THE ISLAND: F10, ABORT. IT IS THE DAY
+   YOU LEFT AGAIN, NOTHING IS LOST
+2  CONTROL, AN ISLAND OF THE LIST"""
+
+[[page]]
+at = 1
+title = "MAKAT: NOT YET"
+when = ["screen=1", "world=2", "island=31", "sails!=65535", "sailed=0", "free18!=4", "free34=4", "free40=4", "free16=4", "free21=4", "free24=4"]
+text = """
+THIS ISLAND IS YOUR BASE FOR THE LAST
+BATTLE. IT COMES LAST. DO NOT FREE IT
+
+1  AT CONTROL'S DESK: THUMB DOWN
+   ON THE ISLAND: F10, ABORT. IT IS THE DAY
+   YOU LEFT AGAIN, NOTHING IS LOST
+2  CONTROL, AN ISLAND OF THE LIST"""
+
+[[page]]
+at = 1
+title = "MAKAT: NOT YET"
+when = ["screen=1", "world=2", "island=31", "sails!=65535", "sailed=0", "free35!=4", "free34=4", "free40=4", "free16=4", "free21=4", "free24=4", "free18=4"]
+text = """
+THIS ISLAND IS YOUR BASE FOR THE LAST
+BATTLE. IT COMES LAST. DO NOT FREE IT
+
+1  AT CONTROL'S DESK: THUMB DOWN
+   ON THE ISLAND: F10, ABORT. IT IS THE DAY
+   YOU LEFT AGAIN, NOTHING IS LOST
+2  CONTROL, AN ISLAND OF THE LIST"""
+
+[[page]]
+at = 1
+title = "MAKAT: NOT YET"
+when = ["screen=1", "world=2", "island=31", "sails!=65535", "sailed=0", "free2!=4", "free34=4", "free40=4", "free16=4", "free21=4", "free24=4", "free18=4", "free35=4"]
+text = """
+THIS ISLAND IS YOUR BASE FOR THE LAST
+BATTLE. IT COMES LAST. DO NOT FREE IT
+
+1  AT CONTROL'S DESK: THUMB DOWN
+   ON THE ISLAND: F10, ABORT. IT IS THE DAY
+   YOU LEFT AGAIN, NOTHING IS LOST
+2  CONTROL, AN ISLAND OF THE LIST"""
+
+[[page]]
+at = 1
+title = "MAKAT: YOUR BASE"
+when = ["screen=1", "world=2", "island=31", "sails!=65535", "sailed=0", "free34=4", "free40=4", "free16=4", "free21=4", "free24=4", "free18=4", "free35=4", "free2=4"]
+text = """
+>THE LIST IS FREE: CALL THE ARMADA FROM HERE
+1 NORTHWEST, VALE OF JOVEM: SIRDAH AL-IDRISI
+  IN RED, BY A SMALL HOUSE. TWO HANDS: E
+  HANDS, THUMB UP, WHEEL, THUMB UP
+  YOU FLY HIS FLYING SUB AT ONCE
+2 SOUTH, AT SEA: HERE THE ARMADA GATHERS
+>THEN, IN THE FLYING SUB
+F8. HOLD L. PRESS NOTHING UNTIL YOU READ
+THE ENEMY ARMADA SETS FORTH: UP TO 9 SEC
+F2, HOURS, ACTION: ONE HOUR ON. WAIT TILL
+THE CLOCK IS THREE MINUTES FURTHER
+M, KEY, OPEN BOOK, PRESS 2: THE FIRST HAVE
+LEFT. THE 5 BIPLANES FIRST, D: ALL OTHERS
+TOO EARLY? F9 GOES BACK"""
+
+[[page]]
+at = 2
+title = "MAKAT: NOT YET"
+when = ["world=0", "island=31", "sails!=65535", "sailed=0", "free34!=4"]
+text = """
+THIS ISLAND IS YOUR BASE FOR THE LAST
+BATTLE. IT COMES LAST. DO NOT FREE IT
+
+1  AT CONTROL'S DESK: THUMB DOWN
+   ON THE ISLAND: F10, ABORT. IT IS THE DAY
+   YOU LEFT AGAIN, NOTHING IS LOST
+2  CONTROL, AN ISLAND OF THE LIST"""
+
+[[page]]
+at = 2
+title = "MAKAT: NOT YET"
+when = ["world=0", "island=31", "sails!=65535", "sailed=0", "free40!=4", "free34=4"]
+text = """
+THIS ISLAND IS YOUR BASE FOR THE LAST
+BATTLE. IT COMES LAST. DO NOT FREE IT
+
+1  AT CONTROL'S DESK: THUMB DOWN
+   ON THE ISLAND: F10, ABORT. IT IS THE DAY
+   YOU LEFT AGAIN, NOTHING IS LOST
+2  CONTROL, AN ISLAND OF THE LIST"""
+
+[[page]]
+at = 2
+title = "MAKAT: NOT YET"
+when = ["world=0", "island=31", "sails!=65535", "sailed=0", "free16!=4", "free34=4", "free40=4"]
+text = """
+THIS ISLAND IS YOUR BASE FOR THE LAST
+BATTLE. IT COMES LAST. DO NOT FREE IT
+
+1  AT CONTROL'S DESK: THUMB DOWN
+   ON THE ISLAND: F10, ABORT. IT IS THE DAY
+   YOU LEFT AGAIN, NOTHING IS LOST
+2  CONTROL, AN ISLAND OF THE LIST"""
+
+[[page]]
+at = 2
+title = "MAKAT: NOT YET"
+when = ["world=0", "island=31", "sails!=65535", "sailed=0", "free21!=4", "free34=4", "free40=4", "free16=4"]
+text = """
+THIS ISLAND IS YOUR BASE FOR THE LAST
+BATTLE. IT COMES LAST. DO NOT FREE IT
+
+1  AT CONTROL'S DESK: THUMB DOWN
+   ON THE ISLAND: F10, ABORT. IT IS THE DAY
+   YOU LEFT AGAIN, NOTHING IS LOST
+2  CONTROL, AN ISLAND OF THE LIST"""
+
+[[page]]
+at = 2
+title = "MAKAT: NOT YET"
+when = ["world=0", "island=31", "sails!=65535", "sailed=0", "free24!=4", "free34=4", "free40=4", "free16=4", "free21=4"]
+text = """
+THIS ISLAND IS YOUR BASE FOR THE LAST
+BATTLE. IT COMES LAST. DO NOT FREE IT
+
+1  AT CONTROL'S DESK: THUMB DOWN
+   ON THE ISLAND: F10, ABORT. IT IS THE DAY
+   YOU LEFT AGAIN, NOTHING IS LOST
+2  CONTROL, AN ISLAND OF THE LIST"""
+
+[[page]]
+at = 2
+title = "MAKAT: NOT YET"
+when = ["world=0", "island=31", "sails!=65535", "sailed=0", "free18!=4", "free34=4", "free40=4", "free16=4", "free21=4", "free24=4"]
+text = """
+THIS ISLAND IS YOUR BASE FOR THE LAST
+BATTLE. IT COMES LAST. DO NOT FREE IT
+
+1  AT CONTROL'S DESK: THUMB DOWN
+   ON THE ISLAND: F10, ABORT. IT IS THE DAY
+   YOU LEFT AGAIN, NOTHING IS LOST
+2  CONTROL, AN ISLAND OF THE LIST"""
+
+[[page]]
+at = 2
+title = "MAKAT: NOT YET"
+when = ["world=0", "island=31", "sails!=65535", "sailed=0", "free35!=4", "free34=4", "free40=4", "free16=4", "free21=4", "free24=4", "free18=4"]
+text = """
+THIS ISLAND IS YOUR BASE FOR THE LAST
+BATTLE. IT COMES LAST. DO NOT FREE IT
+
+1  AT CONTROL'S DESK: THUMB DOWN
+   ON THE ISLAND: F10, ABORT. IT IS THE DAY
+   YOU LEFT AGAIN, NOTHING IS LOST
+2  CONTROL, AN ISLAND OF THE LIST"""
+
+[[page]]
+at = 2
+title = "MAKAT: NOT YET"
+when = ["world=0", "island=31", "sails!=65535", "sailed=0", "free2!=4", "free34=4", "free40=4", "free16=4", "free21=4", "free24=4", "free18=4", "free35=4"]
+text = """
+THIS ISLAND IS YOUR BASE FOR THE LAST
+BATTLE. IT COMES LAST. DO NOT FREE IT
+
+1  AT CONTROL'S DESK: THUMB DOWN
+   ON THE ISLAND: F10, ABORT. IT IS THE DAY
+   YOU LEFT AGAIN, NOTHING IS LOST
+2  CONTROL, AN ISLAND OF THE LIST"""
+
+[[page]]
+at = 2
+title = "MAKAT: YOUR BASE"
+when = ["world=0", "island=31", "sails!=65535", "sailed=0", "free34=4", "free40=4", "free16=4", "free21=4", "free24=4", "free18=4", "free35=4", "free2=4"]
+text = """
+>THE LIST IS FREE: CALL THE ARMADA FROM HERE
+1 NORTHWEST, VALE OF JOVEM: SIRDAH AL-IDRISI
+  IN RED, BY A SMALL HOUSE. TWO HANDS: E
+  HANDS, THUMB UP, WHEEL, THUMB UP
+  YOU FLY HIS FLYING SUB AT ONCE
+2 SOUTH, AT SEA: HERE THE ARMADA GATHERS
+>THEN, IN THE FLYING SUB
+F8. HOLD L. PRESS NOTHING UNTIL YOU READ
+THE ENEMY ARMADA SETS FORTH: UP TO 9 SEC
+F2, HOURS, ACTION: ONE HOUR ON. WAIT TILL
+THE CLOCK IS THREE MINUTES FURTHER
+M, KEY, OPEN BOOK, PRESS 2: THE FIRST HAVE
+LEFT. THE 5 BIPLANES FIRST, D: ALL OTHERS
+TOO EARLY? F9 GOES BACK"""
+
+[[way]]
+when = ["island=31", "sails!=65535", "sailed=0"]
+marks = [["1", 8022, 1986], ["2", 7920, 1392]]
+
+[[page]]
+at = 1
+title = "ON AN ISLAND: WHAT TO DO"
+when = ["screen=1", "world=2", "sails!=65535", "sailed=0", "island!=1|31", "icons!=0x805A", "mode!=4..18|20|21"]
+text = """
+>SHOT AT? F4: ON ALONG YOUR WAY
+>HUNTED? E: GET OUT, WALK ON, DO NOT FIGHT
+
+1  D   THE NEXT PAGE: THE WAY IN NUMBERS
+2  M   THE MAP: SET A WAY TO NUMBER 1, F4
+3  E   TALK, WHEN TWO HANDS SHOW UPPER LEFT
+4      EXIT TWICE. THEN NUMBER 2, AND SO ON
+5      AFTER THE LAST ONE WAIT 10 SEC: A
+       RUNNER COMES, LOWER LEFT. CLICK HIM
+       UNTIL A BEACH COMES. NOW IT IS FREE
+
+F8  BEFORE EACH TALK, WHEN A WAY ENDS
+F9  WHEN IT WENT WRONG"""
+
+[[page]]
+at = 1
+title = "ON AN ISLAND: WHAT TO DO"
+when = ["screen=1", "world=2", "sails!=65535", "sailed=0", "island!=1|31", "icons!=0x805A", "mode=5|11|17|21"]
+text = """
+>SHOT AT? F4: ON ALONG YOUR WAY
+>HUNTED? GO ON. A HIT ONLY THROWS YOU DOWN
+
+1  D   THE NEXT PAGE: THE WAY IN NUMBERS
+2  M   THE MAP: SET A WAY TO NUMBER 1, F4
+3  E   TALK, WHEN TWO HANDS SHOW UPPER LEFT
+4      EXIT TWICE. THEN NUMBER 2, AND SO ON
+5      AFTER THE LAST ONE WAIT 10 SEC: A
+       RUNNER COMES, LOWER LEFT. CLICK HIM
+       UNTIL A BEACH COMES. NOW IT IS FREE
+
+F8  BEFORE EACH TALK, WHEN A WAY ENDS
+F9  WHEN IT WENT WRONG"""
+
+[[page]]
+at = 1
+title = "ON AN ISLAND: WHAT TO DO"
+when = ["screen=1", "world=2", "sails!=65535", "sailed=0", "island!=1|31", "icons!=0x805A", "mode=4|6..10"]
+text = """
+>SHOT AT? F4: ON ALONG YOUR WAY
+>HUNTED? TURN AWAY SHARPLY, KEEP GOING
+
+1  D   THE NEXT PAGE: THE WAY IN NUMBERS
+2  M   THE MAP: SET A WAY TO NUMBER 1, F4
+3  E   TALK, WHEN TWO HANDS SHOW UPPER LEFT
+4      EXIT TWICE. THEN NUMBER 2, AND SO ON
+5      AFTER THE LAST ONE WAIT 10 SEC: A
+       RUNNER COMES, LOWER LEFT. CLICK HIM
+       UNTIL A BEACH COMES. NOW IT IS FREE
+
+F8  BEFORE EACH TALK, WHEN A WAY ENDS
+F9  WHEN IT WENT WRONG"""
+
+[[page]]
+at = 1
+title = "ON AN ISLAND: WHAT TO DO"
+when = ["screen=1", "world=2", "sails!=65535", "sailed=0", "island!=1|31", "icons!=0x805A", "mode=12..16|18|20"]
+text = """
+>SHOT AT? F4: ON ALONG YOUR WAY
+>HUNTED? FLY ON STRAIGHT, DO NOT HOVER
+
+1  D   THE NEXT PAGE: THE WAY IN NUMBERS
+2  M   THE MAP: SET A WAY TO NUMBER 1, F4
+3  E   TALK, WHEN TWO HANDS SHOW UPPER LEFT
+4      EXIT TWICE. THEN NUMBER 2, AND SO ON
+5      AFTER THE LAST ONE WAIT 10 SEC: A
+       RUNNER COMES, LOWER LEFT. CLICK HIM
+       UNTIL A BEACH COMES. NOW IT IS FREE
+
+F8  BEFORE EACH TALK, WHEN A WAY ENDS
+F9  WHEN IT WENT WRONG"""
+
+[[page]]
+at = 2
+title = "WHICH ISLAND NEXT"
+when = ["world=0", "icons=0x7F72|0x7FB0", "sails!=65535", "sailed=0"]
+text = """
+>IN THIS ORDER. SW: LOWER LEFT, [X]: FREE
+{free34} HEMET         S  ONE TALK, TO LEARN IT
+{free40} GALVA         SW 15 BRIGADES, THE MOST
+{free16} CUBANGO       NE ONE TALK, 6 BRIGADES
+{free21} DJOUM         NE ARMADA: NO WAY NORTH
+{free24} GRAN PARADISO MID 10 BRIGADES
+{free18} VITORIA       E  ARMADA MUST GO SOUTH
+{free35} CAJAMARCA     S  SENDS IT FURTHER WEST
+{free2} LOBOS         W  ONLY ITS ELITE IS LEFT
+{free31} MAKAT         SE DO NOT FREE: YOUR BASE
+OTHERS TURN PINK BY THEMSELVES: GOOD
+EASY EXTRAS, IF YOU LIKE: GAU, SIKASSO
+>LEAVE THESE, THEY HELP THE ARMADA:
+GHAZAL, KHASH, CAMARGO, MUAR, MARACAY,
+NICOBAR, CRISTOBAL, AOSTA"""
+
+[[page]]
+at = 6
+title = "THE ARMADA: HOW TO WIN"
+when = ["world=0", "icons=0x7F72|0x7FB0|0x851E", "sails!=65535", "sailed=0"]
+text = """
+IT SAILS  {sails:about}
+FROM AFRICA (RIGHT) TO AGORA (RED).
+ALL ITS SQUADRONS GONE: YOU HAVE WON.
+ONE OF THEM ON AGORA: YOU HAVE LOST
+
+>FREE THE 8 ISLANDS OF THE LIST, NOT MAKAT
+THEIR BRIGADES SINK THE BIG SQUADRONS. LEFT
+FOR YOU: 18 SMALL ONES, 150 VEHICLES
+>CALL IT YOURSELF BEFORE THAT DAY, FROM MAKAT
+(NEXT PAGE). ABOUT TWO TO FOUR HOURS OF
+PLAY, WITH F8 AND F9. ONLY 5 BIPLANES ARE IN
+A HURRY: AT AGORA AFTER 34 HOURS. THE OTHERS
+NEED 82 TO 236"""
+
+[[page]]
+at = 6
+title = "CALL IT FROM MAKAT"
+when = ["world=0", "icons=0x7F72|0x7FB0|0x851E", "sails!=65535", "sailed=0"]
+text = """
+THE ARMADA GATHERS AT SEA, NOT FAR FROM
+MAKAT. THERE YOU GET A FLYING SUB: IT FLIES
+AND DIVES AND HAS 90 MISSILES
+
+1  FREE THE LIST, THEN GO TO MAKAT. THE
+   STEPS ARE ON THE PAGE YOU FIND THERE
+2  DO NOT FREE IT: ITS LAST TASK TAKES YOU
+   AWAY AND THE FLYING SUB IS LOST
+3  50 ZEPPELINS COME THROUGH, TOO: SHOOT
+   ONLY 7, THE FREE ISLANDS SHOOT THE REST
+
+>MAKAT ALREADY FREE?
+TAKE BENI MAZAR INSTEAD, DO NOT FREE IT. A
+FLYING SUB STANDS IN ITS WEST (NOT TRIED)"""
+
+[[page]]
+at = 2
+title = "THE PLAN: FIRST THESE"
+when = ["screen=4", "world=0", "sailed!=0"]
+text = """
+>SQUADRON         FROM   HOURS   GONE
+?q19:5 BIPLANES       AIR    0-34    {k19}
+?q33:50 ZEPPELINS     AIR    0-45    {k33}
+?q20:7 SUBMARINES     BELOW  0-82    {k20}
+?q3:10 SHIPS         AIR    0-236   {k3}
+?q4:5 SPEEDBOATS     AIR    0-236   {k4}
+?q5:3 FLYING BOATS   AIR    0-236   {k5}
+?q6:6 BIPLANES       AIR    0-236   {k6}
+?q0:12 SUBMARINES    BELOW  5-212   {k0}
+?q1:4 MINISUBS       BELOW  5-212   {k1}
+?q2:6 FLYING SUBS    AIR    5-212   {k2}
+HOURS AFTER SAILING: IT LEAVES, IT IS AT
+AGORA. A LINE GOES WHEN ITS SQUADRON IS GONE
+OF THE 50 ZEPPELINS SHOOT ONLY 7: THE FREE
+ISLANDS SHOOT THE REST"""
+
+[[page]]
+at = 2
+title = "THE PLAN: THEN THESE"
+when = ["screen=4", "world=0", "sailed!=0"]
+text = """
+>SQUADRON         FROM   HOURS   GONE
+?q7:20 SHIPS         AIR    15-155  {k7}
+?q9:10 SPEEDBOATS    AIR    15-155  {k9}
+?q11:10 FLYING BOATS  AIR    15-155  {k11}
+?q13:8 HOVERCRAFT     AIR    25-127  {k13}
+?q14:5 CRAWLERS       BELOW  25-127  {k14}
+?q15:3 FLYING BOATS   AIR    25-127  {k15}
+?q16:20 ZEPPELINS     AIR    50-105  {k16}
+?q17:6 HELICOPTERS    AIR    50-105  {k17}
+?q18:10 BIPLANES      AIR    50-105  {k18}
+
+THEY WAIT WHERE THE ARMADA GATHERS UNTIL
+THEIR HOUR. WAIT, TOO: F2, HOURS, ACTION.
+THEY JUMP ON THREE MINUTES LATER. REST ONLY
+OVER THE SEA, FAR FROM EVERY ROUND"""
+
+[[page]]
+at = 2
+title = "LOBOS: THE WAY"
+when = ["island=2", "free2!=4", "sails!=65535", "sailed=0"]
+text = """
+>DO ALL THIS, [X]: DONE. NUMBERS: ON THE MAP
+{goal1} ASSASSINATE ADMIRAL AMADU DENGEL
+{goal2} SABOTAGE RADAR, OUTLOOK ISLAND
+{goal3} SABOTAGE BASE, DEEPWATER SOUND
+1 N OUTLOOK ISLAND, RADAR: W 26 SEC, X
+  TAP F DOWN TO 200. HOLD C, PRESS SPACE
+2 SW EMERALD COVE, ADMIRAL: W 24 SEC, X
+  TAP F DOWN TO 350, NOSE ON HIM, SPACE
+3 NW PATRICK WILSON: W 9 SEC, LAND, HANDS
+  THUMB UP, PISTOL, THUMB UP: 5 MINES
+4 E DEEPWATER SOUND: W 10 SEC, X, E: SWIM
+  SPACE: MINE. NO BLAST: F DIVES, SPACE
+NEVER HOVER OVER THE BASE: E AT ONCE
+R BEFORE EVERY W: HILLS. F ONLY IN TAPS
+>GO OUT, WAIT, CLICK RUNNER TILL BEACH COMES"""
+
+[[way]]
+when = ["island=2", "free2!=4", "sails!=65535", "sailed=0"]
+marks = [["1", 1185, 3297], ["2", 836, 3140], ["3", 756, 3252], ["4", 909, 3261]]
+
+[[page]]
+at = 2
+title = "DHAFRA: THE WAY"
+when = ["island=3", "free3!=4", "sails!=65535", "sailed=0"]
+text = """
+>DO ALL THIS, [X]: DONE. NUMBERS: ON THE MAP
+{goal1} ENLIST DOCTOR HABIB AYYUB
+{goal2} ENLIST JAN KARLSTAD
+{goal3} ENLIST GEORGE DAVIES
+{goal4} SABOTAGE POLICE HQ, BOULDER VALLEY
+{goal5} SABOTAGE ENEMY HQ, BLACKRIDGE PLATEAU
+{goal6} SABOTAGE RADIO, BLACKRIDGE PLATEAU
+1 E SULIMA ZIYAD: HANDS, LET HER KILL MIREK
+2 SE GARBI SCAR: BLOW UP ALL
+3 S JAN KARLSTAD: HANDS, TAKE ROCKET PACK
+4 NE BLOW UP THE ENEMY HQ AND RADIO STATION
+5 SE BOULDER VALLEY: BLOW UP POLICE HQ
+6 SE DOCTOR HABIB AYYUB: SHAKE HANDS
+7 NE GEORGE DAVIES: SHAKE HANDS
+>GO OUT, WAIT, CLICK RUNNER TILL BEACH COMES"""
+
+[[page]]
+at = 2
+title = "THE WORDS OF THE WAY"
+when = ["screen=1", "world=2", "island=3", "free3!=4", "sails!=65535", "sailed=0"]
+text = """
+BLOW UP, HIT: DYNAMITE, GRENADE, TANK SHELL
+OR A MISSILE STRAIGHT INTO IT"""
+
+[[way]]
+when = ["island=3", "free3!=4", "sails!=65535", "sailed=0"]
+marks = [["1", 5207, 4414], ["2", 5460, 4187], ["3", 5415, 4076], ["4", 5610, 4502], ["5", 5845, 4353], ["6", 6101, 4205], ["7", 6267, 4294]]
+
+[[page]]
+at = 2
+title = "CAMARGO: THE WAY"
+when = ["island=4", "free4!=4", "sails!=65535", "sailed=0"]
+text = """
+>ALL OF THIS FREES THE ISLAND. [X]: DONE
+{goal1} ENLIST GENERAL FADI AL-HADI
+{goal2} RESCUE LIEUTENANT ZAID SIRHAN
+>FROM WHERE YOU LANDED. NUMBERS: ON THE MAP
+1 S CIDADE HILLS, W 12 SEC: SIRHAN, HANDS
+2 W ROUND THE BAY: CAPTAIN WILHELM KREUTER
+  HANDS, CHARM, WHEEL: HELICOPTER
+3 E DAO SISTER, 110 SEC: PAPERS IN A BOX, E
+4 SE LION, 20 SEC: COMRADE BRUCHEN, HANDS
+5 W THE MAIS-BONITO, 90 SEC: AL-HADI, HANDS
+  THUMB UP, WAIT TILL THE PAGES ARE OVER
+KEEP OFF BABETTE ARNAUD: SHE BETRAYS YOU
+TANKS AT THE BOX: TAKE IT AND FLY ON
+NEARLY DARK FROM 18:45 ON
+>GO OUT, WAIT, CLICK RUNNER TILL BEACH COMES"""
+
+[[way]]
+when = ["island=4", "free4!=4", "sails!=65535", "sailed=0"]
+marks = [["1", 4312, 360], ["2", 4176, 424], ["3", 5888, 568], ["4", 6064, 368], ["5", 4800, 632]]
+
+[[page]]
+at = 2
+title = "PANAO: THE WAY"
+when = ["island=5", "free5!=4", "sails!=65535", "sailed=0"]
+text = """
+>DO ALL THIS, [X]: DONE. NUMBERS: ON THE MAP
+{goal1} ENLIST CATHERINE ELLIS
+{goal2} ENLIST MAGDALA UMAR
+{goal3} ENLIST COLONEL MASI BOURGUIBA
+1 SW SPEAR MOUNTAINS: LESLIE GREEN
+  SHAKE HANDS, LET HIM KILL FARINOLA
+2 SW THE SPIRIT: DOCTOR CHRISTOPHE BURQUEST
+  SHAKE HANDS, CONTACTS, ZEPPELIN
+3 N CATHERINE ELLIS: SHAKE HANDS
+4 N ESTE SISTER: MAGDALA UMAR
+  SHAKE HANDS
+5 BLINDFOLD TO COLONEL MASI BOURGUIBA: HANDS
+KEEP OFF BIANCA SAGAN: SHE BETRAYS YOU
+16 HELICOPTERS NEAR BURQUEST
+>GO OUT, WAIT, CLICK RUNNER TILL BEACH COMES"""
+
+[[way]]
+when = ["island=5", "free5!=4", "sails!=65535", "sailed=0"]
+marks = [["1", 542, 4559], ["2", 436, 4454], ["3", 582, 4812], ["4", 654, 5024], ["5", 235, 4833]]
+
+[[page]]
+at = 2
+title = "VICENZA: THE WAY"
+when = ["island=6", "free6!=4", "sails!=65535", "sailed=0"]
+text = """
+>ALL OF THIS FREES THE ISLAND. [X]: DONE
+{goal1} ENLIST COLONEL OTTO FRITSCH
+{goal2} SABOTAGE TOWN HALL, AFONSIN PLATEAU
+{goal3} ENLIST AUDREY SUTTON
+>FROM WHERE YOU LANDED. NUMBERS: ON THE MAP
+1 S MATARA LOWLANDS: AUDREY SUTTON
+  HANDS, REASON, SHE BLOWS UP THE TOWN HALL
+2 W SW OF SPEAR BAY: DOCUMENTS IN A BOX, E
+3 NW SHINY HEAD: COLONEL OTTO FRITSCH
+  SHAKE HANDS
+>CAREFUL
+8 HELICOPTERS NEAR FRITSCH
+BOX: STAND ON IT. A HAND SHOWS: E
+>GO OUT, WAIT, CLICK RUNNER TILL BEACH COMES"""
+
+[[way]]
+when = ["island=6", "free6!=4", "sails!=65535", "sailed=0"]
+marks = [["1", 1328, 3690], ["2", 1094, 3664], ["3", 1010, 3838]]
+
+[[page]]
+at = 2
+title = "GAMBOA: THE WAY"
+when = ["island=7", "free7!=4", "sails!=65535", "sailed=0"]
+text = """
+>DO ALL THIS, [X]: DONE. NUMBERS: ON THE MAP
+{goal1} ENLIST ALBERT PRICE
+{goal2} SEIZE THE DOCUMENTS
+{goal3} DESTROY 9 FLYING SUBS
+{goal4} SABOTAGE ALL, STONY SHORE
+1 NORTHEAST, WILDGRASS: LORNA JOHNSON
+  HANDS, REASON, TAKE THE CONTACTS
+2 NORTHEAST, LIBERTY: RAYMOND FISHER
+  HANDS, CHARM, LET HIM BLOW UP STONY SHORE
+3 EAST, SE OF LIBERTY: DOCUMENTS IN A BOX, E
+4 EAST: ALBERT PRICE: SHAKE HANDS
+5 WEST: MICHAEL HOPSON: HANDS, HE AMBUSHES
+KEEP OFF JEFFREY AUSTIN: HE BETRAYS YOU
+10 HELICOPTERS NEAR LIBERTY
+>GO OUT, WAIT, CLICK RUNNER TILL BEACH COMES"""
+
+[[way]]
+when = ["island=7", "free7!=4", "sails!=65535", "sailed=0"]
+marks = [["1", 2160, 3307], ["2", 2236, 3424], ["3", 2352, 3450], ["4", 2532, 3471], ["5", 1915, 3460]]
+
+[[page]]
+at = 2
+title = "IQUITOS: THE WAY"
+when = ["island=8", "free8!=4", "sails!=65535", "sailed=0"]
+text = """
+>ALL OF THIS FREES THE ISLAND. [X]: DONE
+{goal1} SABOTAGE RADIO STATION, ECHO PASS
+{goal2} ENLIST FEODOR DVORAK
+{goal3} DESTROY 30 SPEEDBOATS
+>FROM WHERE YOU LANDED. NUMBERS: ON THE MAP
+1 S ECHO PASS: BLOW UP THE RADIO STATION
+2 S FECUNDO: BEDEL ZHUKU
+  HANDS, BRIBERY, TAKE THE CONTACTS
+3 NE A-SOL HIGHLANDS: HUSSEIN OBEIDIA
+  HANDS, CHARM, HE AMBUSHES
+4 NW WILDGRASS FIELDS: FEODOR DVORAK
+  SHAKE HANDS
+KEEP OFF FRANCOISE JAVAL: SHE BETRAYS YOU
+8 BALLOONS NEAR ECHO PASS
+>GO OUT, WAIT, CLICK RUNNER TILL BEACH COMES"""
+
+[[page]]
+at = 2
+title = "THE WORDS OF THE WAY"
+when = ["screen=1", "world=2", "island=8", "free8!=4", "sails!=65535", "sailed=0"]
+text = """
+BLOW UP, HIT: DYNAMITE, GRENADE, TANK SHELL
+OR A MISSILE STRAIGHT INTO IT"""
+
+[[way]]
+when = ["island=8", "free8!=4", "sails!=65535", "sailed=0"]
+marks = [["1", 2826, 3324], ["2", 2874, 3190], ["3", 2950, 3261], ["4", 2883, 3350]]
+
+[[page]]
+at = 2
+title = "MARACAY: THE WAY"
+when = ["island=9", "free9!=4", "sails!=65535", "sailed=0"]
+text = """
+>ALL OF THIS FREES THE ISLAND. [X]: DONE
+{goal1} ENLIST CADI SOROMENHO
+{goal2} RESCUE JANINE HOWARD
+>FROM WHERE YOU LANDED. NUMBERS: ON THE MAP
+1 N TRINITY SEA: DOCUMENTS IN A BOX, E
+2 SW SANTA ISABELLA SCAR: CADI SOROMENHO
+  SHAKE HANDS
+3 NW BLACKRIDGE PASS: JANINE HOWARD
+  SHAKE HANDS, THAT IS ENOUGH
+>CAREFUL
+KEEP OFF EDITH COLEMAN: SHE BETRAYS YOU
+SUBMARINES GUARD THE BOX: WOUNDS AT ONCE
+BOX: STAND ON IT. A HAND SHOWS: E
+>GO OUT, WAIT, CLICK RUNNER TILL BEACH COMES"""
+
+[[way]]
+when = ["island=9", "free9!=4", "sails!=65535", "sailed=0"]
+marks = [["1", 4340, 3755], ["2", 3832, 3204], ["3", 3618, 3418]]
+
+[[page]]
+at = 2
+title = "CALABAR: THE WAY"
+when = ["island=10", "free10!=4", "sails!=65535", "sailed=0"]
+text = """
+>DO ALL THIS, [X]: DONE. NUMBERS: ON THE MAP
+{goal1} ENLIST LADY ROWENA HARPER
+{goal2} ENLIST ANTHONY WHITE
+{goal3} ASSASSINATE DOCTOR LESLIE FISHER
+1 N THE GHURUB: SERGEANT GORDON PALMER
+  SHAKE HANDS, LET HIM AMBUSH THE SPEEDBOATS
+2 SW TALA HIGHLANDS: ANTHONY WHITE
+  SHAKE HANDS, TAKE THE BIPLANE
+3 S E OF QAWATIM FIELDS: BOX: DOCUMENTS, E
+4 E QAWATIM: SHOOT DOCTOR LESLIE FISHER
+5 N COLONEL HAMDAN GAMA: SHAKE HANDS
+6 SW LADY ROWENA HARPER: SHAKE HANDS
+KEEP OFF HENRY BAXTER: HE BETRAYS YOU
+10 JEEPS NEAR QAWATIM
+>GO OUT, WAIT, CLICK RUNNER TILL BEACH COMES"""
+
+[[way]]
+when = ["island=10", "free10!=4", "sails!=65535", "sailed=0"]
+marks = [["1", 4827, 4290], ["2", 4710, 4096], ["3", 4787, 3873], ["4", 4846, 3892], ["5", 4725, 4286], ["6", 4345, 4095]]
+
+[[page]]
+at = 2
+title = "ALEDO: THE WAY"
+when = ["island=11", "free11!=4", "sails!=65535", "sailed=0"]
+text = """
+>ALL OF THIS FREES THE ISLAND. [X]: DONE
+{goal1} ASSASSINATE MAJOR NATHAN OWEN
+{goal2} SABOTAGE PRINTERS, QASIR
+>FROM WHERE YOU LANDED. NUMBERS: ON THE MAP
+1 E QASIR: BLOW UP THE PRINTERS
+2 S SAN LUCAS FELL: SHOOT MAJOR NATHAN OWEN
+>CAREFUL
+KEEP OFF JOAN BENSON: SHE BETRAYS YOU
+KEEP OFF ZEINAB MASUDI: SHE BETRAYS YOU
+8 BIPLANES NEAR QASIR
+BLOW UP, HIT: DYNAMITE, GRENADE, TANK SHELL
+OR A MISSILE STRAIGHT INTO IT
+SHOOT: WALK AT HIM, HOLD W AND SPACE
+>GO OUT, WAIT, CLICK RUNNER TILL BEACH COMES"""
+
+[[way]]
+when = ["island=11", "free11!=4", "sails!=65535", "sailed=0"]
+marks = [["1", 4830, 5268], ["2", 4759, 4823]]
+
+[[page]]
+at = 2
+title = "COROZAL: THE WAY"
+when = ["island=12", "free12!=4", "sails!=65535", "sailed=0"]
+text = """
+>DO ALL THIS, [X]: DONE. NUMBERS: ON THE MAP
+{goal1} SABOTAGE RADIO STATION, WEST ISLAND
+{goal2} SABOTAGE UNDERWATER BASE, WHITE COVE
+{goal3} ENLIST CHRISTOPHER JONES
+{goal4} ASSASSINATE EMILE LAMONTAGNE
+{goal5} DESTROY 8 SHIPS
+{goal6} ASSASSINATE MAJOR ABBAS TABARI
+1 NE LIMESTONE LOWLANDS: SHOOT LAMONTAGNE
+2 NE CLOUD PASS: SHOOT MAJOR ABBAS TABARI
+3 NW FLYING SUB, E. THERE DESTROY 8 SHIPS
+4 W WEST ISLAND: BLOW UP THE RADIO STATION
+5 SE WHITE COVE: DIVE, HIT THE BASE
+6 E ALISON TAYLOR: HANDS. SHE BETRAYS YOU
+7 SE CHRISTOPHER JONES: SHAKE HANDS
+>GO OUT, WAIT, CLICK RUNNER TILL BEACH COMES"""
+
+[[page]]
+at = 2
+title = "THE WORDS OF THE WAY"
+when = ["screen=1", "world=2", "island=12", "free12!=4", "sails!=65535", "sailed=0"]
+text = """
+BLOW UP, HIT: DYNAMITE, GRENADE, TANK SHELL
+OR A MISSILE STRAIGHT INTO IT
+DIVE, HIT: TORPEDO, LIMPET MINE OR MISSILE
+DESTROY: EVERY VEHICLE OF THAT SQUADRON
+SHOOT: WALK AT HIM, HOLD W AND SPACE
+BETRAYS YOU: PRISON. GET OUT, GO ON"""
+
+[[way]]
+when = ["island=12", "free12!=4", "sails!=65535", "sailed=0"]
+marks = [["1", 4482, 5773], ["2", 4590, 5958], ["3", 4500, 6100], ["4", 4097, 6019], ["5", 4208, 5876], ["6", 4572, 5830], ["7", 4712, 5712]]
+
+[[page]]
+at = 2
+title = "JEBBA: THE WAY"
+when = ["island=13", "free13!=4", "sails!=65535", "sailed=0"]
+text = """
+>ALL OF THIS FREES THE ISLAND. [X]: DONE
+{goal1} ENLIST GOVERNOR GABRIEL HEJAZ
+{goal2} SABOTAGE ALL, MORTO
+{goal3} RESCUE AMEERA SHAALAN
+{goal4} SABOTAGE UNDERWATER BASE, JAMSUN SEA
+>FROM WHERE YOU LANDED. NUMBERS: ON THE MAP
+1 E HADDARA FIELDS: COLONEL FELIX HESSELBURG
+  HANDS, DECEPTION, LET HIM KILL WOHLBRUCK
+2 SW NAJIMA SUTUZ: HANDS, CHARM
+3 BLINDFOLD TO HEJAZ: HANDS, HELICOPTER
+4 NE MU'TAB FLATS: CAPTAIN AHMED MUSSADEGH
+  HANDS, CHARM, LET HIM BLOW UP MORTO
+5 NW TALIB: HANDS, HE BLOWS UP JAMSUN SEA
+6 NW AMEERA SHAALAN: SHAKE HANDS
+>GO OUT, WAIT, CLICK RUNNER TILL BEACH COMES"""
+
+[[way]]
+when = ["island=13", "free13!=4", "sails!=65535", "sailed=0"]
+marks = [["1", 5524, 6048], ["2", 5472, 5996], ["3", 5966, 5494], ["4", 6132, 5568], ["5", 5848, 5732], ["6", 5652, 5876]]
+
+[[page]]
+at = 2
+title = "QAMAR: THE WAY"
+when = ["island=14", "free14!=4", "sails!=65535", "sailed=0"]
+text = """
+>DO ALL THIS, [X]: DONE. NUMBERS: ON THE MAP
+{goal1} ENLIST GOVERNOR ALI IBN ZAHL
+{goal2} ASSASSINATE ANATOLIA RIHAN
+{goal3} SABOTAGE POLICE HQ, SAKRI FIELDS
+1 NE MARGARET JOHNSON: CHARM, CONTACTS
+2 W CATHERINE ANDERSON: HANDS, SHE AMBUSHES
+3 E SOROMENHO: BRIBERY, HE KILLS RIHAN
+4 N BASHIR SELJUKS: HANDS, HE BETRAYS YOU
+5 AFTER PRISON BASHIR SELJUKS AGAIN: HANDS
+6 BLINDFOLD TO IBN MUSA: HANDS, BETRAYS YOU
+7 AFTER PRISON IBN ZAHL: HANDS, HELICOPTER
+8 NE SAKRI FIELDS: BLOW UP SECRET POLICE HQ
+KEEP OFF THOMAS JENKINS: HE BETRAYS YOU
+12 TANKS NEAR IBN MUSA
+>GO OUT, WAIT, CLICK RUNNER TILL BEACH COMES"""
+
+[[page]]
+at = 2
+title = "THE WORDS OF THE WAY"
+when = ["screen=1", "world=2", "island=14", "free14!=4", "sails!=65535", "sailed=0"]
+text = """
+BLOW UP, HIT: DYNAMITE, GRENADE, TANK SHELL
+OR A MISSILE STRAIGHT INTO IT"""
+
+[[way]]
+when = ["island=14", "free14!=4", "sails!=65535", "sailed=0"]
+marks = [["1", 6596, 5970], ["2", 6370, 5992], ["3", 6824, 5894], ["4,5", 6884, 6054], ["6", 7260, 5787], ["7", 7062, 5964], ["8", 7160, 6092]]
+
+[[page]]
+at = 2
+title = "MAJI: THE WAY"
+when = ["island=15", "free15!=4", "sails!=65535", "sailed=0"]
+text = """
+>ALL OF THIS FREES THE ISLAND. [X]: DONE
+{goal1} DESTROY 3 SUBMARINES
+{goal2} DESTROY 3 SUBMARINES
+>FROM WHERE YOU LANDED. NUMBERS: ON THE MAP
+1 WEST: DESTROY ALL 3 SUBMARINES
+2 WEST: DESTROY 3 MORE SUBMARINES
+>CAREFUL
+KEEP OFF MASSOUD QASSAR: SHE BETRAYS YOU
+DESTROY: EVERY VEHICLE OF THAT SQUADRON
+>GO OUT, WAIT, CLICK RUNNER TILL BEACH COMES"""
+
+[[way]]
+when = ["island=15", "free15!=4", "sails!=65535", "sailed=0"]
+marks = [["1", 6180, 5052], ["2", 6144, 5048]]
+
+[[page]]
+at = 2
+title = "CUBANGO: THE WAY"
+when = ["island=16", "free16!=4", "sails!=65535", "sailed=0"]
+text = """
+>ALL OF THIS FREES THE ISLAND. [X]: DONE
+{goal1} ASSASSINATE GOVERNOR ALBERT BENSON
+>FROM WHERE YOU LANDED. NUMBERS: ON THE MAP
+1 EAST, LAST CAPE, AMBER: DEBORAH LAMB
+  FLY EAST, HOLD W 85 SECONDS
+  OVER THE CAPE PRESS E: PARACHUTE
+  HANDS, REASON
+  PICTURE OF THE EXPLOSION, THUMB UP
+>CAREFUL
+DO NOT HOVER THERE: SHOT DOWN IN 10 SEC
+NO HARM: YOU LAND BESIDE HER OR BENSON
+BENSON 8 UNITS SE OF HER: JUST EXIT
+>GO OUT, WAIT, CLICK RUNNER TILL BEACH COMES"""
+
+[[way]]
+when = ["island=16", "free16!=4", "sails!=65535", "sailed=0"]
+marks = [["1", 8438, 4744]]
+
+[[page]]
+at = 2
+title = "GAU: THE WAY"
+when = ["island=17", "free17!=4", "sails!=65535", "sailed=0"]
+text = """
+>ALL OF THIS FREES THE ISLAND. [X]: DONE
+{goal1} ENLIST GENERAL NASIF NAMALI
+>FROM WHERE YOU LANDED. NUMBERS: ON THE MAP
+1 S AMIN: DOCTOR QADIA NAMALI
+  TURN TILL S IS JUST LEFT OF THE MIDDLE
+  HOLD W 16 SEC, X STOPS, HOLD F: DOWN
+  E OUT, E AT HER: HANDS, THUMB UP
+2 SW BURTUGALI FIELDS: GENERAL NASIF NAMALI
+  E INTO THE HELICOPTER, W AND R 4 SEC
+  COMPASS BETWEEN S AND W: W 15 SEC, X, F
+  E OUT, E AT HIM: HANDS, THUMB UP
+DARK: PRESS I ON THE GROUND, NIGHT GLASSES
+TANK AND JEEPS NEAR HIM: BE QUICK
+HELICOPTER BETWEEN YOU: WALK ROUND IT
+>GO OUT, WAIT, CLICK RUNNER TILL BEACH COMES"""
+
+[[way]]
+when = ["island=17", "free17!=4", "sails!=65535", "sailed=0"]
+marks = [["1", 8712, 5222], ["2", 8521, 5066]]
+
+[[page]]
+at = 2
+title = "VITORIA: THE WAY"
+when = ["island=18", "free18!=4", "sails!=65535", "sailed=0"]
+text = """
+>DO ALL THIS, [X]: DONE. NUMBERS: ON THE MAP
+{goal1} ENLIST CAPTAIN BERNARD ELLIS
+{goal2} SEIZE THE DOCUMENTS
+{goal3} RESCUE ELIZABETH SHAW
+{goal4} ENLIST HUGH EVANS
+1 E FENNELL HILL: HUGH EVANS
+  HANDS, CHARM, 4TH PICTURE: BLINDFOLD
+2 MAVIS BANKS: BRIBERY, 1ST PICTURE
+  RUNNER TWICE, F2: SLEEP 8 HOURS
+3 N BY THE EAST COAST: ELIZABETH SHAW, HAT
+4 NW AUDREY LAWRENCE, HANDS, THUMB UP
+  F2: SLEEP 3 HOURS
+5 S CAPTAIN ELLIS, HANDS, THUMB UP, WAIT
+PRESS E FIRST: A CLICK STABS SHAW DEAD
+>GO OUT, WAIT, CLICK RUNNER TILL BEACH COMES"""
+
+[[way]]
+when = ["island=18", "free18!=4", "sails!=65535", "sailed=0"]
+marks = [["1", 6988, 3688], ["2", 7140, 3604], ["3", 7228, 3924], ["4", 7144, 4064], ["5", 7096, 3846]]
+
+[[page]]
+at = 2
+title = "SIKASSO: THE WAY"
+when = ["island=19", "free19!=4", "sails!=65535", "sailed=0"]
+text = """
+>ALL OF THIS FREES THE ISLAND. [X]: DONE
+{goal1} ASSASSINATE ANDRE FREITAS
+{goal2} SEIZE THE DOCUMENTS
+>FROM WHERE YOU LANDED. NUMBERS: ON THE MAP
+1 SW GLEN SUAID: FLY W AND R, 25 SECONDS
+  E THERE: ANDRE FREITAS STANDS IN FRONT
+  TAB: RIFLE. WALK AT HIM, HOLD SPACE
+2 NW BEFORE THE SHANGHABA: A SMALL GREY BOX
+  WALK ONTO IT TILL A HAND SHOWS, E
+>CAREFUL
+W ALONE HITS A HILL IN 8 SECONDS
+SHOTS FROM AFAR FALL SHORT, GO NEAR
+THE KNIFE COMES FIRST, TAB ONCE
+>GO OUT, WAIT, CLICK RUNNER TILL BEACH COMES"""
+
+[[way]]
+when = ["island=19", "free19!=4", "sails!=65535", "sailed=0"]
+marks = [["1", 6064, 3572], ["2", 5952, 3675]]
+
+[[page]]
+at = 2
+title = "ZAFRIYA: THE WAY"
+when = ["island=20", "free20!=4", "sails!=65535", "sailed=0"]
+text = """
+>ALL OF THIS FREES THE ISLAND. [X]: DONE
+{goal1} ENLIST FIROUZEH AL-HAMIK
+{goal2} SABOTAGE ALL, BOULDER PENINSULA
+{goal3} ENLIST LUTFI AL-ZASIR
+>FROM WHERE YOU LANDED. NUMBERS: ON THE MAP
+1 NE BLACKRIDGE CRAG: SHOOT RONALD WILLIAMS
+2 S BLACKRIDGE SHORE: LUTFI AL-ZASIR
+  SHAKE HANDS, TAKE THE BIPLANE
+3 N DESTROY ALL 10 HOVERCRAFT
+4 S CLEAR CREEK: FIROUZEH AL-HAMIK
+  SHAKE HANDS
+5 W BOULDER PENINSULA: BLOW UP ALL
+>CAREFUL
+6 JEEPS NEAR BOULDER PENINSULA
+>GO OUT, WAIT, CLICK RUNNER TILL BEACH COMES"""
+
+[[page]]
+at = 2
+title = "THE WORDS OF THE WAY"
+when = ["screen=1", "world=2", "island=20", "free20!=4", "sails!=65535", "sailed=0"]
+text = """
+BLOW UP, HIT: DYNAMITE, GRENADE, TANK SHELL
+OR A MISSILE STRAIGHT INTO IT
+DESTROY: EVERY VEHICLE OF THAT SQUADRON
+SHOOT: WALK AT HIM, HOLD W AND SPACE"""
+
+[[way]]
+when = ["island=20", "free20!=4", "sails!=65535", "sailed=0"]
+marks = [["1", 8014, 3650], ["2", 8080, 3464], ["3", 7994, 3842], ["4", 7994, 3814], ["5", 7592, 3760]]
+
+[[page]]
+at = 2
+title = "DJOUM: THE WAY"
+when = ["island=21", "free21!=4", "sails!=65535", "sailed=0"]
+text = """
+>DO ALL THIS, [X]: DONE. NUMBERS: ON THE MAP
+{goal1} SABOTAGE ALL, FERAIGAT FIELDS
+{goal2} ASSASSINATE MAJOR LWAMGIRA BAIKIE
+{goal3} ASSASSINATE LIEUTENANT HASSAN HILMI
+1 NNE GBOKO LOWLANDS: CADI TOZER
+  HOLD W 8 SECONDS, PRESS E: PARACHUTE
+  HANDS, CHARM, 2ND PICTURE: HE BLOWS IT UP
+2 W GBOKO HILLS: BAIKIE BESIDE A WHITE HOUSE
+  WALK AT HIM, HOLD SPACE, NO AIMING
+3 SW UZBEK PLATEAU: SORAYA GABIROL
+  HANDS, CHARM, 3RD PICTURE: HILMI DIES
+AMADU ACHEBE IS ON THE WAY SW: JUST EXIT
+STUCK AT A TREE OR HOUSE: WALK AROUND IT
+SHOTS ON THE WAY SW: KEEP WALKING
+>GO OUT, WAIT, CLICK RUNNER TILL BEACH COMES"""
+
+[[way]]
+when = ["island=21", "free21!=4", "sails!=65535", "sailed=0"]
+marks = [["1", 9364, 5914], ["2", 9300, 5908], ["3", 9150, 5754]]
+
+[[page]]
+at = 2
+title = "SATARA: THE WAY"
+when = ["island=22", "free22!=4", "sails!=65535", "sailed=0"]
+text = """
+>ALL OF THIS FREES THE ISLAND. [X]: DONE
+{goal1} ENLIST KGARI GAMOUDI
+{goal2} ENLIST MULELA KOUYATE
+{goal3} ASSASSINATE GOVERNOR ZWIDE TOZER
+>FROM WHERE YOU LANDED. NUMBERS: ON THE MAP
+1 E SALAMADI: ELI KEDOURIE
+  HANDS, CHARM, TAKE THE DOCUMENTS
+2 E SUAID: MULELA KOUYATE
+  HANDS, REASON, TAKE THE HELICOPTER
+3 NW UDHR: KGARI GAMOUDI
+  SHAKE HANDS
+4 S SITAMPIKA: SHOOT GOVERNOR ZWIDE TOZER
+SHOOT: WALK AT HIM, HOLD W AND SPACE
+>GO OUT, WAIT, CLICK RUNNER TILL BEACH COMES"""
+
+[[way]]
+when = ["island=22", "free22!=4", "sails!=65535", "sailed=0"]
+marks = [["1", 8936, 4844], ["2", 9300, 4756], ["3", 9176, 5036], ["4", 9280, 4412]]
+
+[[page]]
+at = 2
+title = "THAR: THE WAY"
+when = ["island=23", "free23!=4", "sails!=65535", "sailed=0"]
+text = """
+>DO ALL THIS, [X]: DONE. NUMBERS: ON THE MAP
+{goal1} ENLIST PROFESSOR GABRIEL D'ANGELI
+{goal2} SABOTAGE UNDERWATER BASE, BIRD WATER
+{goal3} SABOTAGE UNDERWATER BASE, LODI
+{goal4} RESCUE BROTHER JACQUES DUBRIQUE
+{goal5} SABOTAGE FACTORY, BIRD LOWLANDS
+{goal6} SABOTAGE FACTORY, LODI
+{goal7} SABOTAGE FACTORY, FIRENGI PASS
+1 NE FIRENGI PASS: BLOW UP THE FACTORY
+2 SE DUBRIQUE: HANDS. W, LODI: HIT FACTORY
+3 SW FLYING SUB, E. W, LODI: DIVE, HIT BASE
+4 NE LODI SCAR: DOCUMENTS IN A BOX, E
+5 NE BIRD WATER: DIVE, HIT THE BASE
+6 E BIRD LOWLANDS: HIT FACTORY. N: D'ANGELI
+>GO OUT, WAIT, CLICK RUNNER TILL BEACH COMES"""
+
+[[page]]
+at = 2
+title = "THE WORDS OF THE WAY"
+when = ["screen=1", "world=2", "island=23", "free23!=4", "sails!=65535", "sailed=0"]
+text = """
+BLOW UP, HIT: DYNAMITE, GRENADE, TANK SHELL
+OR A MISSILE STRAIGHT INTO IT
+DIVE, HIT: TORPEDO, LIMPET MINE OR MISSILE
+BOX: STAND ON IT. A HAND SHOWS: E"""
+
+[[way]]
+when = ["island=23", "free23!=4", "sails!=65535", "sailed=0"]
+marks = [["1", 8865, 3693], ["2", 9020, 3472], ["3", 8843, 3376], ["4", 8734, 3396], ["5", 8977, 3594], ["6", 9266, 3709]]
+
+[[page]]
+at = 2
+title = "GRAN PARADISO: THE WAY"
+when = ["island=24", "free24!=4", "sails!=65535", "sailed=0"]
+text = """
+>DO ALL THIS, [X]: DONE. NUMBERS: ON THE MAP
+{goal1} ENLIST ABBAS TABARI
+{goal2} ENLIST MUHMAR ZAGHLUL
+{goal3} ENLIST HOUSHANG BISKRA
+1 NE FORTE SCAR, 75 SEC: AMILCAR TSOMBE
+  ON AN ISLET. F LANDS, E OUT, HANDS, HAT
+  E AT THE HELICOPTER, W, THEN R
+2 W HOLD W AND R, 70 SEC: MUHMAR ZAGHLUL
+3 S 35 SEC: ABBAS TABARI
+4 SW 30 SEC: HOUSHANG BISKRA
+  EACH: LAND, HANDS, THUMB UP, EXIT
+  PAGE COMES: RUNNER, THEN FLY ON
+TO ZAGHLUL W ALONE HITS THE MOUNTAIN
+NO PARACHUTE: ON FOOT IT TAKES A DAY
+>GO OUT, WAIT, CLICK RUNNER TILL BEACH COMES"""
+
+[[way]]
+when = ["island=24", "free24!=4", "sails!=65535", "sailed=0"]
+marks = [["1", 6553, 2907], ["2", 5508, 3204], ["3", 5524, 2608], ["4", 5160, 2192]]
+
+[[page]]
+at = 2
+title = "BOUREM: THE WAY"
+when = ["island=25", "free25!=4", "sails!=65535", "sailed=0"]
+text = """
+>ALL OF THIS FREES THE ISLAND. [X]: DONE
+{goal1} ASSASSINATE JUDGE JOHN HOPSON
+{goal2} ASSASSINATE ENRIQUE ARNAUD
+>FROM WHERE YOU LANDED. NUMBERS: ON THE MAP
+1 SOUTH, QARRA: BLOW UP THE REFINERY
+2 NORTH, AL-ESSA: JUDGE JOHN HOPSON
+  SHAKE HANDS, LET HIM KILL ARNAUD
+3 AL-ESSA: SHOOT JUDGE JOHN HOPSON
+>CAREFUL
+KEEP OFF ROBERT PALMER: HE BETRAYS YOU
+KEEP OFF LEONARD SHAW: HE BETRAYS YOU
+5 TRUCKS NEAR QARRA
+>GO OUT, WAIT, CLICK RUNNER TILL BEACH COMES"""
+
+[[page]]
+at = 2
+title = "THE WORDS OF THE WAY"
+when = ["screen=1", "world=2", "island=25", "free25!=4", "sails!=65535", "sailed=0"]
+text = """
+BLOW UP, HIT: DYNAMITE, GRENADE, TANK SHELL
+OR A MISSILE STRAIGHT INTO IT
+SHOOT: WALK AT HIM, HOLD W AND SPACE"""
+
+[[way]]
+when = ["island=25", "free25!=4", "sails!=65535", "sailed=0"]
+marks = [["1", 4250, 2172], ["2,3", 4288, 2285]]
+
+[[page]]
+at = 2
+title = "MAGHAR: THE WAY"
+when = ["island=26", "free26!=4", "sails!=65535", "sailed=0"]
+text = """
+>ALL OF THIS FREES THE ISLAND. [X]: DONE
+{goal1} SABOTAGE TOWN HALL, ASALI REACH
+{goal2} ENLIST GENERAL PATRICK HOLMES
+>FROM WHERE YOU LANDED. NUMBERS: ON THE MAP
+1 NW YAZIDI: SHOOT CAPTAIN VINCENT REID
+2 NW JADAWIL: DESTROY ALL 6 FLYING SUBS
+3 N QUINTA: GENERAL PATRICK HOLMES
+  SHAKE HANDS, TAKE THE HELICOPTER
+4 W ASALI REACH: BLOW UP THE TOWN HALL
+>CAREFUL
+24 JEEPS NEAR HOLMES
+>GO OUT, WAIT, CLICK RUNNER TILL BEACH COMES"""
+
+[[page]]
+at = 2
+title = "THE WORDS OF THE WAY"
+when = ["screen=1", "world=2", "island=26", "free26!=4", "sails!=65535", "sailed=0"]
+text = """
+BLOW UP, HIT: DYNAMITE, GRENADE, TANK SHELL
+OR A MISSILE STRAIGHT INTO IT
+DESTROY: EVERY VEHICLE OF THAT SQUADRON
+SHOOT: WALK AT HIM, HOLD W AND SPACE"""
+
+[[way]]
+when = ["island=26", "free26!=4", "sails!=65535", "sailed=0"]
+marks = [["1", 4813, 1770], ["2", 4669, 1840], ["3", 4650, 1922], ["4", 4485, 1921]]
+
+[[page]]
+at = 2
+title = "JEREZ: THE WAY"
+when = ["island=27", "free27!=4", "sails!=65535", "sailed=0"]
+text = """
+>DO ALL THIS, [X]: DONE. NUMBERS: ON THE MAP
+{goal1} ENLIST MULLAH KUSH ALAMI
+{goal2} ENLIST BISHOP WILLIAM PRICE
+{goal3} ENLIST COMRADE SAMANTHA WHITE
+{goal4} ENLIST BROTHER GARETH ELLIS
+1 SW ROCHA HIGHLANDS: DOCUMENTS IN A BOX, E
+2 NW WILLIAM PRICE: HANDS, TAKE THE JEEP
+3 S SULEIMAN: HANDS, REASON, KILLS WILLIAMS
+4 S VERAO: DESTROY ALL 25 TANKS
+5 W ACHIMOTA: REASON, HE BLOWS UP ROCHA PEAK
+6 S GARETH ELLIS: HANDS, HE BETRAYS YOU
+7 AFTER PRISON KUSH ALAMI, THEN ELLIS: HANDS
+8 E COMRADE SAMANTHA WHITE: SHAKE HANDS
+KEEP OFF YVONNE WILLIAMS: SHE BETRAYS YOU
+>GO OUT, WAIT, CLICK RUNNER TILL BEACH COMES"""
+
+[[page]]
+at = 2
+title = "THE WORDS OF THE WAY"
+when = ["screen=1", "world=2", "island=27", "free27!=4", "sails!=65535", "sailed=0"]
+text = """
+DESTROY: EVERY VEHICLE OF THAT SQUADRON
+BOX: STAND ON IT. A HAND SHOWS: E"""
+
+[[way]]
+when = ["island=27", "free27!=4", "sails!=65535", "sailed=0"]
+marks = [["1", 3811, 1972], ["2", 3775, 2031], ["3", 3763, 1999], ["4", 3774, 1968], ["5", 3661, 1998], ["6", 3651, 1897], ["7", 3614, 1974], ["8", 3722, 1870]]
+
+[[page]]
+at = 2
+title = "BENI MAZAR: THE WAY"
+when = ["island=28", "free28!=4", "sails!=65535", "sailed=0"]
+text = """
+>ALL OF THIS FREES THE ISLAND. [X]: DONE
+{goal1} SABOTAGE UNDERWATER BASE, MU'TAB SEA
+{goal2} ENLIST AHMED BEERSHEBA
+>FROM WHERE YOU LANDED. NUMBERS: ON THE MAP
+1 NW FARUS FIELDS: HIT ENEMY HQ AND GUNSHOP
+2 S MUBARAK PEAK: AHMED BEERSHEBA
+  SHAKE HANDS
+3 SW A FLYING SUB WAITS, E
+4 N MU'TAB SEA: DIVE, HIT THE BASE
+>CAREFUL
+KEEP OFF BERNADETTE LARROSA: SHE BETRAYS YOU
+6 ZEPPELINS NEAR MU'TAB SEA
+>GO OUT, WAIT, CLICK RUNNER TILL BEACH COMES"""
+
+[[page]]
+at = 2
+title = "THE WORDS OF THE WAY"
+when = ["screen=1", "world=2", "island=28", "free28!=4", "sails!=65535", "sailed=0"]
+text = """
+BLOW UP, HIT: DYNAMITE, GRENADE, TANK SHELL
+OR A MISSILE STRAIGHT INTO IT
+DIVE, HIT: TORPEDO, LIMPET MINE OR MISSILE"""
+
+[[way]]
+when = ["island=28", "free28!=4", "sails!=65535", "sailed=0"]
+marks = [["1", 6452, 2462], ["2", 6397, 2188], ["3", 6176, 2024], ["4", 6044, 2396]]
+
+[[page]]
+at = 2
+title = "GHAZAL: THE WAY"
+when = ["island=29", "free29!=4", "sails!=65535", "sailed=0"]
+text = """
+>ALL OF THIS FREES THE ISLAND. [X]: DONE
+{goal1} ENLIST BIANCA FREGONA
+{goal2} ASSASSINATE ADMIRAL ZUFIA IBN RUSHD
+{goal3} ENLIST SHIREEN IBN MUSA
+>FROM WHERE YOU LANDED. NUMBERS: ON THE MAP
+1 S MALAD LOWLANDS: SHOOT YOUSSEF AL-IDRISI
+2 S DOCTOR FRIEDRICH MIESLER: SHAKE HANDS
+3 SE THE BAY OF YAHYA: SHOOT ZUFIA IBN RUSHD
+4 E KHADIJA ZAGHLUL: HANDS, TAKE CONTACTS
+5 N BIANCA FREGONA: HANDS, SHE BETRAYS YOU
+6 PRISON: LIPS FOR A WOMAN, FIST FOR A MAN
+7 SHIREEN IBN MUSA: SHAKE HANDS
+8 AGAIN BIANCA FREGONA: SHAKE HANDS
+12 TANKS NEAR IBN MUSA
+>GO OUT, WAIT, CLICK RUNNER TILL BEACH COMES"""
+
+[[way]]
+when = ["island=29", "free29!=4", "sails!=65535", "sailed=0"]
+marks = [["1", 7124, 1769], ["2", 7126, 1741], ["3", 7195, 1630], ["4", 7278, 1648], ["5,8", 7284, 1683], ["7", 7309, 1695]]
+
+[[page]]
+at = 2
+title = "NDOLA: THE WAY"
+when = ["island=30", "free30!=4", "sails!=65535", "sailed=0"]
+text = """
+>DO ALL THIS, [X]: DONE. NUMBERS: ON THE MAP
+{goal1} ENLIST BOSIU ALOOMA
+{goal2} SEIZE THE DOCUMENTS
+1 NE MOBUTU. NE: HAMZA, BLOW UP THE SAYATIN
+2 E RASSAMA REUBENI: SHAKE HANDS
+3 SE TOZER: HANDS, CHARM, HE KILLS SIEGLER
+4 SE SHOOT HANS ALBACH. SW: DORA LUMAS
+5 N ZWIDE TUTUOLA: SHAKE HANDS
+6 SW MIREK, HE AMBUSHES. W: HENRI DUBRIQUE
+7 SW MAUDE KREUTER. NE: SHAKA ONADIPE
+8 S BOSIU ALOOMA: HANDS, TAKE THE DOCUMENTS
+KEEP OFF RAKANJIA MOUMIE: SHE BETRAYS YOU
+KEEP OFF FELIX SIEGLER: HE BETRAYS YOU
+8 ZEPPELINS NEAR LUMAS
+>GO OUT, WAIT, CLICK RUNNER TILL BEACH COMES"""
+
+[[page]]
+at = 2
+title = "THE WORDS OF THE WAY"
+when = ["screen=1", "world=2", "island=30", "free30!=4", "sails!=65535", "sailed=0"]
+text = """
+BLOW UP, HIT: DYNAMITE, GRENADE, TANK SHELL
+OR A MISSILE STRAIGHT INTO IT
+SHOOT: WALK AT HIM, HOLD W AND SPACE"""
+
+[[way]]
+when = ["island=30", "free30!=4", "sails!=65535", "sailed=0"]
+marks = [["1", 8542, 2804], ["2", 8859, 2976], ["3", 9008, 2817], ["4", 9097, 2711], ["5", 8842, 2990], ["6", 8601, 2653], ["7", 8511, 2653], ["8", 8693, 2401]]
+
+[[page]]
+at = 2
+title = "KHASH: THE WAY"
+when = ["island=32", "free32!=4", "sails!=65535", "sailed=0"]
+text = """
+>DO ALL THIS, [X]: DONE. NUMBERS: ON THE MAP
+{goal1} RESCUE FAHLA GAMMITO
+{goal2} ENLIST HIKMAT AL-HADI
+{goal3} ENLIST MUSA HILMI
+{goal4} ASSASSINATE BAKR HEJAZ
+{goal5} SABOTAGE BANK, IRONSTONE FLATS
+{goal6} SABOTAGE BANK, MATAWIN RIDGE
+1 SW MUSA HILMI: HANDS, REASON
+2 NE MATAWIN RIDGE: BLOW UP THE BANK
+3 E HIKMAT AL-HADI: HANDS, HE KILLS HEJAZ
+4 S FAHLA GAMMITO: HANDS, THAT IS ENOUGH
+5 E IRONSTONE FLATS: BLOW UP THE BANK
+KEEP OFF SOPHIA ALBACH: SHE BETRAYS YOU
+12 TANKS NEAR HILMI
+>GO OUT, WAIT, CLICK RUNNER TILL BEACH COMES"""
+
+[[page]]
+at = 2
+title = "THE WORDS OF THE WAY"
+when = ["screen=1", "world=2", "island=32", "free32!=4", "sails!=65535", "sailed=0"]
+text = """
+BLOW UP, HIT: DYNAMITE, GRENADE, TANK SHELL
+OR A MISSILE STRAIGHT INTO IT"""
+
+[[way]]
+when = ["island=32", "free32!=4", "sails!=65535", "sailed=0"]
+marks = [["1", 6195, 1310], ["2", 6362, 1406], ["3", 6432, 1430], ["4", 6421, 1357], ["5", 6634, 1344]]
+
+[[page]]
+at = 2
+title = "MOCORITO: THE WAY"
+when = ["island=33", "free33!=4", "sails!=65535", "sailed=0"]
+text = """
+>DO ALL THIS, [X]: DONE. NUMBERS: ON THE MAP
+{goal1} ENLIST GENERAL HAMDAN BUSTANI
+{goal2} RESCUE DOCTOR YAZID TABARI
+{goal3} SABOTAGE FACTORY, BANI-HURUTH HILLS
+{goal4} SABOTAGE ALL, BANI-HURUTH FELL
+{goal5} ENLIST SISTER ALEXANDRETTA SINAN
+1 S BANI-HURUTH FELL: HIT FACTORY AND HANGAR
+2 S BANI-HURUTH HILLS: BLOW UP THE FACTORY
+3 W SISTER ALEXANDRETTA SINAN: HANDS, CHARM
+4 S CHRISTINE PALMER: HANDS, THAT IS ENOUGH
+5 HERKI: DOCTOR YAZID TABARI
+  SHAKE HANDS, TAKE THE CONTACTS
+6 NW INDRA QARMAT: HANDS, TAKE THE CONTACTS
+7 W GENERAL HAMDAN BUSTANI: SHAKE HANDS
+>GO OUT, WAIT, CLICK RUNNER TILL BEACH COMES"""
+
+[[page]]
+at = 2
+title = "THE WORDS OF THE WAY"
+when = ["screen=1", "world=2", "island=33", "free33!=4", "sails!=65535", "sailed=0"]
+text = """
+BLOW UP, HIT: DYNAMITE, GRENADE, TANK SHELL
+OR A MISSILE STRAIGHT INTO IT"""
+
+[[way]]
+when = ["island=33", "free33!=4", "sails!=65535", "sailed=0"]
+marks = [["1", 5858, 1326], ["2", 5868, 1300], ["3", 5549, 1353], ["4", 5568, 1164], ["5", 5572, 1163], ["6", 5538, 1214], ["7", 5415, 1221]]
+
+[[page]]
+at = 2
+title = "HEMET: THE WAY"
+when = ["island=34", "free34!=4", "sails!=65535", "sailed=0"]
+text = """
+>ALL OF THIS FREES THE ISLAND. [X]: DONE
+{goal1} ASSASSINATE ADMIRAL ADAM ROBINSON
+>FROM WHERE YOU LANDED. NUMBERS: ON THE MAP
+1 NW BELED FIELDS, WEST DOT: LISA MCDONALD
+  JEEP: HOLD W ALL THE WAY. 5 SEC, THEN A
+  COMPASS N IN THE MIDDLE: 8 SEC, THEN A
+  COMPASS W IN THE MIDDLE: 8 SEC, X, E
+  LEFT OF THE WHITE HOUSE, IN RED: E
+  HANDS, SCALES: REASON
+  1ST PICTURE, EXPLOSION: SHE KILLS HIM
+>CAREFUL
+NOT STRAIGHT TO HER: SEA IN BETWEEN
+E ONLY AT TWO HANDS, NOT THE LEAPING MAN
+NO MONEY, NO KNIFE: SHE REFUSES FOR GOOD
+>GO OUT, WAIT, CLICK RUNNER TILL BEACH COMES"""
+
+[[way]]
+when = ["island=34", "free34!=4", "sails!=65535", "sailed=0"]
+marks = [["1", 4770, 1272]]
+
+[[page]]
+at = 2
+title = "CAJAMARCA: THE WAY"
+when = ["island=35", "free35!=4", "sails!=65535", "sailed=0"]
+text = """
+>DO ALL THIS, [X]: DONE. NUMBERS: ON THE MAP
+{goal1} ENLIST CAPTAIN LUTFI AL-HAMID
+{goal2} ENLIST BISHOP DONALD WILLIAMSON
+1 SHIP: TURN NW, HOLD W 37 SEC
+  TURN N, W 19 SEC: SHE RUNS ASHORE
+2 HELICOPTER AHEAD: E, THEN HOLD W AND R
+3 ESE 22 SEC, BAKIS HILLS: 2 GREY HOUSES
+  LAND S OF THEM. BOX IN BETWEEN: E
+4 ESE 25 SEC, MURBARQUAS: YENULEVITCH, HANDS
+5 NNE 21 SEC: BISHOP WILLIAMSON, THUMB UP
+6 ENE ON FOOT: CAPTAIN AL-HAMID, THUMB UP
+MURBARQUAS: THE NORTH MAN, NOT SIRHAN
+PAGE CONDITION 1: WAIT 15 SEC, NO CLICK
+FLY ON IN YOUR OWN HELICOPTER
+>GO OUT, WAIT, CLICK RUNNER TILL BEACH COMES"""
+
+[[way]]
+when = ["island=35", "free35!=4", "sails!=65535", "sailed=0"]
+marks = [["1", 3742, 1450], ["2", 3740, 1555], ["3", 4000, 1454], ["4", 4314, 1260], ["5", 4415, 1511], ["6", 4439, 1521]]
+
+[[page]]
+at = 2
+title = "NICOBAR: THE WAY"
+when = ["island=36", "free36!=4", "sails!=65535", "sailed=0"]
+text = """
+>ALL OF THIS FREES THE ISLAND. [X]: DONE
+{goal1} ENLIST ADMIRAL FRIEDRICH KREUTER
+{goal2} ASSASSINATE COMRADE ERIC GRAINGER
+{goal3} RESCUE JOSEPH PEARSON
+>FROM WHERE YOU LANDED. NUMBERS: ON THE MAP
+1 SE TARAN SISTER: SHOOT ERIC GRAINGER
+2 E OCEAN: JOSEPH PEARSON
+  SHAKE HANDS
+3 W IRONSTONE: MICHELE MARCHETTA
+  SHAKE HANDS, TAKE THE CONTACTS
+4 W ARABI SISTER: ADMIRAL FRIEDRICH KREUTER
+  SHAKE HANDS
+>CAREFUL
+6 TRUCKS NEAR PEARSON
+>GO OUT, WAIT, CLICK RUNNER TILL BEACH COMES"""
+
+[[way]]
+when = ["island=36", "free36!=4", "sails!=65535", "sailed=0"]
+marks = [["1", 3172, 2808], ["2", 3928, 2548], ["3", 3768, 2542], ["4", 3224, 2494]]
+
+[[page]]
+at = 2
+title = "ALMIRANTE: THE WAY"
+when = ["island=37", "free37!=4", "sails!=65535", "sailed=0"]
+text = """
+>DO ALL THIS, [X]: DONE. NUMBERS: ON THE MAP
+{goal1} ENLIST CAPTAIN LOBENGULA YOULOU
+{goal2} SABOTAGE POLICE HQ, FORTE FIELDS
+{goal3} SEIZE THE DOCUMENTS
+{goal4} SABOTAGE BASE, SECUNDO OCEAN
+{goal5} ASSASSINATE GENERAL EDWARD WHITE
+1 NE GLEN A-SOMBRA: DUARTE KOUYATE
+  HANDS, CHARM, TAKE THE FLYING SUB
+2 E ALVISE DE MOSTA PEAK: BOX: DOCUMENTS, E
+3 SE SECUNDO OCEAN: DIVE, HIT THE BASE
+4 NE AL-IDRISI: HANDS, LET HIM KILL WHITE
+5 NE FORTE FIELDS: BLOW UP SECRET POLICE HQ
+6 KITOMPA KAUNDA: SHAKE HANDS
+7 W CAPTAIN LOBENGULA YOULOU: SHAKE HANDS
+>GO OUT, WAIT, CLICK RUNNER TILL BEACH COMES"""
+
+[[page]]
+at = 2
+title = "THE WORDS OF THE WAY"
+when = ["screen=1", "world=2", "island=37", "free37!=4", "sails!=65535", "sailed=0"]
+text = """
+BLOW UP, HIT: DYNAMITE, GRENADE, TANK SHELL
+OR A MISSILE STRAIGHT INTO IT
+DIVE, HIT: TORPEDO, LIMPET MINE OR MISSILE
+BOX: STAND ON IT. A HAND SHOWS: E"""
+
+[[way]]
+when = ["island=37", "free37!=4", "sails!=65535", "sailed=0"]
+marks = [["1", 896, 2160], ["2", 1288, 2280], ["3", 1428, 2036], ["4", 2064, 2892], ["5", 2153, 2955], ["6", 2150, 2954], ["7", 1535, 2928]]
+
+[[page]]
+at = 2
+title = "CRISTOBAL: THE WAY"
+when = ["island=38", "free38!=4", "sails!=65535", "sailed=0"]
+text = """
+>ALL OF THIS FREES THE ISLAND. [X]: DONE
+{goal1} ASSASSINATE LORD ALBERT HARPER
+{goal2} ENLIST JOSEPHINE HUGHES
+{goal3} ENLIST GOVERNOR SAMBEKA BORY
+{goal4} RESCUE HAZAR AMIN
+>FROM WHERE YOU LANDED. NUMBERS: ON THE MAP
+1 NW BEFORE LAKE FRESHWATER: LIMPET MINES, E
+2 NW LAKE FRESHWATER: DIVE, HIT THE BASE
+3 E COLONY RANGE: GOVERNOR SAMBEKA BORY
+  SHAKE HANDS
+4 SW WAZIR FIELDS: JOSEPHINE HUGHES
+  HANDS, DECEPTION
+5 S HAZAR AMIN: SHAKE HANDS, THAT IS ENOUGH
+6 W SILVEIRO ISLAND: SHOOT ALBERT HARPER
+>GO OUT, WAIT, CLICK RUNNER TILL BEACH COMES"""
+
+[[page]]
+at = 2
+title = "THE WORDS OF THE WAY"
+when = ["screen=1", "world=2", "island=38", "free38!=4", "sails!=65535", "sailed=0"]
+text = """
+DIVE, HIT: TORPEDO, LIMPET MINE OR MISSILE
+SHOOT: WALK AT HIM, HOLD W AND SPACE"""
+
+[[way]]
+when = ["island=38", "free38!=4", "sails!=65535", "sailed=0"]
+marks = [["1", 2204, 1856], ["2", 2156, 1912], ["3", 2670, 1888], ["4", 2084, 1466], ["5", 2112, 1232], ["6", 1027, 1141]]
+
+[[page]]
+at = 2
+title = "AOSTA: THE WAY"
+when = ["island=39", "free39!=4", "sails!=65535", "sailed=0"]
+text = """
+>DO ALL THIS, [X]: DONE. NUMBERS: ON THE MAP
+{goal1} ENLIST HAROLD LAWRENCE
+{goal2} ENLIST CHRISTOPHE SCHWABE
+{goal3} ENLIST NANDI FABRAL
+{goal4} SABOTAGE FACTORY, VOLCANO SISTER
+{goal5} SABOTAGE FACTORY, OCEAN FIELDS
+1 W NATHAN BANKS: HANDS, TAKE THE HOVERCRAFT
+2 E NADIRA TALIB: HANDS, TAKE THE CONTACTS
+3 N OCEAN FIELDS: BLOW UP THE FACTORY
+4 SE JAWHAR BISKRA: HANDS, TAKE THE CONTACTS
+5 SW CHRISTOPHE SCHWABE: SHAKE HANDS
+6 SW HAROLD LAWRENCE: HANDS, REASON
+7 W NANDI FABRAL: SHAKE HANDS
+8 NW VOLCANO SISTER: BLOW UP THE FACTORY
+>GO OUT, WAIT, CLICK RUNNER TILL BEACH COMES"""
+
+[[page]]
+at = 2
+title = "THE WORDS OF THE WAY"
+when = ["screen=1", "world=2", "island=39", "free39!=4", "sails!=65535", "sailed=0"]
+text = """
+BLOW UP, HIT: DYNAMITE, GRENADE, TANK SHELL
+OR A MISSILE STRAIGHT INTO IT"""
+
+[[way]]
+when = ["island=39", "free39!=4", "sails!=65535", "sailed=0"]
+marks = [["1", 2756, 1424], ["2", 3036, 1440], ["3", 3104, 1662], ["4", 3244, 1580], ["5", 3220, 1532], ["6", 3112, 1420], ["7", 2732, 1368], ["8", 2672, 1408]]
+
+[[page]]
+at = 2
+title = "GALVA: THE WAY"
+when = ["island=40", "free40!=4", "sails!=65535", "sailed=0"]
+text = """
+>ALL OF THIS FREES THE ISLAND. [X]: DONE
+{goal1} ENLIST LORD FASALIS MOUMIE
+>FROM WHERE YOU LANDED. NUMBERS: ON THE MAP
+1 SOUTH, CIZENTO BAY: LINDA DAVIES
+  SHAKE HANDS. HER LETTERS: NOT NEEDED
+2 WEST: NEIL GREGORY, N OF MARQUES COAST
+  BETWEEN TWO HOUSES: SHAKE HANDS
+3 SOUTH, AMARELO ISLAND: LORD FASALIS MOUMIE
+  NORTH MAN: HANDS, THUMB UP, HE BETRAYS YOU
+4 PRISON: LIPS FOR A WOMAN, FIST FOR A MAN
+5 AMARELO ISLAND, RED PILLARS: MOUMIE, HANDS
+4 HOVERCRAFT SHOOT IN THE BAY: GO ON FOOT
+WALKING AND SWIMMING TIRE: F2, 8 HOURS
+10 TANKS NEAR MOUMIE
+>GO OUT, WAIT, CLICK RUNNER TILL BEACH COMES"""
+
+[[way]]
+when = ["island=40", "free40!=4", "sails!=65535", "sailed=0"]
+marks = [["1", 972, 784], ["2", 570, 863], ["3,5", 642, 543]]
+
+[[page]]
+at = 2
+title = "ANDARA: THE WAY"
+when = ["island=41", "free41!=4", "sails!=65535", "sailed=0"]
+text = """
+>DO ALL THIS, [X]: DONE. NUMBERS: ON THE MAP
+{goal1} SEIZE THE DOCUMENTS
+{goal2} DESTROY 20 MINISUBS
+{goal3} SABOTAGE UNDERWATER BASE, AZUL WATER
+{goal4} SABOTAGE UNDERWATER BASE, PRIMEIRO SEA
+{goal5} SABOTAGE UNDERWATER BASE, ESPERANCA
+{goal6} ASSASSINATE COLONEL KADUNA TRUDO
+{goal7} ENLIST PROFESSOR ANDREA HUGHES
+1 SW TURNER: BRIBERY, HE BLOWS UP AZUL WATER
+2 SW SALAZAO: DOCUMENTS. SE: LANG: PLEADING
+3 E FISHER: REASON, SUB. E, NE: HIT 2 BASES
+4 W SCOWCROFT: REASON, CONTACTS, SHOOT HIM
+5 NE ANTHONY PEARSON: HANDS, HE AMBUSHES
+6 E ANDREA HUGHES: HANDS, PRISON, HANDS
+>GO OUT, WAIT, CLICK RUNNER TILL BEACH COMES"""
+
+[[page]]
+at = 2
+title = "THE WORDS OF THE WAY"
+when = ["screen=1", "world=2", "island=41", "free41!=4", "sails!=65535", "sailed=0"]
+text = """
+DIVE, HIT: TORPEDO, LIMPET MINE OR MISSILE"""
+
+[[way]]
+when = ["island=41", "free41!=4", "sails!=65535", "sailed=0"]
+marks = [["1", 1432, 628], ["2", 1302, 512], ["3", 1804, 440], ["4", 1492, 508], ["5", 1604, 748], ["6", 2116, 808]]
+
+[[page]]
+at = 2
+title = "MUAR: THE WAY"
+when = ["island=42", "free42!=4", "sails!=65535", "sailed=0"]
+text = """
+>ALL OF THIS FREES THE ISLAND. [X]: DONE
+{goal1} ENLIST TOUVALOU DUBE
+{goal2} SABOTAGE ELECTRICITY WORKS, KING POINT
+{goal3} SABOTAGE ELECTRICITY WORKS, LION POINT
+>FROM WHERE YOU LANDED. NUMBERS: ON THE MAP
+1 S LION POINT: BLOW UP ELECTRICITY WORKS
+2 N THE FORTUNE: SHOOT VISUZA SALADAR
+3 E KING POINT: BLOW UP ELECTRICITY WORKS
+4 E ANGEL: ANNE DOBSON
+  SHAKE HANDS, TAKE THE HELICOPTER
+5 NW FORTUNE SISTER: TOUVALOU DUBE
+  SHAKE HANDS
+>CAREFUL
+15 FLYING BOATS NEAR LION POINT
+>GO OUT, WAIT, CLICK RUNNER TILL BEACH COMES"""
+
+[[page]]
+at = 2
+title = "THE WORDS OF THE WAY"
+when = ["screen=1", "world=2", "island=42", "free42!=4", "sails!=65535", "sailed=0"]
+text = """
+BLOW UP, HIT: DYNAMITE, GRENADE, TANK SHELL
+OR A MISSILE STRAIGHT INTO IT
+SHOOT: WALK AT HIM, HOLD W AND SPACE"""
+
+[[way]]
+when = ["island=42", "free42!=4", "sails!=65535", "sailed=0"]
+marks = [["1", 2732, 832], ["2", 2668, 1040], ["3", 2772, 1000], ["4", 3160, 920], ["5", 2776, 1136]]

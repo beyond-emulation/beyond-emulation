@@ -1,4 +1,4 @@
-use crate::archive;
+use crate::archive::Archive;
 use std::collections::BTreeMap;
 use std::fs;
 use std::path::{Path, PathBuf};
@@ -71,14 +71,18 @@ fn from_folder(folder: &Path) -> BTreeMap<String, Vec<u8>> {
 }
 
 fn from_archive(path: &Path) -> Result<Vec<BTreeMap<String, Vec<u8>>>, String> {
-    let entries = archive::read(path, |_| true)?;
-    let roots: Vec<String> = entries.iter().filter_map(|entry| {
+    let archive = Archive::open(path)?;
+    let roots: Vec<String> = archive.entries.iter().filter_map(|entry| {
         let name = entry.name.to_ascii_uppercase();
         (name == PROGRAM || name.ends_with(&format!("/{PROGRAM}"))).then(|| name[..name.len() - PROGRAM.len()].to_string())
     }).collect();
-    Ok(roots.iter().map(|root| {
-        entries.iter().filter_map(|entry| entry.name.to_ascii_uppercase().strip_prefix(root.as_str()).map(|rest| (rest.to_string(), entry.bytes.clone()))).collect()
-    }).collect())
+    let wanted: Vec<String> = listed().into_keys().map(str::to_ascii_uppercase).collect();
+    roots.iter().map(|root| {
+        archive.entries.iter().filter_map(|entry| {
+            let name = entry.name.to_ascii_uppercase().strip_prefix(root.as_str())?.to_string();
+            wanted.contains(&name).then(|| archive.bytes(entry).map(|bytes| (name, bytes)))
+        }).collect()
+    }).collect()
 }
 
 pub fn look_at(place: &Path) -> Result<Verdict, String> {
@@ -94,8 +98,8 @@ pub fn look_at(place: &Path) -> Result<Verdict, String> {
     sets.iter().map(judge).max_by_key(|verdict| verdict.right.len()).ok_or_else(|| format!("There is no {PROGRAM} in {}.", place.display()))
 }
 
-pub fn lies_complete(folder: &Path) -> bool {
-    listed().keys().all(|name| folder.join(name).is_file())
+pub fn gone(folder: &Path) -> Vec<&'static str> {
+    listed().into_keys().filter(|name| !folder.join(name).is_file()).collect()
 }
 
 pub fn put(verdict: &Verdict, folder: &Path) -> Result<(), String> {

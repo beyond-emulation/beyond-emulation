@@ -19,10 +19,6 @@ Four of these games ask something at the start, and the answer stands on the pap
 
 Many copies found in collections today have a program in which others took the question out or made it accept any answer. That program is accepted too. Both are named below by their SHA-256; `Get-FileHash FLAMES.EXE`, typed into the terminal in the folder of your copy, shows which one you have.
 
-## Stop by closing the window
-
-Do not leave a game through its own menu. The next start would begin anew, and what the game itself had saved would be gone: saved games, high scores, characters. The places you saved with F8 stay.
-
 ## Flames of Freedom (Midwinter II)
 
 Two versions of `FLAMES.EXE` are accepted, 555,712 bytes each. They differ in one byte.

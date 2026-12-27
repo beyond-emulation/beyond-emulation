@@ -254,7 +254,7 @@ impl<'a> Trial<'a> {
     }
 
     fn resume(&mut self, card: &Card) -> ResultCode {
-        let mut s = start(self.game, self.cfg, false, &self.shared, None)?;
+        let mut s = start(self.game, self.cfg, false, &self.shared, None, &self.cfg.intro)?;
         self.review(&s, false, true)?;
         self.marked_save()?;
         card.value(&mut s, card.new)?;

@@ -60,7 +60,7 @@
   "exit_codes": {
     "0": "ok",
     "20": "Files of the game are missing in the folder you chose. Set it up again with the complete folder of your copy.",
-    "21": "This is another edition of the game. The program knows the English DOS edition with a FLAMES.EXE of 555,712 bytes."
+    "21": "Some files of this copy are different, or it is another edition of the game. The program knows the English DOS edition with a FLAMES.EXE of 555,712 bytes."
   },
   "system": {
     "windows": {

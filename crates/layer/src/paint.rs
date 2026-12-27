@@ -72,7 +72,7 @@ impl Image {
     }
 }
 
-fn upright(c: &Canvas) -> ((usize, usize), usize, usize) {
+pub fn upright(c: &Canvas) -> ((usize, usize), usize, usize) {
     let Layout { scale, game: (wide, high), top, .. } = c.layout;
     let lines = (high * 8 / (wide * 5).max(1)).max(1);
     ((scale.0, scale.1 * lines), top / lines, (top + high) / lines)
@@ -160,20 +160,20 @@ pub struct Theme {
     font: String,
     grid: [usize; 2],
     first: u32,
-    letter: [usize; 2],
-    advance: usize,
+    pub letter: [usize; 2],
+    pub advance: usize,
     line: usize,
     pad: usize,
     rule: usize,
     ink: u32,
-    accent: u32,
-    paper: u32,
+    pub accent: u32,
+    pub paper: u32,
     heading: u32,
     wide: Option<usize>,
 }
 
 pub struct Font {
-    theme: Theme,
+    pub theme: Theme,
     sheet: Image,
     cell: (usize, usize),
     opaque: bool,
@@ -198,15 +198,19 @@ impl Font {
         Ok(Self { theme, sheet, cell, opaque })
     }
 
-    pub fn fits(&self, line: &str) -> Result<(), String> {
+    pub fn letters(&self, wide: usize) -> usize {
         let t = &self.theme;
-        let Some(wide) = t.wide else { return Ok(()) };
-        let most = (wide + t.advance).saturating_sub(2 * t.pad + t.letter[0]) / t.advance;
+        (wide + t.advance).saturating_sub(2 * t.pad + t.letter[0]) / t.advance
+    }
+
+    pub fn fits(&self, line: &str) -> Result<(), String> {
+        let Some(wide) = self.theme.wide else { return Ok(()) };
+        let most = self.letters(wide);
         let long = line.chars().count();
         if long > most { Err(format!("a line of the list holds {most} letters, this one has {long}: {line}")) } else { Ok(()) }
     }
 
-    fn glyph(&self, c: &mut Canvas, (sx, sy): (usize, usize), x: usize, y: usize, ch: char, ink: u32) {
+    pub fn glyph(&self, c: &mut Canvas, (sx, sy): (usize, usize), x: usize, y: usize, ch: char, ink: u32) {
         let t = &self.theme;
         let Some(i) = (ch as u32).checked_sub(t.first).map(|i| i as usize) else { return };
         if i >= t.grid[0] * t.grid[1] {
@@ -223,21 +227,28 @@ impl Font {
         }
     }
 
-    pub fn note(&self, c: &mut Canvas, text: &str) {
+    pub fn note(&self, c: &mut Canvas, text: &str) -> Option<[[i32; 2]; 2]> {
         let t = &self.theme;
         let (scale, top, bottom) = upright(c);
         let (sx, sy) = scale;
-        let (wide, high) = (text.chars().count() * t.advance + 2 * t.pad, t.letter[1] + 2 * t.pad);
+        let lines: Vec<_> = text.lines().collect();
+        let longest = lines.iter().map(|line| line.chars().count()).max().unwrap_or(0);
+        let (wide, high) = (longest * t.advance + 2 * t.pad, t.letter[1] + lines.len().saturating_sub(1) * t.line + 2 * t.pad);
         let (x, y) = (c.layout.left + c.layout.game.0.saturating_sub(wide) / 2, top + t.pad);
         if wide > c.layout.game.0 || y + high > bottom {
-            return;
+            return None;
         }
         for v in y * sy..(y + high) * sy {
             c.pixels[v * c.width + x * sx..v * c.width + (x + wide) * sx].fill(0xff000000 | t.paper);
         }
-        for (n, ch) in text.chars().enumerate().filter(|(_, ch)| *ch != ' ') {
-            self.glyph(c, scale, x + t.pad + n * t.advance, y + t.pad, ch, t.accent);
+        for (row, line) in lines.iter().enumerate() {
+            let left = x + (wide - line.chars().count() * t.advance) / 2;
+            for (n, ch) in line.chars().enumerate().filter(|(_, ch)| *ch != ' ') {
+                self.glyph(c, scale, left + n * t.advance, y + t.pad + row * t.line, ch, t.accent);
+            }
         }
+        let (across, along) = (x - c.layout.left, y - top);
+        Some([[across, across + wide - 1], [along, along + high - 1]].map(|side| side.map(|dot| dot as i32)))
     }
 
     pub fn page(&self, c: &mut Canvas, x: usize, width: usize, title: &str, lines: impl Iterator<Item = String>) {

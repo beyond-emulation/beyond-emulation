@@ -36,4 +36,4 @@ The first game takes longest, because the core is built once. `python make.py` w
 
 ## The version that asks for your copy itself
 
-`starter/` is a small program for people who do not build anything: it asks for the player's copy of *Flames of Freedom*, checks it and starts the game. The script that packs it together with the program and the core follows with the first package.
+`starter/` is a small program for people who do not build anything: it asks for the player's copy of *Flames of Freedom*, checks it and starts the game. `python release.py` puts it together with the program and the core into one zip under `target/release-files`, and the complete source that belongs to it beside it. It uses Rust 1.91.1 (`rustup toolchain install 1.91.1`): with it every file inside comes out the same as in our own package, byte for byte.

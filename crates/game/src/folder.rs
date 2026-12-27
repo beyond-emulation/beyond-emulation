@@ -1,7 +1,7 @@
 use crate::lend::lent;
 use crate::script;
 use crate::store::{games, read, store, write};
-use machine::{disk, sha256, Host, Machine, Start};
+use machine::{disk, sha256, Host, Machine, Start, DISK};
 use session::{Change, Moment, Origin, Parts, Session};
 use std::collections::{BTreeMap, HashMap};
 use std::path::{Path, PathBuf};
@@ -268,14 +268,33 @@ impl Game {
         if origin.game != self.name {
             return Err(format!("the moment belongs to {}, not to {}", origin.game, self.name));
         }
+        let mut session = self.session(&self.disk_of(origin)?, origin.clone(), with)?;
+        session.load(moment)?;
+        Ok(session)
+    }
+
+    fn disk_of(&self, origin: &Origin) -> Result<Vec<u8>, String> {
         let mut disk = self.disk(&origin.changed)?;
         for (at, sector) in &origin.sectors {
             let there = disk.get_mut(*at as usize..*at as usize + sector.len()).ok_or("the disk of the moment is larger than the disk of the game")?;
             there.copy_from_slice(sector);
         }
-        let mut session = self.session(&disk, origin.clone(), with)?;
-        session.load(moment)?;
-        Ok(session)
+        Ok(disk)
+    }
+
+    pub fn left(&self, s: &Session) -> Result<Moment, String> {
+        let now = s.machine.memory(DISK);
+        let sectors = disk::sectors_apart(&self.disk(&s.origin().changed)?, now);
+        let origin = Origin { disk: sha256::hex(now), sectors, ..s.origin().clone() };
+        Ok(Moment { origin, session: Vec::new(), machine: Vec::new() })
+    }
+
+    pub fn left_disk(&self, left: &Moment) -> Result<Vec<u8>, String> {
+        let disk = self.disk_of(&left.origin)?;
+        if left.origin.game != self.name || sha256::hex(&disk) != left.origin.disk {
+            return Err("the disk was saved with another copy of the game".into());
+        }
+        Ok(disk)
     }
 
     pub fn moment_file(&self, name: &str) -> PathBuf {

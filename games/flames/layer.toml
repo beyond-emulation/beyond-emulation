@@ -24,11 +24,60 @@ hot = "FLAMES+28D8E"
 weapon = "FLAMES+280B8"
 rounds = "byte:FLAMES+2FA6C@weapon"
 zoom = "FLAMES+28118"
+clock = "long:FLAMES+2F46A"
+sails = "FLAMES+2F472"
+sailed = "FLAMES+2F474"
+island = "FLAMES+2F47A"
+map_left = "FLAMES+27FEC"
+map_low = "FLAMES+27FEE"
+map_unit = "FLAMES+27FF0"
+map_above = "FLAMES+2F48A"
+map_places = "FLAMES+2F48C"
+near = "FLAMES+280CA"
+near_shows = "FLAMES+34634"
+talks = "byte:FLAMES+08500"
 
 [typing]
 from = "FLAMES+03106"
 to = "FLAMES+03177"
 rest = 500
+
+[[change]]
+name = "Words on the picture"
+kind = "notes"
+notes = [
+  { at="FLAMES+08424", when=["mode=5", "near=65535"], while=["screen=1", "world=2", "mode=5|11|21", "near=65535"], ms=2000, say="NOTHING IN REACH. WALK UP CLOSE" },
+  { at="FLAMES+08424", when=["mode=11|21", "near=65535"], while=["screen=1", "world=2", "mode=5|11|21", "near=65535"], ms=2000, say="NOTHING IN REACH. SWIM UP CLOSE" },
+  { at="FLAMES+0E303", end="FLAMES+0E3EF", when=["mode=0..4|6..10|12..16|18..20", "island=1"], while=["screen=1", "world=2"], ms=3000, say="{mode} LOST. F10: ANOTHER ONE" },
+  { at="FLAMES+0E303", end="FLAMES+0E3EF", when=["mode=20", "island!=1", "icons=0x805A"], while=["screen=1", "world=2"], ms=3000, say="{mode} LOST. F10: ANOTHER ONE" },
+  { at="FLAMES+0E303", end="FLAMES+0E3EF", when=["mode=0..4|7|19", "island!=1"], while=["screen=1", "world=2"], ms=3000, say="{mode} LOST. WALK, OR TAKE ANOTHER" },
+  { at="FLAMES+0E303", end="FLAMES+0E3EF", when=["mode=6|8..10|12..16|18|20", "island!=1", "icons!=0x805A"], while=["screen=1", "world=2"], ms=3000, say="{mode} LOST. GO ON, OR TAKE ANOTHER" },
+  { when=["screen=4", "world=0", "route!=0"], say="SETTING A WAY: CLICK WHERE TO GO" }]
+
+[[change]]
+name = "Numbers of the way on the map"
+kind = "marks"
+when = ["screen=0|2|4", "world=0", "icons=0x7F3A|0x7FBE", "map_above=1"]
+unless = ["icons=0x7FBE", "map_places!=1"]
+left = "map_left"
+low = "map_low"
+unit = "map_unit"
+turn = 199
+area = [[0, 319], [0, 199]]
+keep = [
+  { within=[[2, 42], [158, 199]] },
+  { when=["panel!=0"], within=[[2, 276], [158, 199]] },
+  { when=["icons=0x7FBE"], within=[[2, 120], [158, 199]] },
+  { when=["icons=0x7FBE"], within=[[90, 230], [0, 14]] }]
+cover = { ink=0x0061C3, run=8 }
+arrow = { inks={ b=0x0061C3, r=0xE34100 }, shape=["bbbbbb", "brrrrb", "brrrb", "brrrrb", "brbrrrb", "bb brrrb", "    brrrb", "     brrrb", "      brb", "       b"] }
+help = "Click a number  the place of that step"
+
+[[change]]
+name = "Pause while away"
+kind = "away"
+say = "PAUSED: CLICK HERE TO GO ON"
+back = "{here}\nANY KEY GOES ON, F11 HELPS"
 
 [[change]]
 name = "Steady pace"
@@ -54,6 +103,8 @@ look = { minus=["f"], plus=["r"], sticks=["+right_y"] }
 aim = { minus=["f"], plus=["r"], aim=["+right_y"], mouse={ way="-y", with="Aim with the mouse" } }
 fire = { plus=["space"], buttons=[0], of="weapon" }
 fire_foot = { plus=["space"], buttons=[0], sticks=["+rt"], of="weapon" }
+fire_keys = { plus=["space"], sticks=["+rt"], of="weapon" }
+talk = { buttons=[0], of="near" }
 sight = { buttons=[1], sticks=["+lt"] }
 nose = { minus=["f"], plus=["r"], sticks=["+right_y","-left_y"] }
 tilt = { minus=["c"], plus=["z"], sticks=["-left_y"] }
@@ -215,6 +266,9 @@ kind = "axes"
 when = ["screen=1", "world=2"]
 at = "FLAMES+18903"
 sets = [
+  { when=["talks=1", "mode=5", "near!=65535", "near_shows=7", "weapon=0|2|9..11"], axis=[{ by="talk", value="hot", most=[59], again=[30000,30000] }, { by="fire_keys", value="hot", most=[57], again=[9,1] }] },
+  { when=["talks=1", "mode=5", "near!=65535", "near_shows=7", "weapon=3"], axis=[{ by="talk", value="hot", most=[59], again=[30000,30000] }, { by="fire_keys", value="hot", most=[57], again=[9,9] }] },
+  { when=["talks=1", "mode=5", "near!=65535", "near_shows=7"], help="Click           the two hands: talk", axis=[{ by="talk", value="hot", most=[59], again=[30000,30000] }, { by="fire_keys", value="hot", most=[57], again=[17,17] }] },
   { when=["weapon=65533..65534"], say="NO WEAPON HERE", axis=[{ by="fire", value="hot", most=[57], again=[17,17] }] },
   { when=["mode=5", "weapon=0|2|9..11"], axis=[{ by="fire_foot", value="hot", most=[57], again=[9,1] }] },
   { when=["mode=5", "weapon=3"], axis=[{ by="fire_foot", value="hot", most=[57], again=[9,9] }] },
@@ -245,8 +299,8 @@ also = [
   { when=["screen=1","world=2"], bindings=[["l","a"]], hold={ ms=1500, say="KEEP L DOWN: THE ENEMY ARMADA ATTACKS NOW" }, help="Hold L          the enemy Armada attacks now" },
   { when=["screen=1","world=2","mode=5"], bindings=[["e","f1"]], help="Z C             rifle sight closer, back" },
   { when=["screen=1","world=2","mode=11|21"], bindings=[["e","f1"]] },
-  { when=["screen=1","world=2","auto=65535"], bindings=[["x","f3"]], help="X      B        end the automatic route" },
-  { when=["screen=1","world=2","mode=0..4|6..10|12..16|18..20"], bindings=[["e","escape"]] },
+  { when=["screen=1","world=2","auto=65535"], once=true, bindings=[["x","f3"]], help="X      B        end the automatic route" },
+  { when=["screen=1","world=2","mode=0..4|6..10|12..16|18..20"], bindings=[["e","escape"]], quiet=["escape"] },
   { when=["screen=0..8","world=0"], bindings=[["w","up"],["s","down"],["a","left"],["d","right"]], help="WASD   L stick  move the pointer" },
   { when=["screen=1..3|5..8","world=0"], bindings=[["space","enter"]], help="Space  A        choose" },
   { when=["screen=4","world=0","route=0"], bindings=[["space","enter"]], help="Space  A        choose, look closer" },
@@ -265,12 +319,13 @@ tap = 120
 spots = [
   { keys=["escape","x"], when=["screen=0|1", "world=0", "icons=0xD452"], set={ pointer_x=294, pointer_y=15 } },
   { keys=["escape","x"], when=["screen=0|1", "world=0", "icons=0x808C|0x80BE"], set={ pointer_x=57, pointer_y=178 } },
-  { keys=["escape","x"], when=["screen=0|1", "world=0", "icons=0x805A|0x851E"], set={ pointer_x=22, pointer_y=178 } },
+  { keys=["escape","x"], when=["screen=0|1", "world=0", "icons=0x805A|0x851E|0x7FDA|0x7FD2"], set={ pointer_x=22, pointer_y=178 } },
   { keys=["escape","x"], when=["screen=0|1", "world=0", "icons=0x80FE"], set={ pointer_x=66, pointer_y=153 } },
   { keys=["escape","x"], when=["screen=0|1", "world=0", "icons=0x7FEA"], set={ pointer_x=303, pointer_y=16 } },
   { keys=["escape","x"], when=["screen=0|1", "world=0", "icons=0x7FB0"], set={ pointer_x=306, pointer_y=176 } },
   { keys=["escape","x","m"], when=["screen=4"], set={ pointer_x=22, pointer_y=178 } },
-  { keys=["escape","x","e"], when=["screen=2"], set={ pointer_x=294, pointer_y=21 } },
+  { keys=["escape","x","m"], when=["screen=2", "icons=0x7F3A"], set={ pointer_x=22, pointer_y=178 } },
+  { keys=["escape","x","e"], when=["screen=2", "icons!=0x7F3A"], set={ pointer_x=294, pointer_y=21 } },
   { keys=["escape","x"], when=["screen=3"], set={ pointer_x=221, pointer_y=143 } },
   { keys=["escape","x"], when=["screen=5"], set={ pointer_x=17, pointer_y=182 } },
   { keys=["escape","x"], when=["screen=6"], set={ pointer_x=294, pointer_y=21 } },
@@ -318,4 +373,5 @@ name = "Controls"
 kind = "help"
 key = "f11"
 title = "KEYS   GAMEPAD  WHAT THEY DO"
+book = ["islands.toml", "book.toml"]
 help = "  L click  this list"

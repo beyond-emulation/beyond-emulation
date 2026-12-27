@@ -3,6 +3,8 @@ use crate::choices::{Choice, Shown};
 
 #[path = "cheat_menu.rs"]
 mod cheat_menu;
+#[path = "play_menu.rs"]
+mod play_menu;
 
 const SCREEN: usize = 1;
 const CHANGE: usize = 100;
@@ -28,7 +30,8 @@ fn label(menu: HMENU, index: usize) -> String {
 impl Window {
     pub fn set_menu(&mut self, list: &[(String, bool)], cfg: &Config) -> Result<(), String> {
         let mut state = cfg.cheats.state.lock().unwrap();
-        if self.switches == list && !self.menu.is_null() && !state.dirty {
+        let mut places = cfg.places.state.lock().unwrap();
+        if self.switches == list && !self.menu.is_null() && !state.dirty && !places.dirty {
             return Ok(());
         }
         if cfg.commands.len() > CHOICE - COMMAND {
@@ -44,6 +47,8 @@ impl Window {
             if !cfg.cheats.entries.is_empty() {
                 self.add_cheats(menu, cfg, &state)?;
             }
+            self.add_play(menu, cfg, &places.list)?;
+            self.add_help(help, cfg)?;
             self.commands.clear();
             for [change, label, key] in &cfg.commands {
                 if list.iter().any(|(name, on)| name == change && *on) {
@@ -62,6 +67,9 @@ impl Window {
                     .map_or_else(|| name.clone(), |text| format!("{name}    {text}"));
                 add(help, MF_STRING, 0, &line)?;
             }
+            for line in &cfg.about {
+                add(help, MF_STRING, 0, line)?;
+            }
             if !self.fullscreen && SetMenu(self.hwnd, menu) == 0 {
                 DestroyMenu(menu);
                 return Err("cannot attach the game menu".into());
@@ -72,6 +80,7 @@ impl Window {
             self.menu = menu;
             self.switches = list.to_vec();
             state.dirty = false;
+            places.dirty = false;
             DrawMenuBar(self.hwnd);
             if cfg.stage.is_some() && !cfg.cheats.entries.is_empty() && !state.on.is_empty()
                 && !cfg.stage.as_ref().is_some_and(|s| s == "menus" || s.starts_with("cheat-") || s.starts_with("resume-cheat-"))
@@ -120,7 +129,8 @@ impl Window {
             let _ = ctl.send.send(Input::Key(key, false, false, false));
         } else if let Some((name, _)) = self.switches.get(id.wrapping_sub(CHANGE)) {
             let _ = ctl.send.send(Input::Toggle(name.clone()));
-        } else if let Some(action) = self.game_action(id) {
+        } else if self.open_chapter(id) {
+        } else if let Some(action) = self.play_action(id).or_else(|| self.game_action(id)) {
             let _ = ctl.send.send(Input::Game(action));
         }
     }
@@ -155,7 +165,7 @@ impl Window {
                 let checked = flags & MF_CHECKED != 0;
                 let id = GetMenuItemID(changes, i as i32);
                 counts.0 += usize::from(enabled && checked == *on && label(changes, i) == *name && id == (CHANGE + i) as u32);
-                counts.1 += usize::from(label(help, i + 2).split("    ").next() == Some(name.as_str()));
+                counts.1 += usize::from(label(help, i + 2 + self.first).split("    ").next() == Some(name.as_str()));
             }
         }
         counts
@@ -181,7 +191,7 @@ impl Window {
     pub fn remove_entry(&mut self, help: bool) {
         unsafe {
             let sub = GetSubMenu(self.menu, if help { 2 } else { 0 });
-            DeleteMenu(sub, if help { 2 } else { 0 }, MF_BYPOSITION);
+            DeleteMenu(sub, if help { 2 + self.first as u32 } else { 0 }, MF_BYPOSITION);
         }
         self.switches.clear();
     }

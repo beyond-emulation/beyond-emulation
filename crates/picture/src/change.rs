@@ -9,6 +9,7 @@ use crate::stage::{is_joined, Job, Maker, Stage, Step, Top};
 use game::{Game, Offered};
 use machine::Regs;
 use session::{Change, Picture, Place, Put, Session, Take, World};
+use std::panic::{catch_unwind, AssertUnwindSafe};
 use std::sync::{Arc, Mutex};
 use std::thread::JoinHandle;
 use std::time::{Duration, Instant};
@@ -196,7 +197,13 @@ impl Watcher {
         self.stage.wake();
         if self.on.contains(&true) && self.worker.is_none() {
             let stage = self.stage.clone();
-            self.worker = std::thread::Builder::new().name("picture".into()).spawn(move || work(stage)).ok();
+            let work = move || while catch_unwind(AssertUnwindSafe(|| work(stage.clone()))).is_err() {
+                let mut state = stage.state();
+                (state.busy, state.seen) = (false, state.looks);
+                state.count.failed += 1;
+                stage.wake();
+            };
+            self.worker = std::thread::Builder::new().name("picture".into()).spawn(work).ok();
         }
         if !self.on.contains(&true) {
             self.forget();

@@ -6,20 +6,23 @@ use crate::Config;
 use session::{Layout, Live, Picture, Session};
 use std::ops::Range;
 use std::ptr::{null, null_mut};
-use std::sync::atomic::{AtomicBool, Ordering};
+use std::sync::atomic::{AtomicBool, AtomicU32, Ordering};
 use std::sync::{Arc, Mutex};
 use std::time::{Duration, Instant};
 use windows_sys::Win32::Foundation::*;
 use windows_sys::Win32::Graphics::Gdi::*;
 use windows_sys::Win32::System::LibraryLoader::GetModuleHandleW;
 use windows_sys::Win32::System::StationsAndDesktops::*;
+use windows_sys::Win32::System::SystemInformation::GetTickCount;
 use windows_sys::Win32::System::Threading::{GetCurrentThread, GetCurrentThreadId, SetThreadPriority, THREAD_PRIORITY_ABOVE_NORMAL};
 use windows_sys::Win32::UI::Input::KeyboardAndMouse::*;
 use windows_sys::Win32::UI::WindowsAndMessaging::*;
 
 mod menu;
 mod placement;
+mod sign;
 pub(crate) use placement::Placement;
+pub use sign::Signs;
 
 type Size = (usize, usize);
 
@@ -133,8 +136,9 @@ impl Screen {
         busy.add(LAYING, since);
         let Ok(mut shared) = self.0.try_lock() else { return easel.forget() };
         if shared.fresh {
-            let unseen = &shared.frame.rows;
-            frame.rows = frame.rows.start.min(unseen.start)..frame.rows.end.max(unseen.end);
+            let unseen = &shared.frame;
+            let is_alike = (unseen.picture.width, unseen.picture.height) == (frame.picture.width, frame.picture.height);
+            frame.rows = if is_alike { frame.rows.start.min(unseen.rows.start)..frame.rows.end.max(unseen.rows.end) } else { 0..frame.picture.height };
         }
         std::mem::swap(frame, &mut shared.frame);
         (shared.fresh, shared.ms) = (true, ms);
@@ -191,6 +195,14 @@ fn fit(layout: Layout, (w, h): Size, cfg: &Config) -> (RECT, Size) {
 }
 
 static STALE: AtomicBool = AtomicBool::new(true);
+static MENU: AtomicBool = AtomicBool::new(false);
+static BEHIND: AtomicBool = AtomicBool::new(false);
+static WOKE: AtomicU32 = AtomicU32::new(0);
+
+pub fn is_away() -> bool {
+    MENU.load(Ordering::Acquire) || BEHIND.load(Ordering::Acquire)
+}
+
 const HEAL: Duration = Duration::from_secs(1);
 const BLUR: u32 = WM_APP + 1;
 const ACTION: u32 = WM_APP + 2;
@@ -278,6 +290,16 @@ unsafe extern "system" fn procedure(hwnd: HWND, message: u32, w: WPARAM, l: LPAR
             RedrawWindow(hwnd, null(), null_mut(), RDW_INVALIDATE | RDW_ALLCHILDREN);
             DefWindowProcW(hwnd, message, w, l)
         }
+        WM_ACTIVATE => {
+            BEHIND.store(w & 0xffff == WA_INACTIVE as usize, Ordering::Release);
+            WOKE.store(GetTickCount(), Ordering::Release);
+            DefWindowProcW(hwnd, message, w, l)
+        }
+        WM_ENTERMENULOOP | WM_EXITMENULOOP => {
+            MENU.store(message == WM_ENTERMENULOOP, Ordering::Release);
+            WOKE.store(GetTickCount(), Ordering::Release);
+            DefWindowProcW(hwnd, message, w, l)
+        }
         WM_ERASEBKGND => 1,
         WM_PAINT => {
             STALE.store(true, Ordering::Release);
@@ -310,6 +332,10 @@ fn wide(text: &str) -> Vec<u16> {
     text.encode_utf16().chain([0]).collect()
 }
 
+pub fn alert(text: &str) {
+    unsafe { MessageBoxW(null_mut(), wide(text).as_ptr(), wide("Play").as_ptr(), MB_OK) };
+}
+
 pub struct Window {
     hwnd: HWND,
     dest: RECT,
@@ -335,6 +361,11 @@ pub struct Window {
     title: String,
     buttons: Vec<crate::Button>,
     turned: i32,
+    places: Vec<String>,
+    first: usize,
+    manual: Option<crate::manual::Manual>,
+    rests: bool,
+    plate: sign::Plate,
 }
 
 impl Window {
@@ -348,6 +379,7 @@ impl Window {
                 hInstance: instance,
                 lpfnWndProc: Some(procedure),
                 lpszClassName: class.as_ptr(),
+                hIcon: LoadIconW(instance, 1 as *const u16),
                 hCursor: LoadCursorW(null_mut(), IDC_ARROW),
                 ..Default::default()
             };
@@ -415,6 +447,11 @@ impl Window {
                 title: cfg.title.clone(),
                 buttons: cfg.buttons.clone(),
                 turned: 0,
+                places: Vec::new(),
+                first: 0,
+                manual: cfg.manual.clone(),
+                rests: cfg.away.is_some(),
+                plate: Default::default(),
             };
             if play {
                 window.set_menu(&[], cfg)?;
@@ -571,6 +608,10 @@ impl Window {
             WM_RBUTTONDOWN | WM_RBUTTONUP => 1,
             _ => 2,
         };
+        if down && self.rests && WOKE.load(Ordering::Acquire).wrapping_sub(msg.time) as i32 >= 0 {
+            self.given = true;
+            return;
+        }
         let own = self.buttons.iter().any(|b| b.under(x, y));
         if down && !own && !std::mem::replace(&mut self.given, true) && self.aims {
             return;
@@ -703,6 +744,7 @@ impl Window {
             if dc.is_null() {
                 return Err("no drawing surface".into());
             }
+            self.plate.leave_out(dc);
             let brush = GetStockObject(BLACK_BRUSH) as HBRUSH;
             for (left, top, right, bottom) in [
                 (0, 0, w, r.top),

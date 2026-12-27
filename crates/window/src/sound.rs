@@ -17,6 +17,7 @@ type Block = [i16; SAMPLES];
 const BYTES: u32 = size_of::<Block>() as u32;
 const HEADER: u32 = size_of::<WAVEHDR>() as u32;
 const CORE_TIMES: i32 = 8;
+const CLASS: &str = "Games";
 
 pub struct Timer;
 
@@ -36,7 +37,11 @@ impl Drop for Timer {
 }
 
 pub fn priority() {
-    unsafe { SetThreadPriority(GetCurrentThread(), THREAD_PRIORITY_TIME_CRITICAL) };
+    let class: Vec<u16> = CLASS.encode_utf16().chain([0]).collect();
+    unsafe {
+        SetThreadPriority(GetCurrentThread(), THREAD_PRIORITY_TIME_CRITICAL);
+        AvSetMmThreadCharacteristicsW(class.as_ptr(), &mut 0);
+    }
 }
 
 struct Speaker {
@@ -72,7 +77,7 @@ fn cores() -> Result<Vec<Core>, String> {
     Ok(all[..got as usize / size_of::<Core>()].to_vec())
 }
 
-fn allowed() -> Result<usize, String> {
+pub fn allowed() -> Result<usize, String> {
     let (mut mine, mut all) = (0, 0);
     if unsafe { GetProcessAffinityMask(GetCurrentProcess(), &mut mine, &mut all) } == 0 {
         return Err("cannot tell which cores this program may use".into());
@@ -95,6 +100,7 @@ struct Meter {
     load: Vec<Core>,
     caught: bool,
     empty: usize,
+    ours: usize,
     longest: Duration,
     nonzero: usize,
     source_nonzero: usize,
@@ -112,6 +118,7 @@ impl Meter {
             load: cores()?,
             caught: false,
             empty: 0,
+            ours: 0,
             longest: Duration::ZERO,
             nonzero: 0,
             source_nonzero: 0,
@@ -154,6 +161,8 @@ impl Meter {
             && busy >= 95.0;
         println!("{} waveOut {:.3} s, {} stereo pairs drained, {} nonzero pairs before mute, {} gaps, longest write interval {:.1} ms, CPU {:.2}% over the {} cores this program may use {:?}, zero output gain",
             if pass { "PASS" } else { "FAIL" }, elapsed, pairs, self.nonzero, self.empty, self.longest.as_secs_f64()*1000., busy, ours.len(), ours);
+        println!("The device stood still for {:.0} ms in all; at {} of the {} gaps our own queue was empty",
+            (elapsed - pairs as f64 / SOUND_RATE as f64) * 1000., self.ours, self.empty);
         println!("Compared {pairs} drained stereo pairs, {} nonzero from machine, {} different at playback before mute, no nonzero device samples",
             self.source_nonzero, self.different);
         if pass {
@@ -231,6 +240,7 @@ impl Speaker {
                 let span = m.last.elapsed();
                 m.longest = m.longest.max(span);
                 m.empty += usize::from(drained || span > PERIOD * BLOCKS as u32);
+                m.ours += usize::from(drained);
                 if self.written == BLOCKS {
                     if !drained || m.empty == 0 {
                         return Err("planted waveOut starvation missed".into());

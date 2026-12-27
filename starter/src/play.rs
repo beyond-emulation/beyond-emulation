@@ -1,23 +1,53 @@
-use crate::window;
+use crate::{sign, window};
 use std::fs;
 use std::path::Path;
-use std::process::Command;
+use std::process::{Child, Command};
+use windows_sys::Win32::Foundation::HWND;
 
 const A_LIBRARY_IS_MISSING: i32 = 0xC0000135u32 as i32;
-const REFUSED: [&str; 5] = ["the moment was saved with", "the moment belongs to", "the disk of the moment", "saved state", "not a saved moment"];
 const NO_SOUND: &str = "cannot open the sound device";
+const LOOKS: u32 = 1200;
 
-fn once(game: &Path) -> Result<(i32, String), String> {
-    let said = game.join("Player/error.txt");
-    let _ = fs::remove_file(&said);
-    let status = Command::new(game.join("Play.exe")).current_dir(game).status().map_err(|e| format!("Windows did not start the game: {e}"))?;
-    Ok((status.code().unwrap_or(1), fs::read_to_string(&said).unwrap_or_default().trim().to_string()))
+fn bring_forward(program: &mut Child, mut sign: Option<HWND>) {
+    let mut kept = None;
+    for _ in 0..LOOKS {
+        if !matches!(program.try_wait(), Ok(None)) {
+            break;
+        }
+        if let Some(game) = window::of(program.id()) {
+            if window::has_the_keyboard(game) {
+                break;
+            }
+            if kept.is_none() {
+                window::keep_on_top(game, true);
+                window::give_the_keyboard(game);
+                sign.take().into_iter().for_each(sign::take_down);
+                kept = Some(game);
+            }
+        }
+        sign::wait_a_little();
+    }
+    sign.take().into_iter().for_each(sign::take_down);
+    if let Some(game) = kept {
+        window::keep_on_top(game, false);
+    }
 }
 
-fn set_aside(game: &Path) -> Option<String> {
-    let last = game.join("Player/continue.moment");
-    let name = (1..1000).map(|n| format!("continue-old-{n}.moment")).find(|name| !game.join("Player").join(name).exists())?;
-    fs::rename(last, game.join("Player").join(&name)).ok().map(|_| name)
+fn once(game: &Path, silent: bool) -> Result<(i32, String), String> {
+    let said = game.join("Player/error.txt");
+    let _ = fs::remove_file(&said);
+    let not_started = |e| format!("Windows did not start the game: {e}");
+    let sign = (!silent).then(sign::show);
+    let mut program = match sign::while_it_stands(|| Command::new(game.join("Play.exe")).current_dir(game).spawn()) {
+        Ok(program) => program,
+        Err(why) => {
+            sign.into_iter().for_each(sign::take_down);
+            return Err(not_started(why));
+        }
+    };
+    bring_forward(&mut program, sign);
+    let status = program.wait().map_err(not_started)?;
+    Ok((status.code().unwrap_or(1), fs::read_to_string(&said).unwrap_or_default().trim().to_string()))
 }
 
 fn can_write(game: &Path) -> bool {
@@ -38,24 +68,21 @@ fn keep_the_core(game: &Path) {
 }
 
 pub fn play(game: &Path, silent: bool) -> Result<i32, String> {
+    if window::bring_back(&game.join("Play.exe")) {
+        return Ok(0);
+    }
     if !can_write(game) {
         return Err(format!("The game keeps its settings and saved games in its own folder, and Windows does not let it write there. Move the whole folder to another place, for example your desktop, not into \"Program Files\".\n\n{}", game.display()));
     }
     keep_the_core(game);
-    let (mut code, mut why) = once(game)?;
-    if code != 0 && REFUSED.iter().any(|words| why.contains(words)) {
-        let Some(name) = set_aside(game) else { return Err(why) };
-        if !silent && !window::ask("Your last position cannot be continued.", &format!("Another version of this program saved it. The game now begins afresh; the old position stays in the folder Player as {name}."), "Begin", &why) {
-            return Ok(0);
-        }
-        (code, why) = once(game)?;
-    }
+    let (code, why) = once(game, silent)?;
     match code {
         0 => Ok(0),
-        A_LIBRARY_IS_MISSING => Err("Windows says that a part of the program is missing. Unpack the whole package again, with all its files.".into()),
+        A_LIBRARY_IS_MISSING => Err(format!("Windows says that a part of the program is missing.\n\n{}", crate::AGAIN)),
         _ if why.contains(NO_SOUND) => Err("Windows has no sound output that works at the moment. Connect speakers or headphones, or choose an output under Settings, Sound; then start again.".into()),
         _ if why.is_empty() => Err(format!("The game ended without saying why (code {code}).")),
-        _ => Err(why),
+        _ if silent => Err(why),
+        _ => Ok(code),
     }
 }
 

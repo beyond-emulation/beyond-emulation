@@ -9,6 +9,7 @@ import subprocess
 import sys
 import tarfile
 import time
+import zipfile
 from concurrent.futures import ThreadPoolExecutor
 from dataclasses import dataclass
 from pathlib import Path
@@ -89,6 +90,7 @@ SOURCES = (
         )
     )),
 )
+NEVER_READ = ("include/gmock", "src/builtin", "src/hardware/RetroWaveLib", "src/libs/decoders/internal", "src/libs/fluidsynth", "src/libs/libchdr/lzma", "src/libs/libchdr/zstd")
 GUEST = {"Makefile": "dosbox", "bizhawk.cpp": "dosbox", "bizhawk.hpp": "dosbox", "emulibc.c": "emulibc", "emulibc.h": "emulibc", "waterboxcore.h": "emulibc", "linkscript.T": "."}
 
 MACHINE = ["--target=x86_64-unknown-linux-gnu", "-mcmodel=large", "-mstack-protector-guard=global", "-fno-pic", "-fno-pie", "-fcf-protection=none"]
@@ -135,6 +137,19 @@ cycles=fixed 6000
 [joystick]
 joysticktype=none
 """
+ABOUT_THE_SOURCE = """The complete source of the core, dosbox.wbx, as it was compiled:
+{size} bytes, SHA-256 {sha256}
+
+core           DOSBox-X and what is built into it, with all changes in it
+lib            its system libraries; sys holds their headers, made from lib by build.py
+commands.txt   every command that was run, in this order; the last one joins the parts that link.txt names
+settings.conf  the settings the core starts with
+build.py       does all of it by itself: it fetches the public sources, puts in the three patches, leaves out what left-out.txt names, and compiles
+
+To run commands.txt in this folder, make an empty folder obj and a folder clang with bin/clang.exe, bin/ld.lld.exe and lib/clang/20/include of LLVM 20.1.8 for Windows.
+
+The core as a whole is under version 3 of the GNU General Public License. The licences of its parts stand in their files and in the folder licences of the repository.
+"""
 
 
 class Stopped(Exception):
@@ -177,11 +192,15 @@ def fetch(file):
     half.replace(to)
 
 
-def unpack(name, folder, wanted):
+def left_out():
+    return (HERE / "left-out.txt").read_text(encoding="utf-8").split()
+
+
+def unpack(name, folder, wanted, without=()):
     with tarfile.open(Path("get", name)) as archive:
         for entry in archive:
             inner = entry.name.partition("/")[2]
-            if entry.isfile() and re.match(wanted, inner):
+            if entry.isfile() and re.match(wanted, inner) and inner not in without:
                 to = Path(folder, inner)
                 to.parent.mkdir(parents=True, exist_ok=True)
                 with archive.extractfile(entry) as given, to.open("wb") as kept:
@@ -272,6 +291,13 @@ def text_of(path):
     return Path(path).read_text(encoding="utf-8")
 
 
+def leave_out():
+    for name in NEVER_READ:
+        shutil.rmtree(Path("core", name), ignore_errors=True)
+    fonts = Path("core/include/jfont.h")
+    fonts.write_bytes(re.sub(rb"#ifdef INCJFONT\r?\n.*?\n#endif\r?\n", b"", fonts.read_bytes(), flags=re.S))
+
+
 def headers():
     shutil.copytree("lib/musl/include", "sys/include")
     for kind in ("generic", "waterbox"):
@@ -337,8 +363,8 @@ def core_units():
     added = [f"core/{new}" for old, new, _ in read_patch(HERE / "core.patch") if not old and new.endswith(".cpp")]
     ours = [path.as_posix() for path in sorted(Path("core/src/allthing/").glob("*.cpp")) if path.as_posix() not in added]
     units = [place(first), *added, *map(place, listed), "core/waterbox/emulibc/emulibc.c", *ours, *(f"core/{name}" for name in NEWER_UNITS)]
-    left_out = {f"core/{name}" for name in (HERE / "left-out.txt").read_text(encoding="utf-8").split()}
-    return [(common + (cxx if unit.endswith((".cpp", ".cxx")) else ["-std=gnu17"]), unit) for unit in units if unit not in left_out]
+    without = {f"core/{name}" for name in left_out()}
+    return [(common + (cxx if unit.endswith((".cpp", ".cxx")) else ["-std=gnu17"]), unit) for unit in units if unit not in without]
 
 
 def link(start, units, library):
@@ -379,6 +405,24 @@ def blank_disk():
     return bytes(disk)
 
 
+def source(to, out):
+    core, finished = Path("dosbox.wbx"), out / "dosbox.wbx"
+    whole = core.is_file() and not any(Path("core", name).exists() for name in left_out())
+    if not whole or (finished.is_file() and finished.read_bytes() != core.read_bytes()):
+        raise Stopped("The source is taken from the work folder of the finished core, and that is not here. Build the core first: python core/build.py, and leave the folder core/work as it is.", str(core.resolve()))
+    made = core.read_bytes()
+    files = [path for folder in ("core", "lib", "sys") for path in sorted(Path(folder).rglob("*")) if path.is_file()] + [Path("commands.txt"), Path("link.txt")]
+    to.parent.mkdir(parents=True, exist_ok=True)
+    with zipfile.ZipFile(to, "w", zipfile.ZIP_DEFLATED, compresslevel=9) as archive:
+        archive.writestr("dosbox/README.txt", ABOUT_THE_SOURCE.format(size=len(made), sha256=hashlib.sha256(made).hexdigest()))
+        archive.writestr("dosbox/settings.conf", settings())
+        for name in ("build.py", "left-out.txt", *PATCHES):
+            archive.write(HERE / name, f"dosbox/{name}")
+        for path in files:
+            archive.write(path, f"dosbox/{path.as_posix()}")
+    print(f"{to}, {to.stat().st_size} bytes")
+
+
 def step(number, text):
     print(f"{number} of 7  {text}", flush=True)
 
@@ -386,33 +430,34 @@ def step(number, text):
 def build(out):
     began = time.time()
 
-    def took(what):
+    def took():
         nonlocal began
         print(f"        done in {time.time() - began:.0f} seconds", flush=True)
         began = time.time()
 
     files = [file for source in SOURCES for file in source.files]
-    step(1, f"Fetching the sources: {sum(file.size for file in files) / 1e9:.1f} GB, once")
+    step(1, f"Fetching the sources: {sum(file.size for file in files) / 1e9:.1f} GB, once, nothing moves until all of it is here")
     Path("get").mkdir(exist_ok=True)
     for file in files:
         fetch(file)
-    took(1)
+    took()
     step(2, "Unpacking the compiler: about 2 minutes, once")
-    if not Path("clang").is_dir():
-        shutil.rmtree("half", ignore_errors=True)
-        unpack("llvm.tar.xz", "half", r"bin/(clang|ld\.lld)\.exe$|lib/clang/20/include/")
-        Path("half").rename("clang")
-    took(2)
+    if not Path("clang/complete").is_file():
+        shutil.rmtree("clang", ignore_errors=True)
+        unpack("llvm.tar.xz", "clang", r"bin/(clang|ld\.lld)\.exe$|lib/clang/20/include/")
+        Path("clang/complete").touch()
+    took()
     step(3, "Unpacking the sources and putting our changes in: about a minute")
     for folder in ("core", "lib", "sys", "obj"):
         shutil.rmtree(folder, ignore_errors=True)
     Path("obj").mkdir()
-    Path("commands.txt").unlink(missing_ok=True)
-    unpack("dosbox-x.tar.gz", "core", r"(src|include)/|vs/(sdl/include|sdl/src/cdrom|sdl2/src|sdlnet/linux-host/include|zlib)/.*\.[ch]$")
-    unpack("beside.tar.gz", "core", r"third_party/(SDL2/include|SDL2/src|libco)/.*\.[ch]$")
+    for name in ("commands.txt", "link.txt", "dosbox.wbx"):
+        Path(name).unlink(missing_ok=True)
+    unpack("dosbox-x.tar.gz", "core", r"(src|include)/|vs/(sdl/src/cdrom(/dummy)?|sdl2/src(/(dynapi|joystick(/(dummy|virtual))?))?)/[^/]*\.[ch]$", left_out())
+    unpack("beside.tar.gz", "core", r"third_party/(libco|SDL2/include|SDL2/src(/\w+(/(dlopen|dummy|generic|hidapi|linux|software|unix|virtual|yuv2rgb))?)?)/[^/]*\.[ch]$")
     unpack("jaffar.tar.gz", "core/third_party/jaffarCommon", "include/")
     unpack("musl.tar.gz", "lib/musl", "(arch|crt|include|src)/|VERSION$")
-    unpack("compiler-rt-18.1.8.src.tar.xz", "lib/rt", "(lib/builtins|include)/")
+    unpack("compiler-rt-18.1.8.src.tar.xz", "lib/rt", "lib/builtins/")
     unpack("libunwind-18.1.8.src.tar.xz", "lib/unwind", "(include|src)/")
     unpack("libcxx-18.1.8.src.tar.xz", "lib/cxx", "(include|src|vendor/llvm)/")
     unpack("libcxxabi-18.1.8.src.tar.xz", "lib/cxxabi", "(include|src)/")
@@ -422,17 +467,18 @@ def build(out):
         to.write_bytes(Path("get", name).read_bytes().replace(b"\r\n", b"\n"))
     for patch in PATCHES:
         apply(HERE / patch, "core")
+    leave_out()
     headers()
-    took(3)
-    step(4, "Compiling the system libraries")
+    took()
+    step(4, "Compiling the system libraries: about a minute")
     start, library = libraries()
-    took(4)
-    step(5, "Compiling the emulator")
+    took()
+    step(5, "Compiling the emulator: 2 to 4 minutes")
     units = compile_all(core_units())
-    took(5)
-    step(6, "Joining everything into one file")
+    took()
+    step(6, "Joining everything into one file: 2 to 3 minutes, nothing moves")
     link(start, units, library)
-    took(6)
+    took()
     step(7, "Writing the finished files")
     core = Path("dosbox.wbx").read_bytes()
     results = {"dosbox.wbx": core, "recording.wbx": core, "waterboxhost.dll": Path("get/waterboxhost.dll").read_bytes(), "settings.conf": settings(), "blank.img": blank_disk()}
@@ -440,7 +486,7 @@ def build(out):
     for name, data in results.items():
         (out / name).write_bytes(data)
         print(f"        {name}, {len(data)} bytes, SHA-256 {hashlib.sha256(data).hexdigest()}")
-    took(7)
+    took()
 
 
 def main():
@@ -448,20 +494,28 @@ def main():
     parser.add_argument("--work", type=Path, default=HERE / "work", help="folder for the sources and everything in between; may be deleted afterwards")
     parser.add_argument("--out", type=Path, default=HERE.parent / "store" / "core", help="folder for the finished files")
     parser.add_argument("--sources", action="store_true", help="print what is fetched, as a table, and stop")
+    parser.add_argument("--source", type=Path, metavar="FILE.zip", help="write the complete source of the core that was just built into one file, and stop")
     options = parser.parse_args()
     sys.stdout.reconfigure(errors="replace")
     if options.sources:
         table()
         return
-    work, out = options.work.resolve(), options.out.resolve()
+    work, out, to = options.work.resolve(), options.out.resolve(), options.source and options.source.resolve()
     try:
         if len(str(work)) + 1 + LONGEST_NAME > LONGEST_PATH:
-            raise Stopped(f"The folder lies too deep for Windows. Move this repository to a shorter place, for example C:\\beyond-emulation, and start again.", f"{work}: {len(str(work))} characters, at most {LONGEST_PATH - LONGEST_NAME - 1}")
+            raise Stopped("The folder lies too deep for Windows. Move this repository to a shorter place, for example C:\\beyond-emulation, and start again.", f"{work}: {len(str(work))} characters, at most {LONGEST_PATH - LONGEST_NAME - 1}")
         work.mkdir(parents=True, exist_ok=True)
         os.chdir(work)
-        build(out)
+        Path("busy").unlink(missing_ok=True)
+        with open("busy", "w"):
+            if to:
+                source(to, out)
+            else:
+                build(out)
     except Stopped as stopped:
         sys.exit(f"\nSTOPPED. {stopped}\n\n{stopped.details}")
+    except OSError as fault:
+        sys.exit(f"\nSTOPPED. A file could not be written. Is the same command running in a second window, or is the disk full?\n\n{fault}")
 
 
 if __name__ == "__main__":

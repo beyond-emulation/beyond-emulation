@@ -8,6 +8,7 @@ use crate::scene::{Scene, TOP};
 use crate::stage::{Maker, Moment, Stage, Top};
 use session::Picture;
 use std::collections::VecDeque;
+use std::panic::{catch_unwind, AssertUnwindSafe};
 use std::ptr::{null, null_mut};
 use std::sync::atomic::{AtomicU64, Ordering};
 use std::sync::{Arc, Mutex, MutexGuard};
@@ -144,7 +145,8 @@ impl View {
             };
             let (stage, hand) = (self.stage.clone(), self.hand.clone());
             let run = move || {
-                if let Err(why) = run(&stage, &hand, child) {
+                let done = catch_unwind(AssertUnwindSafe(|| run(&stage, &hand, child)));
+                if let Err(why) = done.unwrap_or_else(|_| Err("a fault in the live view".into())) {
                     let mut hand = lock(&hand);
                     (hand.why, hand.ready) = (Some(why), false);
                 }

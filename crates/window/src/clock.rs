@@ -3,12 +3,15 @@ use std::time::{Duration, Instant};
 const ROOM: usize = 60_000;
 const LONGEST: usize = 6;
 
-pub const GAMES: [&str; 5] = ["input", "game", "sharp picture", "sign", "laying"];
+pub const GAMES: [&str; 8] = ["input", "game", "sharp picture", "sign", "laying", "sound", "asleep", "the check's start"];
 pub const INPUT: usize = 0;
 pub const GAME: usize = 1;
 pub const SHARP: usize = 2;
 pub const SIGN: usize = 3;
 pub const LAYING: usize = 4;
+pub const SOUNDING: usize = 5;
+pub const ASLEEP: usize = 6;
+pub const OPENING: usize = 7;
 
 pub const WINDOWS: [&str; 3] = ["following", "shrinking", "drawing"];
 pub const FOLLOWING: usize = 0;
@@ -125,7 +128,8 @@ impl Busy {
     pub fn tell(&mut self, between: &str) {
         self.clocks.iter_mut().for_each(Clock::tell);
         for (took, at, parts) in &self.longest {
-            let told: Vec<_> = self.names.iter().zip(parts).filter(|one| ms(*one.1) >= 0.1).map(|(name, took)| format!("{name} {:.1}", ms(*took))).collect();
+            let rest = took.saturating_sub(parts.iter().sum());
+            let told: Vec<_> = self.names.iter().zip(parts).chain([(&"elsewhere", &rest)]).filter(|one| ms(*one.1) >= 0.1).map(|(name, took)| format!("{name} {:.1}", ms(*took))).collect();
             println!("{:.1} ms {between} at {:.1} s: {}", ms(*took), at.as_secs_f32(), told.join(", "));
         }
     }

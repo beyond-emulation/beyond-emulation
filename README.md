@@ -6,13 +6,13 @@ Beyond Emulation uses a modified DOSBox-X as its core. The original game runs un
 
 On top of the running game lie additions: today's keys, mouse and gamepad, a pace you set, saving anywhere, a sharper picture, repairs of old faults. Each one has its own switch. All of them off is the game without us.
 
-**This is a prototype. You need your own copy of each game.** Nothing of any original game is in this repository: no file, no picture, no sound, no text. What we do not provide, and where to get it, stands in [DEPENDENCIES.md](DEPENDENCIES.md).
+**This is a prototype. You need your own copy of each game.** Nothing of any original game is in this repository: no file, no picture, no sound, no text. Our own help pages name places and people of a game. What we do not provide, and where to get it, stands in [DEPENDENCIES.md](DEPENDENCIES.md).
 
 ## The games
 
 | Game | From | What is added |
 |---|---|---|
-| Flames of Freedom (Midwinter II) | Maelstrom Games, MicroProse, 1991 | The same few keys, mouse or gamepad in all 22 ways of moving; aiming and firing with the mouse; the 3D world drawn sharp and smooth at the size of the window; pace, pause, saving anywhere; eleven repairs |
+| Flames of Freedom (Midwinter II) | Maelstrom Games, MicroProse, 1991 | The same few keys, mouse or gamepad in all 22 ways of moving; aiming and firing with the mouse; the 3D world drawn sharp and smooth at the size of the window; pages that say what to do next, for every vehicle and every island; pace, pause, saving anywhere; twelve repairs |
 | Hard Nova | Malibu Interactive, Electronic Arts, 1990 | Arrow keys or gamepad to walk, turn and fly; a key that holds time while you think; pace, pause, saving anywhere; position, money and keys beside the picture; one repair |
 | Breach 2 | Omnitrend Software, Mindcraft, 1990 | Every order of a mission on one key or pad button; the health of each marine beside the picture; pause, saving anywhere |
 | Ports of Call | Rolf-Dieter Klein, Martin Ulrich, 1998 | WASD, arrow keys or gamepad in the harbour, full ahead and full astern on one key each; pause, also while steering; saving anywhere |
@@ -37,7 +37,7 @@ python make.py flames --copy "D:\old games\flames"
 
 It checks your copy file by file, fetches the public sources of the core and builds it, builds the program, and puts a playable folder into `made/flames`. Start `Play.exe` there. Your copy is only read.
 
-In *Flames of Freedom* W and S drive the Jeep you begin in, A and D steer, and F11 shows every key.
+In *Flames of Freedom* W and S drive the Jeep you begin in, A and D steer, and F11 shows every key; the next page, D, says what to do. The first line of the menu Play starts the campaign.
 
 For another game, put its name in place of `flames`: `hardnova`, `breach2`, `portsofcall`, `castlevania`, `wizardry1`.
 

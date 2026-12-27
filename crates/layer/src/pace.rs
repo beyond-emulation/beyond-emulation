@@ -1,5 +1,6 @@
 use crate::config::{Action, Spec};
 use crate::controls::{Shared, SHOWN_MS};
+use crate::times;
 use session::{Ask, Canvas, Change, Place, Put, Regs, Take, World, CS, EIP, FRAME_MS};
 use std::rc::Rc;
 
@@ -108,6 +109,11 @@ impl Pace {
     fn label(&self) -> String {
         let Action::Pace { say, .. } = &self.spec.action else { unreachable!() };
         say.replace("{}", &format!("{:.1}", self.rates()[self.state.which]))
+    }
+
+    pub fn step(&self) -> Option<String> {
+        let Action::Pace { rates, first, say, .. } = &self.spec.action else { return None };
+        say.is_empty().then(|| times(rates[self.state.which] / rates[*first]))
     }
 }
 
@@ -265,11 +271,13 @@ impl Change for Pace {
     }
 
     fn paint(&self, w: &World, canvas: &mut Canvas) {
-        self.shared.note(w, canvas, self.state.shown, &self.label());
+        if self.step().is_none() {
+            self.shared.note(w, canvas, self.state.shown, &self.label());
+        }
     }
 
     fn told(&self) -> String {
         let s = &self.state;
-        format!("{}, {} steps, {} late, the longest {:.1} ms of {:.1}", self.label(), s.steps, s.late, s.longest as f64 / FINE as f64, self.period() as f64 / FINE as f64)
+        format!("{}, {} steps, {} late, the longest {:.1} ms of {:.1}", self.step().unwrap_or_else(|| self.label()), s.steps, s.late, s.longest as f64 / FINE as f64, self.period() as f64 / FINE as f64)
     }
 }

@@ -1,3 +1,4 @@
+use crate::clock::Clock;
 use crate::input::{self, Controls, Input, Pad};
 use crate::view::Window;
 use crate::{Config, Timed, CONTINUE, SOUND, SOUND_AGAIN};
@@ -42,7 +43,7 @@ pub fn launch(game: &Game, timed: &Timed) -> Result<(), String> {
         .args([(timed.calm, "--calm"), (timed.again, "--again"), (timed.pointer, "--pointer")].iter().filter(|one| one.0).map(|one| one.1))
         .args(timed.with.iter().flat_map(|name| ["--with", name]))
         .args(timed.from.iter().flat_map(|name| ["--from", name]))
-        .args(timed.full.then_some("--full"))
+        .args([(timed.full, "--full"), (timed.live, "--live")].iter().filter(|one| one.0).map(|one| one.1))
         .status()
         .map_err(|e| format!("cannot start the hidden desktop: {e}"))?;
     let log = std::fs::read_to_string(out.join("output.txt")).map_err(|e| e.to_string())?;
@@ -80,7 +81,7 @@ pub fn loaded(run: impl FnOnce() -> Result<(), String>) -> Result<(), String> {
             }
         }
         let _guard = Guard(&stop);
-        let count = thread::available_parallelism().map_err(|e| e.to_string())?.get();
+        let count = crate::sound::allowed()?.count_ones();
         println!("loading {count} logical processors");
         for _ in 0..count {
             scope.spawn(|| {
@@ -142,7 +143,7 @@ const LONGEST_START: u64 = 300_000;
 pub struct Start {
     script: Script,
     end: Picture,
-    is_over: bool,
+    over: Option<u64>,
 }
 
 fn told(end: &Picture, now: &Picture) -> Result<(), String> {
@@ -183,7 +184,7 @@ fn played(s: &mut Session, script: &mut Script, to: &str) -> Result<Picture, Str
 impl Start {
     pub fn rehearse(game: &Game, s: &mut Session, cfg: &Config, seconds: usize) -> Result<Self, String> {
         if cfg.from.is_some() {
-            return Ok(Self { script: Script::default(), end: s.dots(), is_over: false });
+            return Ok(Self { script: Script::default(), end: s.dots(), over: None });
         }
         let (here, from) = (s.save()?, s.clock());
         if cfg.again {
@@ -191,7 +192,7 @@ impl Start {
             s.load(&kept)?;
             let end = s.dots();
             s.load(&here)?;
-            return Ok(Self { script: Script::default(), end, is_over: false });
+            return Ok(Self { script: Script::default(), end, over: None });
         }
         let (whole, after) = at_the_last_key(&cfg.intro).unzip();
         let mut script = Script::new(whole.as_deref().unwrap_or(&cfg.intro))?;
@@ -211,20 +212,25 @@ impl Start {
             }
         }
         s.load(&here)?;
-        Ok(Self { script: Script::new(&cfg.intro)?, end, is_over: false })
+        Ok(Self { script: Script::new(&cfg.intro)?, end, over: None })
     }
 
     pub fn turn(&mut self, s: &mut Session) -> Result<bool, String> {
-        if self.is_over {
+        if self.over.is_some() {
             return Ok(true);
         }
         while self.script.step(s)?.is_some() {}
         if self.script.done(s) {
             told(&self.end, &s.dots())?;
-            println!("PASS the start ends at its picture, {:.1} s on the game's clock", s.clock() as f32 / 1000.0);
-            self.is_over = true;
+            self.over = Some(s.clock());
         }
-        Ok(self.is_over)
+        Ok(self.over.is_some())
+    }
+
+    pub fn tell(&self) {
+        if let Some(at) = self.over {
+            println!("PASS the start ends at its picture, {:.1} s on the game's clock", at as f32 / 1000.0);
+        }
     }
 }
 
@@ -285,7 +291,7 @@ pub struct Player {
     at: usize,
     last: Progress,
     held: Option<u64>,
-    pub posted: usize,
+    pub posted: Vec<Instant>,
     pub pads: usize,
     pointer: Option<(i32, i32)>,
     started: Instant,
@@ -304,7 +310,7 @@ impl Player {
             return Err("window.toml needs exercise keys for the check".into());
         }
         let pointer = cfg.pointer.then_some((160, 100));
-        Ok(Self { path, at: 0, last: Progress::default(), held: None, posted: 0, pads: 0, pointer, started: Instant::now() })
+        Ok(Self { path, at: 0, last: Progress::default(), held: None, posted: Vec::new(), pads: 0, pointer, started: Instant::now() })
     }
 
     pub fn turn(&mut self, now: Progress, window: &Window, pad: &Pad, controls: &mut Controls) -> Result<(), String> {
@@ -334,8 +340,8 @@ impl Player {
         }
         match &step.button {
             Button::Key(number) => {
+                self.posted.extend(down.then(Instant::now));
                 window.post(*number, down)?;
-                self.posted += usize::from(down);
             }
             Button::Pad(control) => {
                 let keys = if down { pad.keys(&input::synthetic(control)?) } else { NO_KEYS };
@@ -357,10 +363,13 @@ impl Player {
         Ok(())
     }
 
-    pub fn report(&self, frames: usize, shots: usize, received: (usize, usize)) -> Result<(), String> {
+    pub fn report(&self, frames: usize, shots: usize, received: (Vec<Instant>, usize)) -> Result<(), String> {
+        let mut replies = Clock::new("from a key to the game", true);
+        self.posted.iter().zip(&received.0).for_each(|(posted, heard)| replies.add(heard.duration_since(*posted)));
+        replies.tell();
         println!("{frames} pictures shown, {shots} kept, {} keyboard presses posted, {} received, {} pad presses sent, {} received, {:.2} s including setup",
-            self.posted,received.0,self.pads,received.1,self.started.elapsed().as_secs_f64());
-        if shots == 0 || self.posted == 0 || received != (self.posted, self.pads) {
+            self.posted.len(), received.0.len(), self.pads, received.1, self.started.elapsed().as_secs_f64());
+        if shots == 0 || self.posted.is_empty() || (received.0.len(), received.1) != (self.posted.len(), self.pads) {
             return Err("missing pictures or input".into());
         }
         Ok(())

@@ -1,6 +1,9 @@
+use crate::book::{heading, whereabouts, Book, Here};
 use crate::config::{Action, Key, Spec, Spot, Typing};
 use crate::fields::{Fields, Test};
 use crate::paint::{Art, Font};
+use crate::way::Chart;
+use crate::{times, Held};
 use session::{typed_key, Ask, Canvas, Change, Number, Place, Put, Regs, Room, Take, World, EIP, FRAME_MS};
 use std::cell::{Cell, RefCell};
 use std::collections::{BTreeMap, BTreeSet, VecDeque};
@@ -9,6 +12,12 @@ use std::rc::Rc;
 pub const SHOWN_MS: u64 = 1500;
 const TWICE_MS: u64 = 500;
 const TWICE_DOTS: u32 = 6;
+const NEXT: [&str; 8] = ["right", "d", "space", "tab", "rightbracket", "pagedown", "down", "s"];
+const BACK: [&str; 7] = ["left", "a", "backspace", "leftbracket", "pageup", "up", "w"];
+const CLOSE: [&str; 4] = ["escape", "x", "enter", "e"];
+const GONE: usize = 1;
+const RESTS: usize = 2;
+const TAP_MS: u64 = 150;
 
 #[derive(Default)]
 pub struct Flags {
@@ -25,6 +34,8 @@ pub struct Line {
 
 pub struct Shared {
     pub fields: Fields,
+    pub here: Vec<Here>,
+    pub charts: Vec<Chart>,
     pub flags: BTreeMap<String, Flags>,
     pub down: RefCell<BTreeSet<String>>,
     pub help: Vec<Line>,
@@ -39,6 +50,16 @@ impl Shared {
         if let Some(font) = self.font.as_ref().filter(|_| w.clock < until) {
             font.note(canvas, text);
         }
+    }
+
+    fn told(&self, w: &World, text: &str) -> String {
+        let here = whereabouts(&self.here, &self.fields, w).map(|(here, _)| here).unwrap_or_default();
+        text.lines().map(|line| self.fields.expand(w, &line.replace("{here}", &here))).collect::<Vec<_>>().join("\n")
+    }
+
+    fn meant(&self, w: &World, x: i32, y: i32) -> (i32, i32) {
+        let shown = self.charts.iter().filter(|chart| self.flags[&chart.change].on.get());
+        shown.filter_map(|chart| chart.meant(&self.fields, w, (x, y))).next().unwrap_or((x, y))
     }
 
     pub fn page_open(&self, but: &str) -> bool {
@@ -79,6 +100,7 @@ struct State {
     resume: usize,
     rate: Option<usize>,
     queue: VecDeque<u16>,
+    leaf: usize,
 }
 
 struct Waits {
@@ -92,15 +114,16 @@ pub struct Control {
     pub spec: Spec,
     pub shared: Rc<Shared>,
     pub art: Option<Art>,
+    pub book: Option<Book>,
     state: State,
     issue_rate: bool,
 }
 
 impl Control {
-    pub fn new(spec: Spec, shared: Rc<Shared>, art: Option<Art>) -> Self {
+    pub fn new(spec: Spec, shared: Rc<Shared>, art: Option<Art>, book: Option<Book>) -> Self {
         let state = State { inside: spec.enter.is_empty(), ..State::default() };
         shared.flags[&spec.name].on.set(spec.on);
-        let control = Self { spec, shared, art, state, issue_rate: false };
+        let control = Self { spec, shared, art, book, state, issue_rate: false };
         control.tell_choice();
         control
     }
@@ -143,6 +166,27 @@ impl Control {
 
     pub fn held(&self) -> bool {
         self.shared.flags[&self.spec.name].held.get()
+    }
+
+    pub fn tell(&self, on: bool, to: &mut Held) {
+        match &self.spec.action {
+            Action::Pause { .. } => to.pause |= self.held(),
+            Action::Away { .. } => to.note |= self.held(),
+            Action::Speed { rates, .. } => {
+                let rate = self.state.rate.filter(|_| on).and_then(|i| rates.get(i));
+                to.steps.push(Some(times(rate.map_or(1., |&rate| rate as f64))));
+            }
+            _ => {}
+        }
+    }
+
+    fn is_open(&self) -> bool {
+        self.held() && matches!(self.spec.action, Action::Help { .. } | Action::Away { .. })
+    }
+
+    fn turn(&mut self, w: &World, by: isize) {
+        let leaves = self.book.as_ref().map_or(1, |book| book.leaves(&self.shared.fields, w));
+        self.state.leaf = (self.state.leaf.min(leaves - 1) as isize + by).rem_euclid(leaves as isize) as usize;
     }
 
     fn release(&mut self, w: &mut World) {
@@ -215,6 +259,7 @@ impl Change for Control {
             p.text(&waits.to);
             p.number(waits.until);
         }
+        p.number(s.leaf as u64);
     }
 
     fn restore(&mut self, p: &mut Take) -> Result<(), String> {
@@ -245,6 +290,7 @@ impl Change for Control {
                 self.state.waits = Some(Waits { key: p.text()?, to: p.text()?, more: more as usize, until: p.number()? });
             }
         }
+        self.state.leaf = if p.is_empty() { 0 } else { p.small()? };
         self.issue_rate = matches!(self.spec.action, Action::Speed { .. });
         self.tell_choice();
         Ok(())
@@ -280,6 +326,27 @@ impl Change for Control {
     }
 
     fn choose(&mut self, _w: &mut World, which: usize) {
+        let held = &self.shared.flags[&self.spec.name].held;
+        match self.spec.action {
+            Action::Help { .. } => {
+                self.shared.pages.iter().for_each(|id| self.shared.flags[id].held.set(false));
+                held.set(true);
+                self.state.leaf = which;
+                return;
+            }
+            Action::Away { .. } => {
+                let is_covered = which == RESTS && self.shared.page_open(self.name());
+                if is_covered || which == 0 && self.state.leaf == GONE {
+                    held.set(false);
+                    self.state.leaf = 0;
+                } else if which == RESTS || which == GONE && !held.get() {
+                    held.set(self.shared.flags[&self.spec.name].on.get());
+                    self.state.leaf = which;
+                }
+                return;
+            }
+            _ => {}
+        }
         if which < self.choices().0.len() {
             self.state.rate = Some(which);
             self.tell_choice();
@@ -287,7 +354,7 @@ impl Change for Control {
     }
 
     fn stands(&self) -> bool {
-        matches!(self.spec.action, Action::Pause { .. } | Action::Help { .. }) && self.held()
+        matches!(self.spec.action, Action::Pause { .. } | Action::Help { .. } | Action::Away { .. }) && self.held()
     }
 
     fn key(&mut self, w: &mut World, name: &str, down: bool, repeat: bool) -> bool {
@@ -300,7 +367,7 @@ impl Change for Control {
         if down && !matches!(self.spec.action, Action::Slots { .. }) && self.shared.page_open(self.name()) {
             return false;
         }
-        if down && self.shared.is_typed(w, name) {
+        if down && !self.is_open() && self.shared.is_typed(w, name) {
             return false;
         }
         let active = self.active(w);
@@ -311,7 +378,20 @@ impl Change for Control {
             return false;
         }
         match &self.spec.action {
+            Action::Away { .. } => {
+                if !once || !held.replace(false) {
+                    return held.get();
+                }
+                let is_ours = name.strip_prefix('f').is_none_or(|number| number.parse::<u8>().is_err());
+                if std::mem::take(&mut s.leaf) == RESTS && is_ours {
+                    s.waits = Some(Waits { key: name.to_string(), to: String::new(), more: 0, until: w.now + TAP_MS });
+                }
+                return is_ours;
+            }
             Action::Keys { bindings, also, tap } => {
+                if down && also.iter().any(|more| has(&more.quiet, name) && fields.matches(w, &more.when)) {
+                    return true;
+                }
                 let named = |all: &[[Key; 2]]| all.iter().find(|[from, _]| from.0 == name).map(|[_, to]| to.0.clone());
                 let mut more = also.iter().enumerate().filter(|(_, more)| fields.matches(w, &more.when));
                 let found = more.find_map(|(at, more)| named(&more.bindings).map(|to| (to, more.once, more.hold.as_ref().map(|hold| (at, hold.ms)))));
@@ -348,6 +428,7 @@ impl Change for Control {
             Action::Help { key, .. } if key.0 == name => {
                 if once {
                     held.set(!held.get());
+                    s.leaf = 0;
                 }
             }
             Action::Point { spots, wait, .. } => {
@@ -357,7 +438,15 @@ impl Change for Control {
                     (s.due, s.next) = (Some(i), w.now + wait);
                 }
             }
-            Action::Help { .. } if held.get() => {}
+            Action::Help { .. } if held.get() => {
+                if down && NEXT.contains(&name) {
+                    self.turn(w, 1);
+                } else if down && BACK.contains(&name) {
+                    self.turn(w, -1);
+                } else if once && CLOSE.contains(&name) {
+                    held.set(false);
+                }
+            }
             Action::Speed { key, rates } if key.0 == name => {
                 if once {
                     let i = s.rate.map_or(0, |i| (i % rates.len() + 1) % rates.len());
@@ -366,9 +455,11 @@ impl Change for Control {
                     w.asks.push(Ask::Speed(rates[i]));
                 }
             }
-            Action::Slots { save, load, slot } if save.0 == name || load.0 == name => {
-                if once {
-                    w.asks.push(if save.0 == name { Ask::Save(slot.clone()) } else { Ask::Load(slot.clone()) });
+            Action::Slots { save, load, slot, .. } if save.0 == name || load.0 == name => {
+                if once && save.0 == name {
+                    w.asks.push(Ask::Save(slot.clone()));
+                } else if once {
+                    w.asks.push(Ask::Load(slot.clone()));
                 }
             }
             Action::Hold { key, block, throttle, available, .. } => {
@@ -418,7 +509,21 @@ impl Change for Control {
     }
 
     fn click(&mut self, w: &mut World, x: i32, y: i32, button: usize, down: bool) -> bool {
+        if self.is_open() {
+            if down {
+                match button {
+                    0 | 4 if self.book.is_some() => self.turn(w, 1),
+                    3 if self.book.is_some() => self.turn(w, -1),
+                    _ => {
+                        self.shared.flags[&self.spec.name].held.set(false);
+                        self.state.leaf = 0;
+                    }
+                }
+            }
+            return true;
+        }
         let Action::Point { acts, wait, .. } = &self.spec.action else { return false };
+        let (x, y) = if down { self.shared.meant(w, x, y) } else { (x, y) };
         let Some(at) = self.pointed(w, x, y).filter(|_| down) else { return false };
         let act = acts.iter().position(|act| act.button == button && act.holds(at) && self.shared.fields.matches(w, &act.when));
         if act.is_none() && button != 0 {
@@ -480,6 +585,11 @@ impl Change for Control {
             Action::Keys { tap, .. } => {
                 if let Some(waits) = s.waits.take_if(|waits| w.now >= waits.until) {
                     w.press(&waits.to, (*tap).max(FRAME_MS));
+                }
+            }
+            Action::Away { .. } => {
+                if let Some(waits) = s.waits.take_if(|waits| w.now >= waits.until) {
+                    self.shared.down.borrow_mut().insert(waits.key);
                 }
             }
             Action::Speed { rates, .. } if std::mem::take(&mut self.issue_rate) => {
@@ -636,15 +746,34 @@ impl Change for Control {
                     font.page(canvas, x, *width, title, lines.iter().map(|l| self.shared.fields.expand(w, l)));
                 }
             }
+            Action::Marks(_) => {
+                let chart = self.shared.charts.iter().find(|chart| chart.change == self.spec.name);
+                if let Some((chart, font)) = chart.zip(self.shared.font.as_ref()) {
+                    chart.draw(&self.shared.fields, w, font, canvas);
+                }
+            }
+            Action::Away { say, back } if self.held() && !self.shared.page_open(self.name()) => {
+                let text = if self.state.leaf == RESTS { back } else { say };
+                self.shared.note(w, canvas, u64::MAX, &self.shared.told(w, text));
+            }
             Action::Help { title, .. } if self.held() => {
                 if let Some(font) = &self.shared.font {
+                    let wide = canvas.layout.game.0;
+                    let mut title = title.clone();
+                    if let Some(book) = &self.book {
+                        if let Some((title, lines)) = book.leaf(&self.shared.fields, w, self.state.leaf, font.letters(wide)) {
+                            font.page(canvas, canvas.layout.left, wide, &title, lines.into_iter());
+                            return;
+                        }
+                        title = heading(&title, "D: NEXT PAGE", font.letters(wide));
+                    }
                     let lines = self
                         .shared
                         .help
                         .iter()
                         .filter(|line| self.shared.flags[&line.change].on.get() && self.shared.fields.matches(w, &line.when))
                         .flat_map(|line| line.text.to_uppercase().lines().map(str::to_string).collect::<Vec<_>>());
-                    font.page(canvas, canvas.layout.left, canvas.layout.game.0, title, lines);
+                    font.page(canvas, canvas.layout.left, wide, &title, lines);
                 }
             }
             _ => {}

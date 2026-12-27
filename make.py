@@ -4,7 +4,6 @@ import os
 import shutil
 import subprocess
 import sys
-import tempfile
 import tomllib
 import zipfile
 from collections import defaultdict
@@ -132,17 +131,6 @@ def install(game, to):
     if any(kept.glob("*.moment")):
         for value in older.keys() - cores(to).keys():
             (to / "store/core" / f"{value}.wbx").write_bytes(older[value])
-    last = kept / "continue.moment"
-    if last.is_file() and not opens(game, to, last):
-        aside = next(path for path in (kept / f"continue-old-{number}.moment" for number in range(1, 1000)) if not path.exists())
-        last.rename(aside)
-        print(f"The place where you stopped belongs to another copy or version. The game begins anew; the old place stays in the folder Player as {aside.name}.")
-
-
-def opens(game, to, moment):
-    with tempfile.TemporaryDirectory() as out:
-        there = {"PORTKIT_GAMES": str(to / "games"), "PORTKIT_STORE": str(to / "store"), "PORTKIT_OUT": out}
-        return subprocess.run([str(PORT), "load", game, str(moment)], cwd=HERE, env=os.environ | there, capture_output=True).returncode == 0
 
 
 def main():

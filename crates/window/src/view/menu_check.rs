@@ -24,7 +24,7 @@ pub(crate) fn menus(game: &Game, cfg: &Config) -> ResultCode {
     let index = cfg.cheats.state.lock().unwrap().saves.iter()
         .position(|(name, _)| name == CONTINUE).ok_or("missing continue save")?;
     let mut trial = Trial::new(game, cfg, 0)?;
-    let mut s = start(game, cfg, false, &trial.shared, None)?;
+    let mut s = start(game, cfg, false, &trial.shared, None, &cfg.intro)?;
     trial.review(&s, false, false)?;
     trial.window.set_choices(&cfg.choices(&s), &mut crate::choices::Shown::default())?;
     let clock = s.clock();

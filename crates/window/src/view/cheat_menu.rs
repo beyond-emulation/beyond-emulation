@@ -57,7 +57,9 @@ impl Window {
         if self.checking_menus {
             return Some(action);
         }
+        MENU.store(true, Ordering::Release);
         let answer = unsafe { MessageBoxW(self.hwnd, wide(text).as_ptr(), wide("Confirm").as_ptr(), MB_YESNO | MB_DEFBUTTON2) };
+        MENU.store(false, Ordering::Release);
         (answer == IDYES).then_some(action)
     }
 

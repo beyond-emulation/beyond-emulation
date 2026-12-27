@@ -5,6 +5,10 @@ dots = [320, 200]
 aspect = [4, 3]
 scaling = "smooth"
 fullscreen = false
+away = "Pause while away"
+pages = "Controls"
+keeps = { minutes = 5 }
+about = ["This program is free software under the GNU General Public License, version 3, and comes without any warranty"]
 intro = """
 +2400 press 3 150
 +900 press 3 150
@@ -24,3 +28,60 @@ exercise = "+500 press w 1500\n+300 press d 700\n+2500 press e\n+4000 press w 15
 pad = { a="space", b="x", x="tab", y="e", lb="leftbracket", rb="rightbracket", start="p", back="m", ls="f11", up="up", down="down", left="left", right="right", stick_up="up", stick_down="down", stick_left="left", stick_right="right" }
 buttons = [{ rect=[84,2,46,28], key="f11", change="Controls" }]
 commands = [["Save anywhere","Save game   F8","f8"],["Save anywhere","Load game   F9","f9"]]
+
+[[start]]
+label = "Start the campaign, the real game"
+page = true
+keys = """
++0 switch Choose with the mouse on
++2400 press 3 150
++900 press 3 150
++8000 press space 150
++5000 press k 150
++7100 click 82 18
++4100 click 68 36
++3260 press f 120
++260 press r 120
++260 press e 120
++260 press e 120
++260 press d 120
++260 press o 120
++260 press m 120
++800 press enter 150
++4100 click 159 62
++12000 mark play
+"""
+
+[[start]]
+label = "Start the training: the Jeep, then every vehicle"
+
+[manual]
+file = "Manual.pdf"
+label = "The 1991 manual"
+before = 1
+chapters = [
+  ["Headquarters, the doors of the corridor", 15],
+  ["The War Room", 17],
+  ["Your agent and the skills", 20],
+  ["Training", 30],
+  ["Campaign and raids", 35],
+  ["What a mission is", 37],
+  ["The briefing", 39],
+  ["Vehicles, views, instruments", 45],
+  ["Getting in, talking, grabbing", 52],
+  ["Fighting", 55],
+  ["Reading the map", 60],
+  ["Automatic route and quick time", 65],
+  ["Talking to people, the help they give", 68],
+  ["Escaping from prison", 75],
+  ["The notebook", 78],
+  ["Your health", 82],
+  ["Rest", 85],
+  ["The goals of a mission", 88],
+  ["The Armada", 90],
+  ["The islands, one by one", 94],
+  ["The weapons, one by one", 135],
+  ["The vehicles, one by one", 145],
+  ["The buildings, one by one", 152],
+  ["Words explained", 160],
+]

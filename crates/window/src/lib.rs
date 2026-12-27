@@ -5,27 +5,30 @@ mod cheats;
 mod choices;
 mod clock;
 mod easel;
+mod ending;
 mod input;
 mod links;
+mod manual;
+mod places;
 mod shrink;
 mod sound;
 mod view;
 
 use check::{Player, Progress};
-use clock::{Busy, Clock, GAME, GAMES, INPUT, WINDOWS};
+use clock::{Busy, Clock, ASLEEP, GAME, GAMES, INPUT, OPENING, SOUNDING, WINDOWS};
 use easel::Easel;
 use game::{recording_core, Game, With};
 use input::{Controls, Input, Pad};
 use machine::{key_name, FRAME_MS, NO_KEYS};
 use serde::{Deserialize, Serialize};
-use session::{Ask, Halt, Script, Session};
+use session::{Ask, Halt, Moment, Origin, Script, Session};
 use std::collections::{BTreeMap, VecDeque};
-use std::path::PathBuf;
+use std::path::{Path, PathBuf};
 use std::sync::atomic::{AtomicBool, Ordering};
 use std::sync::mpsc::{channel, Receiver};
 use std::sync::Mutex;
 use std::thread;
-use std::time::{Duration, Instant};
+use std::time::{Duration, Instant, SystemTime};
 pub use view::hidden;
 use view::{Frame, Screen, Window};
 
@@ -37,6 +40,9 @@ pub fn pad_keys(game: &Game, control: &str) -> Result<Vec<&'static str>, String>
     Ok(keys.iter().enumerate().filter(|(_, v)| **v != 0).filter_map(|(i, _)| key_name(i)).collect())
 }
 const CONTINUE: &str = "continue";
+const QUICK: &str = "quick";
+const LEFT: &str = "disk.left";
+const AFTER_MS: u64 = 100;
 const SOUND: &str = "sound";
 const SOUND_AGAIN: &str = "sound-again";
 
@@ -62,6 +68,16 @@ struct Settings {
     changes: BTreeMap<String, bool>,
     #[serde(default)]
     choices: choices::Chosen,
+}
+
+#[derive(Deserialize)]
+#[serde(deny_unknown_fields)]
+struct Start {
+    label: String,
+    #[serde(default)]
+    keys: String,
+    #[serde(default)]
+    page: bool,
 }
 
 #[derive(Deserialize)]
@@ -92,6 +108,22 @@ struct Config {
     pad: BTreeMap<String, String>,
     #[serde(default)]
     buttons: Vec<Button>,
+    #[serde(default)]
+    start: Vec<Start>,
+    #[serde(default)]
+    keeps: Option<places::Rule>,
+    #[serde(default)]
+    away: Option<String>,
+    #[serde(default)]
+    pages: Option<String>,
+    #[serde(default)]
+    manual: Option<manual::Manual>,
+    #[serde(default)]
+    about: Vec<String>,
+    #[serde(skip)]
+    places: places::Places,
+    #[serde(skip)]
+    signs: view::Signs,
     #[serde(skip)]
     help: BTreeMap<String, String>,
     #[serde(skip)]
@@ -136,6 +168,12 @@ impl Config {
                 }
             }
         }
+        for start in cfg.start.iter().filter(|start| !start.keys.is_empty()) {
+            Script::new(&start.keys).map_err(|e| format!("window.toml, {}: {e}", start.label))?;
+        }
+        if let Some(manual) = &mut cfg.manual {
+            manual.find(game);
+        }
         for b in &cfg.buttons {
             if machine::key_number(&b.key).is_none() || b.rect[2] <= 0 || b.rect[3] <= 0 {
                 return Err(format!("invalid window button {}", b.key));
@@ -163,6 +201,13 @@ impl Config {
         let mut list = s.choices();
         list.retain(|(name, ..)| !self.without.contains(name));
         list
+    }
+
+    fn rest(&self, s: &mut Session) -> ResultCode {
+        match &self.away {
+            Some(away) if self.stage.is_none() => s.choose(away, 2),
+            _ => Ok(()),
+        }
     }
 
     fn smooth(&self) -> bool {
@@ -207,14 +252,86 @@ fn core(game: &Game) -> Option<PathBuf> {
     Some(recording_core()).filter(|core| wanted && core.is_file())
 }
 
-fn start(game: &Game, cfg: &Config, test: bool, shared: &Shared, restart: Option<Vec<(String, bool)>>) -> Result<Session, String> {
-    if (!test || cfg.again) && restart.is_none() && game.moment_file(CONTINUE).is_file() {
-        let mut s = game.load(&game.moment(CONTINUE)?)?;
-        cfg.disable_omitted(&mut s)?;
-        s.blur();
-        return Ok(s);
+fn written(path: &Path) -> Option<SystemTime> {
+    std::fs::metadata(path).and_then(|data| data.modified()).ok()
+}
+
+fn resume(game: &Game, cfg: &Config, refused: &mut Vec<(PathBuf, String)>) -> Option<Session> {
+    let when = |file: &str| written(&game.moment_file(file));
+    let left = written(&game.out.join(LEFT));
+    let mut all: Vec<String> = cfg.places.state.lock().unwrap().list.iter().map(|place| place.file.clone()).collect();
+    all.retain(|file| when(file).is_some());
+    if let Some(closed) = when(CONTINUE) {
+        let is_later = all.first().is_some_and(|file| when(file) > Some(closed));
+        all.insert(usize::from(is_later), CONTINUE.to_string());
+        all.extend(cfg.keeps.is_none().then(|| QUICK.to_string()));
     }
-    let with = With { core: core(game), ..With::default() };
+    let mut foreign: Vec<(Origin, String)> = Vec::new();
+    for file in all.iter().filter(|file| *file == CONTINUE || when(file) > left) {
+        let opened = game.moment(file).and_then(|moment| {
+            if let Some((_, why)) = foreign.iter().find(|(origin, _)| origin.differs(&moment.origin).is_none()) {
+                return Err(why.clone());
+            }
+            let opened = game.load(&moment);
+            foreign.extend(opened.as_ref().err().filter(|why| why.contains("saved with")).map(|why| (moment.origin, why.clone())));
+            let mut s = opened?;
+            cfg.disable_omitted(&mut s)?;
+            s.blur();
+            cfg.rest(&mut s)?;
+            Ok(s)
+        });
+        match opened {
+            Ok(session) => return Some(session),
+            Err(why) if file != QUICK => refused.push((game.moment_file(file), why)),
+            Err(_) => {}
+        }
+    }
+    None
+}
+
+fn put_aside(game: &Game, cfg: &Config, refused: &[(PathBuf, String)]) {
+    let Some((_, why)) = refused.first() else { return };
+    let told: String = refused.iter().map(|(path, why)| format!("{}: {why}\n", path.display())).collect();
+    let moved = refused.iter().map(|(path, _)| std::fs::rename(path, path.with_extension("refused")).map_err(|e| format!("{}: {e}", path.display())));
+    for why in moved.chain([game::write(&game.out.join("error.txt"), told.as_bytes())]).filter_map(Result::err) {
+        eprintln!("{why}");
+    }
+    cfg.places.forget(game);
+    cfg.signs.not_opened(why);
+}
+
+fn start(game: &Game, cfg: &Config, test: bool, shared: &Shared, restart: Option<Vec<(String, bool)>>, keys: &str) -> Result<Session, String> {
+    let (mut found, mut refused) = (None, Vec::new());
+    if (!test || cfg.again) && restart.is_none() {
+        found = resume(game, cfg, &mut refused);
+        let left = game.out.join(LEFT);
+        if found.is_none() && !test && left.is_file() {
+            let disk = game::read(&left).and_then(|data| game.left_disk(&Moment::from_bytes(&data)?));
+            match disk.and_then(|disk| begin(game, cfg, test, shared, None, keys, Some(disk))) {
+                Ok(s) if game.up.is_empty() || s.is_up() => found = Some(s),
+                other => refused.push((left, other.err().unwrap_or("the game ended at once".into()))),
+            }
+        }
+    }
+    if let Some((_, why)) = refused.first().filter(|_| test || cfg.stage.is_some()) {
+        return Err(why.clone());
+    }
+    let s = found.map_or_else(|| begin(game, cfg, test, shared, restart, keys, None), Ok)?;
+    put_aside(game, cfg, &refused);
+    Ok(s)
+}
+
+fn begin(
+    game: &Game,
+    cfg: &Config,
+    test: bool,
+    shared: &Shared,
+    restart: Option<Vec<(String, bool)>>,
+    keys: &str,
+    disk: Option<Vec<u8>>,
+) -> Result<Session, String> {
+    let shows = restart.is_some() && !cfg.start.is_empty();
+    let with = With { core: core(game), disk, ..With::default() };
     let mut s = match &cfg.from {
         Some(name) => game.load_with(&game.moment(name)?, &with)?,
         None => game.start_with(&with)?,
@@ -234,13 +351,14 @@ fn start(game: &Game, cfg: &Config, test: bool, shared: &Shared, restart: Option
         }
     }
     if !test {
-        choices::settle(cfg, &mut s, &cfg.settings.choices, &shared.panel.lock().unwrap())?;
+        let panel = shared.panel.lock().unwrap().clone();
+        choices::settle(cfg, &mut s, &cfg.settings.choices, &panel)?;
     }
     if !game.up.is_empty() {
         s.run_up(60_000)?;
     }
-    if !test && cfg.from.is_none() && !cfg.intro.is_empty() {
-        let mut script = Script::new(&cfg.intro)?;
+    if !test && cfg.from.is_none() && !keys.is_empty() {
+        let mut script = Script::new(keys)?;
         let end = s.clock() + 300_000;
         while !script.done(&s) {
             if s.clock() >= end {
@@ -250,16 +368,18 @@ fn start(game: &Game, cfg: &Config, test: bool, shared: &Shared, restart: Option
                 if mark != "show" || cfg.show_ms == 0 { break; }
                 shared.screen.offer(&mut s, cfg, (&mut Frame::default(), &mut Easel::default()), 0, &mut Busy::off());
                 thread::sleep(Duration::from_millis(cfg.show_ms));
+            } else if shows {
+                shared.screen.offer(&mut s, cfg, (&mut Frame::default(), &mut Easel::default()), 0, &mut Busy::off());
             }
         }
     }
     Ok(s)
 }
 
-fn go_back(cfg: &Config, game: &Game, s: &mut Session, name: &str) -> Result<bool, String> {
+fn go_back(cfg: &Config, game: &Game, s: &mut Session, name: &str) -> Result<ResultCode, String> {
     let here = s.save()?;
     let went = game.moment(name).and_then(|moment| {
-        if moment.origin.core == s.origin().core {
+        if s.origin().differs(&moment.origin).is_none() {
             return s.load(&moment);
         }
         s.machine.park()?;
@@ -269,12 +389,12 @@ fn go_back(cfg: &Config, game: &Game, s: &mut Session, name: &str) -> Result<boo
     if let Err(why) = &went {
         s.machine.wake()?;
         s.load(&here)?;
-        eprintln!("{name} stays closed: {why}");
         game::write(&game.out.join("error.txt"), format!("{name}: {why}").as_bytes())?;
     }
     cfg.disable_omitted(s)?;
     s.blur();
-    Ok(went.is_ok())
+    cfg.places.moved();
+    Ok(went)
 }
 
 fn requested(game: &Game, s: &mut Session, speed: &mut f32, cfg: &Config) -> Result<bool, String> {
@@ -282,19 +402,26 @@ fn requested(game: &Game, s: &mut Session, speed: &mut f32, cfg: &Config) -> Res
     for ask in s.asked() {
         match ask {
             Ask::Save(name) => {
-                cfg.keep(game, &name, s)?;
+                match cfg.save(&name, s) {
+                    Ok(moment) => cfg.places.keep(game, s, places::BY_KEY, Some((&name, moment, cfg.signs.clone())))?,
+                    Err(why) => cfg.signs.saved(Err(why)),
+                }
                 if let Some(q) = quick { q.observe(game, s, &name, None)?; }
             }
             Ask::Load(name) => {
-                if game.moment_file(&name).is_file() {
-                    let (before, kept) = (s.now(), choices::chosen(&cfg.choices(s)));
-                    if !go_back(cfg, game, s, &name)? {
-                        continue;
-                    }
+                cfg.places.settle();
+                if !game.moment_file(&name).is_file() {
+                    cfg.signs.nothing();
+                    continue;
+                }
+                let (before, kept) = (s.now(), choices::chosen(&cfg.choices(s)));
+                let went = go_back(cfg, game, s, &name)?;
+                if went.is_ok() {
                     *speed = 1.0;
                     if let Some(q) = quick { q.observe(game, s, &name, Some(before))?; }
                     choices::settle(cfg, s, &kept, &audit::Panel::default())?;
                 }
+                cfg.signs.loaded(s, went);
             }
             Ask::Speed(value) if value.is_finite() && value > 0.0 => *speed = value,
             Ask::Speed(_) => return Err("invalid speed".into()),
@@ -312,7 +439,7 @@ fn requested(game: &Game, s: &mut Session, speed: &mut f32, cfg: &Config) -> Res
 #[derive(Default)]
 struct Driver {
     pending: VecDeque<Input>,
-    keyboard: usize,
+    keyboard: Vec<Instant>,
     pads: usize,
 }
 
@@ -332,7 +459,7 @@ impl Driver {
                         if pad {
                             self.pads += 1;
                         } else {
-                            self.keyboard += 1;
+                            self.keyboard.push(Instant::now());
                         }
                     }
                     let name = key_name(key).unwrap();
@@ -350,7 +477,7 @@ impl Driver {
                 }
                 Input::Aim(dx, dy) => s.moved(dx, dy),
                 Input::Click(x, y, button, down) => {
-                    if button == 0 {
+                    if button == 0 && !(cfg.away.is_some() && s.stands()) {
                         if let Some(b) = cfg.buttons.iter().find(|b| {
                             b.under(x, y)
                                 && b.change.as_ref().is_none_or(|id| s.switches().iter().any(|(n, on)| n == id && *on))
@@ -380,7 +507,9 @@ impl Driver {
 }
 
 fn wants_frame(sound: &mut sound::Sound, busy: &mut Busy) -> Result<bool, String> {
+    let since = Instant::now();
     let wants = sound.wants_frame()?;
+    busy.add(SOUNDING, since);
     busy.written(sound.written());
     Ok(wants)
 }
@@ -392,8 +521,8 @@ fn machine(
     shared: &Shared,
     input: Receiver<Input>,
     pad: &Pad,
-) -> Result<(usize, usize), String> {
-    let mut s = start(game, cfg, seconds.is_some(), shared, None)?;
+) -> Result<(Vec<Instant>, usize), String> {
+    let mut s = start(game, cfg, seconds.is_some(), shared, None, &cfg.intro)?;
     if seconds.is_none() {
         for (name, _) in cfg.changes(&s) {
             if let Some(on) = cfg.settings.changes.get(&name) {
@@ -419,7 +548,7 @@ fn machine(
         check::probe(&mut s, pad, probe, &cfg.intro)?;
     }
     let mut opening = seconds.map(|seconds| check::Start::rehearse(game, &mut s, cfg, seconds)).transpose()?;
-    let mut sound = sound::Sound::open(seconds, measure, cfg.stage.is_some())?;
+    let mut sound = sound::Sound::open(seconds, measure, cfg.stage.is_some() || view::hidden())?;
     let mut busy = Busy::new(seconds.is_some(), &GAMES);
     sound::priority();
     let mut driver = Driver::default();
@@ -428,6 +557,8 @@ fn machine(
     let (mut frame, mut easel) = (Frame::default(), Easel::default());
     let mut last_draw = Instant::now();
     let (mut ms, mut speed) = (0u64, 1.0);
+    let mut watch = places::Watch::default();
+    let mut gone = false;
     'run: while !shared.quit.load(Ordering::Acquire) && !sound.ended() {
         let mut advanced = false;
         while wants_frame(&mut sound, &mut busy)? {
@@ -435,24 +566,35 @@ fn machine(
                 break 'run;
             }
             let since = Instant::now();
+            let now = seconds.is_none() && cfg.stage.is_none() && view::is_away();
+            if let Some(away) = cfg.away.as_ref().filter(|_| std::mem::replace(&mut gone, now) != now) {
+                s.choose(away, usize::from(now))?;
+            }
             driver.deliver(game, &mut s, &input, cfg, shared)?;
             if requested(game, &mut s, &mut speed, cfg)? {
                 break 'run;
             }
             busy.add(INPUT, since);
             if seconds.is_none() {
+                watch.turn(game, cfg, &mut s)?;
+                cfg.signs.look(&s);
                 if let Ok(mut panel) = shared.panel.try_lock() {
                     panel.switches = cfg.changes(&s);
                     panel.choices = cfg.choices(&s);
                 }
                 shared.aims.store(s.wants_mouse(), Ordering::Relaxed);
             }
+            let since = Instant::now();
             let started = opening.as_mut().map(|opening| opening.turn(&mut s)).transpose()?.unwrap_or(true);
+            busy.add(OPENING, since);
             let since = Instant::now();
             s.advance()?;
             busy.add(GAME, since);
             if !game.up.is_empty() && !s.is_up() {
                 if seconds.is_none() {
+                    s.run_for(AFTER_MS)?;
+                    cfg.places.settle();
+                    places::write(&game.out.join(LEFT), &game.left(&s)?.to_bytes())?;
                     let path = game.moment_file(CONTINUE);
                     if path.exists() {
                         std::fs::rename(path, game.moment_file("last")).map_err(|e| e.to_string())?;
@@ -487,7 +629,9 @@ fn machine(
             shared.screen.offer(&mut s, cfg, (&mut frame, &mut easel), ms, &mut busy);
         }
         if !advanced {
+            let since = Instant::now();
             thread::sleep(Duration::from_millis(1));
+            busy.add(ASLEEP, since);
         }
     }
     if seconds.is_none() {
@@ -495,6 +639,7 @@ fn machine(
         if cfg.recipe.is_some() {
             audit::closing(game, &s)?;
         }
+        cfg.places.settle();
         cfg.keep(game, CONTINUE, &s)?;
         let mut panel = shared.panel.lock().unwrap();
         panel.switches = cfg.changes(&s);
@@ -504,6 +649,7 @@ fn machine(
         for (told, _) in s.told().iter().zip(s.switches()).filter(|one| one.1.1) {
             println!("{told}");
         }
+        opening.iter().for_each(check::Start::tell);
         println!("In the thread that plays the game and feeds the sound:");
         busy.tell("between two sound writes");
     }
@@ -539,7 +685,7 @@ fn run(game: &Game, cfg: &Config, seconds: Option<usize>) -> ResultCode {
     let mut poll = Instant::now();
     thread::scope(|scope| {
         let worker = scope.spawn(|| machine(game, cfg, seconds, &shared, receiver, &pad));
-        let ui: ResultCode = (|| {
+        let ui = ending::caught(|| {
             while !worker.is_finished() && window.pump(&mut controls, seconds.is_some()) {
                 if let Some(player) = &mut player {
                     let now = *shared.progress.lock().unwrap();
@@ -557,6 +703,9 @@ fn run(game: &Game, cfg: &Config, seconds: Option<usize>) -> ResultCode {
                     window.set_menu(&switches, cfg)?;
                     window.set_choices(&choices, &mut choices_shown)?;
                     window.hold(shared.aims.load(Ordering::Relaxed));
+                    let news = cfg.places.news.lock().unwrap().take();
+                    if let Some(news) = news { window.tell(&news); }
+                    window.sign(&cfg.signs);
                 }
                 let size = window.size();
                 let (is_new, now) = shared.screen.take(size, &mut shown);
@@ -594,15 +743,11 @@ fn run(game: &Game, cfg: &Config, seconds: Option<usize>) -> ResultCode {
                 }
             }
             Ok(())
-        })();
+        });
         shared.quit.store(true, Ordering::Release);
-        while !worker.is_finished() {
-            window.closing();
-            thread::sleep(Duration::from_millis(1));
-        }
-        let result = worker.join().map_err(|_| "machine thread panicked")?;
-        ui?;
-        let received = result?;
+        ending::wait(game, seconds.is_none(), || worker.is_finished(), || window.closing());
+        let result = worker.join().unwrap_or_else(|what| Err(ending::fault(what)));
+        let received = ending::both(ui, result, seconds.is_none() && last_shown.is_some())?;
         if let Some(player) = player {
             println!("In the window's thread:");
             [&mut painting, &mut between, &mut late].into_iter().for_each(Clock::tell);
@@ -618,13 +763,19 @@ fn run(game: &Game, cfg: &Config, seconds: Option<usize>) -> ResultCode {
                 choices: choices::chosen(&panel.choices),
             };
             let text = toml::to_string(&settings).map_err(|e| e.to_string())?;
-            game::write(&game.out.join("settings.toml"), text.as_bytes())?;
+            places::write(&game.out.join("settings.toml"), text.as_bytes())?;
             if let Some(trial) = trial {
                 trial.finish()?;
             }
         }
         Ok(())
     })
+}
+
+pub fn fail(why: &str) {
+    if !hidden() {
+        view::alert(&ending::told(why));
+    }
 }
 
 pub fn check_recipe(game: &Game) -> ResultCode {
@@ -648,6 +799,7 @@ pub fn installed(game: &Game, stage: Option<&str>) -> ResultCode {
         cfg.fullscreen = false;
     }
     cfg.cheats = cheats::Menu::open(game)?;
+    cfg.places = places::Places::open(game, cfg.keeps)?;
     if let Some(result) = cheats::check(game, &cfg, stage) { return result; }
     match stage {
         Some("first") => cfg.recipe = Some(audit::Recipe::read(game)?),
@@ -674,10 +826,11 @@ struct Timed {
     with: Vec<String>,
     from: Option<String>,
     full: bool,
+    live: bool,
 }
 
 fn timed(words: &[&str]) -> Option<Timed> {
-    let mut found = Timed { seconds: 300, hidden: false, calm: false, again: false, pointer: false, with: Vec::new(), from: None, full: false };
+    let mut found = Timed { seconds: 300, hidden: false, calm: false, again: false, pointer: false, with: Vec::new(), from: None, full: false, live: false };
     let mut words = words.iter();
     while let Some(word) = words.next() {
         match *word {
@@ -689,6 +842,7 @@ fn timed(words: &[&str]) -> Option<Timed> {
             "--pointer" => found.pointer = true,
             "--from" => found.from = Some(words.next()?.to_string()),
             "--full" => found.full = true,
+            "--live" => found.live = true,
             _ => return None,
         }
     }
@@ -704,6 +858,7 @@ fn execute(name: &str, timed: Option<Timed>) -> ResultCode {
     let mut cfg = Config::read(&game)?;
     (cfg.with, cfg.again, cfg.pointer, cfg.from) = (timed.with, timed.again, timed.pointer, timed.from);
     cfg.fullscreen |= timed.full;
+    cfg.stage = timed.live.then(|| SOUND.to_string());
     let run = || run(&game, &cfg, Some(timed.seconds));
     if timed.calm { check::unloaded(run) } else { check::loaded(run) }
 }
@@ -711,7 +866,7 @@ fn execute(name: &str, timed: Option<Timed>) -> ResultCode {
 pub fn command(args: &[String]) -> i32 {
     let words: Vec<_> = args.iter().map(String::as_str).collect();
     let usage = || {
-        eprintln!("usage: port play <game> | port window <game> [--seconds N] [--with CHANGE] [--from MOMENT] [--full] [--calm] [--again] [--pointer]");
+        eprintln!("usage: port play <game> | port window <game> [--seconds N] [--with CHANGE] [--from MOMENT] [--full] [--live] [--calm] [--again] [--pointer]");
         2
     };
     let (name, timed) = match words.as_slice() {
