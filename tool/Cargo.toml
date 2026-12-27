@@ -1,0 +1,27 @@
+[package]
+name = "port"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+publish.workspace = true
+
+[dependencies]
+machine.workspace = true
+session.workspace = true
+game.workspace = true
+window.workspace = true
+layer.workspace = true
+twin.workspace = true
+find.workspace = true
+player.workspace = true
+pack.workspace = true
+rewrite.workspace = true
+book.workspace = true
+tape.workspace = true
+voice.workspace = true
+names.workspace = true
+exam.workspace = true
+maker.workspace = true
+wish.workspace = true
+picture = { workspace = true, features = ["live"] }
+toml.workspace = true

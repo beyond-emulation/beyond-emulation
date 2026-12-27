@@ -1,0 +1,70 @@
+{
+  "$schema": "https://recomplauncher.com/schema/recomplauncher.json",
+  "format": 1,
+  "name": "Flames of Freedom (Beyond Emulation)",
+  "repo": "beyond-emulation/beyond-emulation",
+  "inputs": [
+    {
+      "id": "game",
+      "role": "game",
+      "label": "The folder of your copy of Flames of Freedom (DOS, 1991, English): the one with FLAMES.EXE in it",
+      "help": "The program compares each file the game needs with a list of checksums. Your copy is only read.",
+      "formats": [
+        {
+          "type": "folder"
+        }
+      ],
+      "check": {
+        "file": "FLAMES.EXE"
+      }
+    }
+  ],
+  "prepare": {
+    "program": [
+      "Flames of Freedom.exe"
+    ],
+    "args": [
+      "--silent",
+      "--prepare",
+      "{input:game}"
+    ],
+    "label": "Your game files checked and copied into the game's folder",
+    "done": [
+      "{install}/Game/store/games/flames/FLAMES.EXE"
+    ],
+    "keeps_copy": true
+  },
+  "start": {
+    "program": [
+      "Flames of Freedom.exe"
+    ]
+  },
+  "saves": [
+    "{install}/Game/Player"
+  ],
+  "folders": {
+    "saves": [
+      {
+        "path": "{install}/Game/Player"
+      }
+    ]
+  },
+  "actions": [
+    {
+      "id": "saves",
+      "label": "Saves",
+      "help": "Your settings and saved games.",
+      "open": "saves"
+    }
+  ],
+  "exit_codes": {
+    "0": "ok",
+    "20": "Files of the game are missing in the folder you chose. Set it up again with the complete folder of your copy.",
+    "21": "This is another edition of the game. The program knows the English DOS edition with a FLAMES.EXE of 555,712 bytes."
+  },
+  "system": {
+    "windows": {
+      "version": "10"
+    }
+  }
+}

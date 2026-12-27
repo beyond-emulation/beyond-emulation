@@ -1,0 +1,21 @@
+title = "Midwinter II - Flames of Freedom"
+files = "flames"
+parts = ["FLAMES.EXE", "SOUND/LIB_FX.BIN"]
+up = "FLAMES"
+
+[start]
+command = "FLAMES.EXE"
+cycles = 6000
+
+[start.double]
+command = "FLAMES.EXE"
+cycles = 12000
+
+[start.quad]
+command = "FLAMES.EXE"
+cycles = 24000
+
+[points]
+start = ""
+keys = "game:play/points.play"
+expected = "game:play/points.ticks"

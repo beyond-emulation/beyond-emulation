@@ -1,0 +1,7 @@
+target/
+__pycache__/
+/store/
+/made/
+/out/
+/book/
+/core/work/

@@ -1,0 +1,36 @@
+[workspace]
+resolver = "2"
+members = ["crates/*", "tool"]
+
+[workspace.package]
+version = "0.1.0"
+edition = "2021"
+license = "GPL-2.0-or-later"
+publish = false
+
+[workspace.dependencies]
+machine = { path = "crates/machine" }
+session = { path = "crates/session" }
+game = { path = "crates/game" }
+window = { path = "crates/window" }
+layer = { path = "crates/layer" }
+twin = { path = "crates/twin" }
+find = { path = "crates/find" }
+player = { path = "crates/player" }
+pack = { path = "crates/pack" }
+rewrite = { path = "crates/rewrite" }
+book = { path = "crates/book" }
+tape = { path = "crates/tape" }
+voice = { path = "crates/voice" }
+names = { path = "crates/names" }
+exam = { path = "crates/exam" }
+maker = { path = "crates/maker" }
+wish = { path = "crates/wish" }
+toml = "=0.8.2"
+toml_edit = "=0.20.2"
+picture = { path = "crates/picture" }
+png = "=0.17.16"
+miniz_oxide = "=0.8.9"
+
+[profile.release]
+opt-level = 3

@@ -1,0 +1,93 @@
+title = "The world of Flames of Freedom as its own drawing routine hands it to its filler"
+on = true
+
+[draw]
+from = "FLAMES+0D1DA"
+world = "FLAMES+0D1DF"
+done = "FLAMES+0D219"
+picture = "FLAMES+273D0"
+dots = [320, 200]
+other = 40
+
+[border]
+left = [0, 1]
+right = [319]
+top = [58]
+bottom = [199, 200]
+
+[ground]
+at = "FLAMES+11CF5"
+colour = 0xD8
+rows = [58, 199]
+
+[edge]
+at = "FLAMES+18D62"
+from = ["ax", "bx"]
+to = ["cx", "dx"]
+count = "FLAMES+285F2"
+start = [0xC000, 0x4000]
+
+[face]
+at = "FLAMES+11D25"
+colour = "FLAMES+285C4"
+rows = ["FLAMES+2829C", "FLAMES+2829E"]
+code = ["FLAMES+11CF5", "FLAMES+11D7B"]
+
+[disc]
+at = "FLAMES+24C82"
+middle = ["ax", "bx"]
+far = "cx"
+limits = ["FLAMES+273F8", "FLAMES+273FA", "FLAMES+273FC", "FLAMES+273FE"]
+code = ["FLAMES+24C82", "FLAMES+24DDE"]
+
+[camera]
+words = ["FLAMES+285C6", "FLAMES+285C8", "FLAMES+285CA", "FLAMES+28082", "FLAMES+28086", "FLAMES+2811C"]
+turned = [["FLAMES+285CC", 512], ["FLAMES+28640", 1024], ["FLAMES+28170", 128, 2, 0xF804]]
+pairs = [["FLAMES+28220", "FLAMES+2821A"], ["FLAMES+2821C", "FLAMES+2821E"], ["FLAMES+28628", "FLAMES+28626"], ["FLAMES+28636", "FLAMES+28638"]]
+squares = [["FLAMES+2820A", "FLAMES+28082", 512], ["FLAMES+2820C", "FLAMES+28086", 512]]
+near = 1024
+skip = ["FLAMES+216EE"]
+
+[[sines]]
+at = "FLAMES+27A8E"
+bytes = 1280
+turn = 1024
+one = 16384
+
+[[waves]]
+at = "FLAMES+36704"
+bytes = 256
+
+[[moving]]
+first = "FLAMES+3A67C"
+each = 70
+count = 30
+same = [50]
+free = 0xFFFF
+words = [10, 14, 18]
+pairs = [[30, 32], [34, 36]]
+turned = [[26, 1024], [56, 1024]]
+near = 1024
+
+[[moving]]
+first = "FLAMES+3A67C"
+each = 70
+count = 30
+same = [50]
+only = 0
+free = 0xFFFF
+words = [58, 60]
+pairs = []
+turned = []
+near = 2048
+
+[[moving]]
+first = "FLAMES+3AEB0"
+each = 24
+count = 30
+same = [0]
+free = 0xFFFF
+words = [4, 10, 8]
+pairs = []
+turned = []
+near = 2048

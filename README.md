@@ -1,0 +1,62 @@
+# Beyond Emulation
+
+**Beyond remakes. Beyond recompilation.**
+
+Beyond Emulation uses a modified DOSBox-X as its core. The original game runs unchanged on that core, inside our own Windows program.
+
+On top of the running game lie additions: today's keys, mouse and gamepad, a pace you set, saving anywhere, a sharper picture, repairs of old faults. Each one has its own switch. All of them off is the game without us.
+
+**This is a prototype. You need your own copy of each game.** Nothing of any original game is in this repository: no file, no picture, no sound, no text. What we do not provide, and where to get it, stands in [DEPENDENCIES.md](DEPENDENCIES.md).
+
+## The games
+
+| Game | From | What is added |
+|---|---|---|
+| Flames of Freedom (Midwinter II) | Maelstrom Games, MicroProse, 1991 | The same few keys, mouse or gamepad in all 22 ways of moving; aiming and firing with the mouse; the 3D world drawn sharp and smooth at the size of the window; pace, pause, saving anywhere; eleven repairs |
+
+*Flames of Freedom* is the first game here: a 3D game, with every way of moving and every weapon on the same few keys, mouse or gamepad. Five smaller games run on the same program and follow.
+
+## Try it
+
+On Windows 11 with Python, the Visual Studio build tools and Rust ([how to get them](docs/BUILDING.md)). Fetch this repository with the green button "Code", "Download ZIP", and unpack it, or, if you have git:
+
+```
+git clone https://github.com/beyond-emulation/beyond-emulation
+```
+
+Unpacking makes a folder "beyond-emulation-main" with a second one of the same name inside. Open the inner one, in which `make.py` lies (Windows may show it as "make"), right-click in its empty space, choose "Open in Terminal", and type, with the place of your own copy of the game:
+
+```
+python make.py flames --copy "D:\old games\flames"
+```
+
+It checks your copy file by file, fetches the public sources of the core and builds it, builds the program, and puts a playable folder into `made/flames`. Start `Play.exe` there. Your copy is only read.
+
+The first time takes about ten minutes on a fast PC with a fast line, longer on others. The window counts seven steps for the core; in the first one nothing moves while 1.2 GB are fetched. Lines that begin with "warning" do no harm. It is finished when the last line says "Done. Start" and the place of `Play.exe`.
+
+Which copies are accepted: [docs/YOUR-COPY.md](docs/YOUR-COPY.md).
+
+## How it works
+
+- **The core** is an emulator, DOSBox-X, changed so that our program can stop it at any instruction of the game, read and write its memory, and save the whole machine at any moment. It runs inside BizHawk's Waterbox, so the same start always gives the same result.
+- **The layer** acts at exact places in the original program while it runs. The game's files stay as they are. What it does for a game is written in a few small text files under `games/`.
+- **The tool**, `port`, is how a game gets there: it runs a game without a window, finds places and numbers in it, tries a change against the unchanged game and compares memory, picture and sound. Its commands: [docs/TOOL.md](docs/TOOL.md).
+- **The player**, `Play.exe`, is the window with the menus.
+
+## State
+
+It has run on Windows 11, 64-bit. Not tried yet: Windows 10, Linux, Steam Deck.
+
+## How it was made
+
+Most of the code was written by AI coding agents, directed and judged by one person who plays the games.
+
+## Licence
+
+Our own work, the program, the layer, the tool and our changes to the core, is free software under the GNU General Public License, version 2 or any later version: [LICENSE](LICENSE). Copyright (C) 2026 Beyond Emulation.
+
+The core also contains parts under version 3 of that licence. The built core, and every package that holds it, is therefore under version 3: [licences/GPL-3.0.txt](licences/GPL-3.0.txt).
+
+The core is DOSBox-X by the DOSBox and DOSBox-X teams, carried over to BizHawk's Waterbox by Sergio Martin. All parts by others: [THIRD-PARTY.md](THIRD-PARTY.md) and [licences/THIRD-PARTY-CORE.md](licences/THIRD-PARTY-CORE.md).
+
+There is no warranty. The games belong to their makers and publishers and are not part of this project.

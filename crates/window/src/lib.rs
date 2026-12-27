@@ -1,0 +1,732 @@
+mod audit;
+mod check;
+#[path = "view/cheats.rs"]
+mod cheats;
+mod choices;
+mod clock;
+mod easel;
+mod input;
+mod links;
+mod shrink;
+mod sound;
+mod view;
+
+use check::{Player, Progress};
+use clock::{Busy, Clock, GAME, GAMES, INPUT, WINDOWS};
+use easel::Easel;
+use game::{recording_core, Game, With};
+use input::{Controls, Input, Pad};
+use machine::{key_name, FRAME_MS, NO_KEYS};
+use serde::{Deserialize, Serialize};
+use session::{Ask, Halt, Script, Session};
+use std::collections::{BTreeMap, VecDeque};
+use std::path::PathBuf;
+use std::sync::atomic::{AtomicBool, Ordering};
+use std::sync::mpsc::{channel, Receiver};
+use std::sync::Mutex;
+use std::thread;
+use std::time::{Duration, Instant};
+pub use view::hidden;
+use view::{Frame, Screen, Window};
+
+type ResultCode = Result<(), String>;
+
+pub fn pad_keys(game: &Game, control: &str) -> Result<Vec<&'static str>, String> {
+    let pad = Pad::new(&Config::read(game)?.pad)?;
+    let keys = pad.keys(&input::synthetic(control)?);
+    Ok(keys.iter().enumerate().filter(|(_, v)| **v != 0).filter_map(|(i, _)| key_name(i)).collect())
+}
+const CONTINUE: &str = "continue";
+const SOUND: &str = "sound";
+const SOUND_AGAIN: &str = "sound-again";
+
+#[derive(Clone, Deserialize)]
+#[serde(deny_unknown_fields)]
+struct Button {
+    rect: [i32; 4],
+    key: String,
+    change: Option<String>,
+}
+
+impl Button {
+    fn under(&self, x: i32, y: i32) -> bool {
+        let [left, top, width, height] = self.rect;
+        (left..left + width).contains(&x) && (top..top + height).contains(&y)
+    }
+}
+
+#[derive(Serialize, Deserialize, Default)]
+struct Settings {
+    placement: Option<view::Placement>,
+    fullscreen: bool,
+    changes: BTreeMap<String, bool>,
+    #[serde(default)]
+    choices: choices::Chosen,
+}
+
+#[derive(Deserialize)]
+#[serde(deny_unknown_fields)]
+struct Config {
+    #[serde(skip)]
+    measured: bool,
+    title: String,
+    width: usize,
+    height: usize,
+    #[serde(default)]
+    dots: Option<[usize; 2]>,
+    aspect: [usize; 2],
+    scaling: String,
+    #[serde(default)]
+    fullscreen: bool,
+    #[serde(default)]
+    intro: String,
+    #[serde(default)]
+    show_ms: u64,
+    #[serde(default)]
+    commands: Vec<[String; 3]>,
+    #[serde(default)]
+    exercise: String,
+    #[serde(default)]
+    probe: Option<[String; 2]>,
+    #[serde(default)]
+    pad: BTreeMap<String, String>,
+    #[serde(default)]
+    buttons: Vec<Button>,
+    #[serde(skip)]
+    help: BTreeMap<String, String>,
+    #[serde(skip)]
+    needs: links::Needs,
+    #[serde(skip)]
+    without: std::collections::BTreeSet<String>,
+    #[serde(skip)]
+    settings: Settings,
+    #[serde(skip)]
+    cheats: cheats::Menu,
+    #[serde(skip)]
+    stage: Option<String>,
+    #[serde(skip)]
+    recipe: Option<audit::Recipe>,
+    #[serde(skip)]
+    quick: Option<audit::Quick>,
+    #[serde(skip)]
+    with: Vec<String>,
+    #[serde(skip)]
+    again: bool,
+    #[serde(skip)]
+    pointer: bool,
+    #[serde(skip)]
+    from: Option<String>,
+}
+
+impl Config {
+    fn read(game: &Game) -> Result<Self, String> {
+        let file = game.path("window.toml");
+        let text = std::fs::read_to_string(&file).map_err(|e| format!("{}: {e}", file.display()))?;
+        let mut cfg: Self = toml::from_str(&text).map_err(|e| format!("{}: {e}", file.display()))?;
+        cfg.measured = game.name == "castlevania";
+        if let Some(install) = game.data("install.toml")? {
+            if let Some(list) = install.get("without") {
+                cfg.without = list.clone().try_into().map_err(|e| format!("install.toml without: {e}"))?;
+                cfg.buttons.retain(|b| !b.change.as_ref().is_some_and(|name| cfg.without.contains(name)));
+                cfg.commands.retain(|[name, ..]| !cfg.without.contains(name));
+            }
+            for (name, to) in [("help", &mut cfg.help), ("needs", &mut cfg.needs)] {
+                if let Some(table) = install.get(name) {
+                    *to = table.clone().try_into().map_err(|e| format!("install.toml: {e}"))?;
+                }
+            }
+        }
+        for b in &cfg.buttons {
+            if machine::key_number(&b.key).is_none() || b.rect[2] <= 0 || b.rect[3] <= 0 {
+                return Err(format!("invalid window button {}", b.key));
+            }
+        }
+        if !matches!(cfg.scaling.as_str(), "integer" | "smooth")
+            || cfg.title.contains('\0')
+            || [cfg.width, cfg.height, cfg.aspect[0], cfg.aspect[1]]
+                .iter()
+                .any(|n| !(1..=u16::MAX as usize).contains(n))
+        {
+            return Err("window.toml needs positive dimensions, aspect, title and integer or smooth scaling".into());
+        }
+        Ok(cfg)
+    }
+
+    fn disable_omitted(&self, s: &mut Session) -> ResultCode {
+        for name in &self.without {
+            s.switch(name, false)?;
+        }
+        Ok(())
+    }
+
+    fn choices(&self, s: &Session) -> Vec<choices::Choice> {
+        let mut list = s.choices();
+        list.retain(|(name, ..)| !self.without.contains(name));
+        list
+    }
+
+    fn smooth(&self) -> bool {
+        self.scaling == "smooth"
+    }
+
+    fn is_stage(&self, name: &str) -> bool {
+        self.stage.as_deref() == Some(name)
+    }
+
+    fn measures_sound(&self) -> bool {
+        self.is_stage(SOUND) || self.is_stage(SOUND_AGAIN)
+    }
+
+    fn scanlines(&self, layout: session::Layout) -> usize {
+        match self.dots {
+            Some([w, h])
+                if w == layout.game.0
+                    && h > 0
+                    && layout.game.1 > h
+                    && layout.game.1 % h == 0
+                    && layout.top == 0
+                    && layout.bottom == 0 =>
+            {
+                layout.game.1 / h
+            }
+            _ => 1,
+        }
+    }
+}
+
+struct Shared {
+    screen: Screen,
+    progress: Mutex<Option<Progress>>,
+    quit: AtomicBool,
+    aims: AtomicBool,
+    panel: Mutex<audit::Panel>,
+}
+
+fn core(game: &Game) -> Option<PathBuf> {
+    let wanted = std::env::var_os("PORTKIT_CORE").is_none() && game.path("voice").is_dir();
+    Some(recording_core()).filter(|core| wanted && core.is_file())
+}
+
+fn start(game: &Game, cfg: &Config, test: bool, shared: &Shared, restart: Option<Vec<(String, bool)>>) -> Result<Session, String> {
+    if (!test || cfg.again) && restart.is_none() && game.moment_file(CONTINUE).is_file() {
+        let mut s = game.load(&game.moment(CONTINUE)?)?;
+        cfg.disable_omitted(&mut s)?;
+        s.blur();
+        return Ok(s);
+    }
+    let with = With { core: core(game), ..With::default() };
+    let mut s = match &cfg.from {
+        Some(name) => game.load_with(&game.moment(name)?, &with)?,
+        None => game.start_with(&with)?,
+    };
+    cfg.disable_omitted(&mut s)?;
+    for name in &cfg.with {
+        if cfg.without.contains(name) { continue; }
+        s.switch(name, true)?;
+    }
+    if let Some(previous) = restart {
+        for (name, on) in previous {
+            if !cfg.without.contains(&name) { s.switch(&name, on)?; }
+        }
+    } else if !test {
+        for (name, _) in cfg.changes(&s) {
+            if let Some(on) = cfg.settings.changes.get(&name) { s.switch(&name, *on)?; }
+        }
+    }
+    if !test {
+        choices::settle(cfg, &mut s, &cfg.settings.choices, &shared.panel.lock().unwrap())?;
+    }
+    if !game.up.is_empty() {
+        s.run_up(60_000)?;
+    }
+    if !test && cfg.from.is_none() && !cfg.intro.is_empty() {
+        let mut script = Script::new(&cfg.intro)?;
+        let end = s.clock() + 300_000;
+        while !script.done(&s) {
+            if s.clock() >= end {
+                return Err("the playable start timed out".into());
+            }
+            if let Halt::Mark(mark) = s.play(&mut script, None, Some(1000))? {
+                if mark != "show" || cfg.show_ms == 0 { break; }
+                shared.screen.offer(&mut s, cfg, (&mut Frame::default(), &mut Easel::default()), 0, &mut Busy::off());
+                thread::sleep(Duration::from_millis(cfg.show_ms));
+            }
+        }
+    }
+    Ok(s)
+}
+
+fn go_back(cfg: &Config, game: &Game, s: &mut Session, name: &str) -> Result<bool, String> {
+    let here = s.save()?;
+    let went = game.moment(name).and_then(|moment| {
+        if moment.origin.core == s.origin().core {
+            return s.load(&moment);
+        }
+        s.machine.park()?;
+        *s = game.load(&moment)?;
+        Ok(())
+    });
+    if let Err(why) = &went {
+        s.machine.wake()?;
+        s.load(&here)?;
+        eprintln!("{name} stays closed: {why}");
+        game::write(&game.out.join("error.txt"), format!("{name}: {why}").as_bytes())?;
+    }
+    cfg.disable_omitted(s)?;
+    s.blur();
+    Ok(went.is_ok())
+}
+
+fn requested(game: &Game, s: &mut Session, speed: &mut f32, cfg: &Config) -> Result<bool, String> {
+    let quick = cfg.quick.as_ref();
+    for ask in s.asked() {
+        match ask {
+            Ask::Save(name) => {
+                cfg.keep(game, &name, s)?;
+                if let Some(q) = quick { q.observe(game, s, &name, None)?; }
+            }
+            Ask::Load(name) => {
+                if game.moment_file(&name).is_file() {
+                    let (before, kept) = (s.now(), choices::chosen(&cfg.choices(s)));
+                    if !go_back(cfg, game, s, &name)? {
+                        continue;
+                    }
+                    *speed = 1.0;
+                    if let Some(q) = quick { q.observe(game, s, &name, Some(before))?; }
+                    choices::settle(cfg, s, &kept, &audit::Panel::default())?;
+                }
+            }
+            Ask::Speed(value) if value.is_finite() && value > 0.0 => *speed = value,
+            Ask::Speed(_) => return Err("invalid speed".into()),
+            Ask::Cycles(cycles) => {
+                if !s.machine.set_cycles(cycles) {
+                    return Err("cannot set cycles".into());
+                }
+            }
+            Ask::Quit => return Ok(true),
+        }
+    }
+    Ok(false)
+}
+
+#[derive(Default)]
+struct Driver {
+    pending: VecDeque<Input>,
+    keyboard: usize,
+    pads: usize,
+}
+
+impl Driver {
+    fn deliver(&mut self, game: &Game, s: &mut Session, input: &Receiver<Input>, cfg: &Config, shared: &Shared) -> ResultCode {
+        self.pending.extend(input.try_iter().take(256));
+        let mut pressed = NO_KEYS;
+        while let Some(event) = self.pending.pop_front() {
+            match event {
+                Input::Key(key, down, repeat, pad) => {
+                    if !down && pressed[key] != 0 {
+                        self.pending.push_front(event);
+                        break;
+                    }
+                    if down && !repeat {
+                        pressed[key] = 1;
+                        if pad {
+                            self.pads += 1;
+                        } else {
+                            self.keyboard += 1;
+                        }
+                    }
+                    let name = key_name(key).unwrap();
+                    let is_taken = s.key(name, down, repeat);
+                    if down && cfg.recipe.is_some() {
+                        let mut panel = shared.panel.lock().unwrap();
+                        panel.given.extend((!repeat).then_some(name));
+                        panel.taken.extend(is_taken.then_some(name));
+                    }
+                }
+                Input::Move(x, y, dx, dy) => {
+                    let lines = cfg.scanlines(s.layout()) as i32;
+                    s.mouse(x, y * lines, dx, dy);
+                    s.pointer(x, y);
+                }
+                Input::Aim(dx, dy) => s.moved(dx, dy),
+                Input::Click(x, y, button, down) => {
+                    if button == 0 {
+                        if let Some(b) = cfg.buttons.iter().find(|b| {
+                            b.under(x, y)
+                                && b.change.as_ref().is_none_or(|id| s.switches().iter().any(|(n, on)| n == id && *on))
+                        }) {
+                            if down {
+                                s.key(&b.key, true, false);
+                                s.key(&b.key, false, false);
+                            }
+                            continue;
+                        }
+                    }
+                    s.click(x, y, button, down);
+                }
+                Input::Toggle(name) => {
+                    if cfg.without.contains(&name) { continue; }
+                    links::turn(s, &cfg.needs, &name)?;
+                    shared.panel.lock().unwrap().switches = cfg.changes(&s);
+                }
+                Input::Choose(change, which) => choices::choose(cfg, s, change, which)?,
+                Input::Stick(name, value) => s.stick(name, value),
+                Input::Game(action) => cfg.act(game, s, shared, action)?,
+                Input::Blur => s.blur(),
+            }
+        }
+        Ok(())
+    }
+}
+
+fn wants_frame(sound: &mut sound::Sound, busy: &mut Busy) -> Result<bool, String> {
+    let wants = sound.wants_frame()?;
+    busy.written(sound.written());
+    Ok(wants)
+}
+
+fn machine(
+    game: &Game,
+    cfg: &Config,
+    seconds: Option<usize>,
+    shared: &Shared,
+    input: Receiver<Input>,
+    pad: &Pad,
+) -> Result<(usize, usize), String> {
+    let mut s = start(game, cfg, seconds.is_some(), shared, None)?;
+    if seconds.is_none() {
+        for (name, _) in cfg.changes(&s) {
+            if let Some(on) = cfg.settings.changes.get(&name) {
+                s.switch(&name, *on)?;
+            }
+        }
+        shared.panel.lock().unwrap().switches = cfg.changes(&s);
+    }
+    let again = cfg.is_stage("again");
+    if again {
+        audit::resume(game, &s)?;
+    } else if let Some(recipe) = &cfg.recipe {
+        recipe.game_click(game, &mut s)?;
+        for (name, on) in s.switches() {
+            if cfg.without.contains(&name) && on {
+                return Err(format!("omitted switch {name} is enabled"));
+            }
+        }
+        audit::initial(game, &s)?;
+    }
+    let measure = cfg.measures_sound();
+    if let Some(probe) = cfg.probe.as_ref().filter(|_| seconds.is_some() && !measure) {
+        check::probe(&mut s, pad, probe, &cfg.intro)?;
+    }
+    let mut opening = seconds.map(|seconds| check::Start::rehearse(game, &mut s, cfg, seconds)).transpose()?;
+    let mut sound = sound::Sound::open(seconds, measure, cfg.stage.is_some())?;
+    let mut busy = Busy::new(seconds.is_some(), &GAMES);
+    sound::priority();
+    let mut driver = Driver::default();
+    let early = |event: &Input| matches!(event, Input::Key(..) | Input::Click(..) | Input::Move(..) | Input::Aim(..));
+    driver.pending.extend(input.try_iter().filter(|event| !early(event)));
+    let (mut frame, mut easel) = (Frame::default(), Easel::default());
+    let mut last_draw = Instant::now();
+    let (mut ms, mut speed) = (0u64, 1.0);
+    'run: while !shared.quit.load(Ordering::Acquire) && !sound.ended() {
+        let mut advanced = false;
+        while wants_frame(&mut sound, &mut busy)? {
+            if shared.quit.load(Ordering::Acquire) {
+                break 'run;
+            }
+            let since = Instant::now();
+            driver.deliver(game, &mut s, &input, cfg, shared)?;
+            if requested(game, &mut s, &mut speed, cfg)? {
+                break 'run;
+            }
+            busy.add(INPUT, since);
+            if seconds.is_none() {
+                if let Ok(mut panel) = shared.panel.try_lock() {
+                    panel.switches = cfg.changes(&s);
+                    panel.choices = cfg.choices(&s);
+                }
+                shared.aims.store(s.wants_mouse(), Ordering::Relaxed);
+            }
+            let started = opening.as_mut().map(|opening| opening.turn(&mut s)).transpose()?.unwrap_or(true);
+            let since = Instant::now();
+            s.advance()?;
+            busy.add(GAME, since);
+            if !game.up.is_empty() && !s.is_up() {
+                if seconds.is_none() {
+                    let path = game.moment_file(CONTINUE);
+                    if path.exists() {
+                        std::fs::rename(path, game.moment_file("last")).map_err(|e| e.to_string())?;
+                    }
+                    println!("game returned to DOS");
+                    return Ok((driver.keyboard, driver.pads));
+                }
+                return Err("game returned to DOS before the timed check finished".into());
+            }
+            sound.add(s.sound(), speed);
+            ms += FRAME_MS;
+            advanced = true;
+            if requested(game, &mut s, &mut speed, cfg)? {
+                break 'run;
+            }
+            if let Some(recipe) = &cfg.recipe {
+                shared.panel.lock().unwrap().observe(&mut s, recipe)?;
+            } else if measure && sound.measured() {
+                break 'run;
+            }
+            if seconds.is_some() {
+                *shared.progress.lock().unwrap() = Some(Progress {
+                    ms,
+                    looks: s.looks(),
+                    waiting: s.waits_for_a_key(),
+                    started,
+                });
+            }
+        }
+        if advanced && last_draw.elapsed() >= Duration::from_millis(15) {
+            last_draw = Instant::now();
+            shared.screen.offer(&mut s, cfg, (&mut frame, &mut easel), ms, &mut busy);
+        }
+        if !advanced {
+            thread::sleep(Duration::from_millis(1));
+        }
+    }
+    if seconds.is_none() {
+        s.blur();
+        if cfg.recipe.is_some() {
+            audit::closing(game, &s)?;
+        }
+        cfg.keep(game, CONTINUE, &s)?;
+        let mut panel = shared.panel.lock().unwrap();
+        panel.switches = cfg.changes(&s);
+        panel.choices = cfg.choices(&s);
+    } else {
+        println!("{ms} ms of session frames, {} ms of game time", s.now());
+        for (told, _) in s.told().iter().zip(s.switches()).filter(|one| one.1.1) {
+            println!("{told}");
+        }
+        println!("In the thread that plays the game and feeds the sound:");
+        busy.tell("between two sound writes");
+    }
+    sound.finish(&game.out.join("window"))?;
+    Ok((driver.keyboard, driver.pads))
+}
+
+fn run(game: &Game, cfg: &Config, seconds: Option<usize>) -> ResultCode {
+    let _timer = sound::Timer::start()?;
+    let pad = Pad::new(&cfg.pad)?;
+    let mut player = seconds.map(|_| Player::new(cfg)).transpose()?;
+    let mut window = Window::open(cfg, seconds.is_none())?;
+    view::priority();
+    let shared = Shared {
+        screen: Screen::new(window.size()),
+        progress: Mutex::new(None),
+        quit: AtomicBool::new(false),
+        aims: AtomicBool::new(false),
+        panel: Mutex::new(audit::Panel::default()),
+    };
+    let mut trial = audit::Trial::new(cfg, game)?;
+    let (sender, receiver) = channel();
+    let mut controls = Controls::new(sender);
+    let mut shown = Frame::default();
+    let mut choices_shown = choices::Shown::default();
+    let (mut frames, mut shots, mut next_shot) = (0, 0, 500);
+    let (mut last, mut unlike) = (0, 0);
+    let mut painting = Clock::new("a picture in the window's thread", seconds.is_some());
+    let mut busy = Busy::new(seconds.is_some(), &WINDOWS);
+    let mut between = Clock::new("between two pictures", seconds.is_some());
+    let mut late = Clock::new("from the game to the window", seconds.is_some());
+    let mut last_shown: Option<Instant> = None;
+    let mut poll = Instant::now();
+    thread::scope(|scope| {
+        let worker = scope.spawn(|| machine(game, cfg, seconds, &shared, receiver, &pad));
+        let ui: ResultCode = (|| {
+            while !worker.is_finished() && window.pump(&mut controls, seconds.is_some()) {
+                if let Some(player) = &mut player {
+                    let now = *shared.progress.lock().unwrap();
+                    if let Some(now) = now.filter(|now| now.ms + 250 < seconds.unwrap() as u64 * 1000) {
+                        player.turn(now, &window, &pad, &mut controls)?;
+                    }
+                } else if !cfg.pad.is_empty() && poll.elapsed() >= Duration::from_millis(8) {
+                    poll = Instant::now();
+                    controls.poll(&pad, window.focused());
+                }
+                if seconds.is_none() {
+                    let panel = shared.panel.lock().unwrap();
+                    let (switches, choices) = (panel.switches.clone(), panel.choices.clone());
+                    drop(panel);
+                    window.set_menu(&switches, cfg)?;
+                    window.set_choices(&choices, &mut choices_shown)?;
+                    window.hold(shared.aims.load(Ordering::Relaxed));
+                }
+                let size = window.size();
+                let (is_new, now) = shared.screen.take(size, &mut shown);
+                if size.0 == 0 || size.1 == 0 {
+                    window.minimized();
+                    thread::sleep(Duration::from_millis(2));
+                    continue;
+                }
+                if is_new {
+                    let since = Instant::now();
+                    busy.begin();
+                    window.present(&shown, cfg)?;
+                    window.show(&shown, window.size(), cfg, &mut busy)?;
+                    busy.close();
+                    painting.add(since.elapsed());
+                    late.add(shown.offered.map_or(Duration::ZERO, |at| at.elapsed()));
+                    between.add(last_shown.replace(Instant::now()).map_or(Duration::ZERO, |at| at.elapsed()));
+                    frames += 1;
+                    if seconds.is_some() && now >= next_shot && shown.is_whole() {
+                        unlike += window.unlike(&shown)?;
+                        let seen = window.seen();
+                        check::keep(&game.out.join("window"), seen.as_ref().unwrap_or(&shown.picture), now)?;
+                        next_shot += 15_000;
+                        shots += 1;
+                    }
+                }
+                if let Some(trial) = trial.as_mut().filter(|_| now != last) {
+                    let panel = shared.panel.lock().unwrap().clone();
+                    window.set_menu(&panel.switches, cfg)?;
+                    trial.turn(&mut window, now, &panel)?;
+                }
+                last = now;
+                if !is_new {
+                    thread::sleep(Duration::from_millis(2));
+                }
+            }
+            Ok(())
+        })();
+        shared.quit.store(true, Ordering::Release);
+        while !worker.is_finished() {
+            window.closing();
+            thread::sleep(Duration::from_millis(1));
+        }
+        let result = worker.join().map_err(|_| "machine thread panicked")?;
+        ui?;
+        let received = result?;
+        if let Some(player) = player {
+            println!("In the window's thread:");
+            [&mut painting, &mut between, &mut late].into_iter().for_each(Clock::tell);
+            busy.tell("for a picture");
+            println!("dots of the window that differ from the picture shrunk anew: {unlike}");
+            player.report(frames, shots, received)?;
+        } else {
+            let panel = shared.panel.lock().unwrap();
+            let settings = Settings {
+                placement: Some(window.placement()?),
+                fullscreen: window.fullscreen,
+                changes: panel.switches.iter().cloned().collect(),
+                choices: choices::chosen(&panel.choices),
+            };
+            let text = toml::to_string(&settings).map_err(|e| e.to_string())?;
+            game::write(&game.out.join("settings.toml"), text.as_bytes())?;
+            if let Some(trial) = trial {
+                trial.finish()?;
+            }
+        }
+        Ok(())
+    })
+}
+
+pub fn check_recipe(game: &Game) -> ResultCode {
+    audit::Recipe::read(game).map(drop)
+}
+
+pub fn installed(game: &Game, stage: Option<&str>) -> ResultCode {
+    if stage.is_some() && !view::hidden() {
+        return Err("refusing to check the player outside a hidden desktop".into());
+    }
+    let mut cfg = Config::read(game)?;
+    let settings = game.out.join("settings.toml");
+    if settings.exists() {
+        let text = std::fs::read_to_string(settings).map_err(|e| e.to_string())?;
+        cfg.settings = toml::from_str(&text).map_err(|e| format!("settings.toml: {e}"))?;
+        cfg.fullscreen = cfg.settings.fullscreen;
+    }
+    let (stage, seconds) = check::length(stage);
+    cfg.stage = stage.map(String::from);
+    if cfg.is_stage("menus") {
+        cfg.fullscreen = false;
+    }
+    cfg.cheats = cheats::Menu::open(game)?;
+    if let Some(result) = cheats::check(game, &cfg, stage) { return result; }
+    match stage {
+        Some("first") => cfg.recipe = Some(audit::Recipe::read(game)?),
+        Some(kind) if kind.starts_with("save-") || kind.starts_with("load-") => {
+            cfg.quick = Some(audit::Quick::read(game, &cfg, kind)?);
+        }
+        Some(SOUND | SOUND_AGAIN) => {
+            cfg.again = stage == Some(SOUND_AGAIN);
+            cfg.pointer = cfg.again;
+            return check::loaded(|| run(game, &cfg, Some(seconds)));
+        }
+        None | Some("picture" | "again") => {}
+        Some(_) => return Err("unknown check stage".into()),
+    }
+    run(game, &cfg, None)
+}
+
+struct Timed {
+    seconds: usize,
+    hidden: bool,
+    calm: bool,
+    again: bool,
+    pointer: bool,
+    with: Vec<String>,
+    from: Option<String>,
+    full: bool,
+}
+
+fn timed(words: &[&str]) -> Option<Timed> {
+    let mut found = Timed { seconds: 300, hidden: false, calm: false, again: false, pointer: false, with: Vec::new(), from: None, full: false };
+    let mut words = words.iter();
+    while let Some(word) = words.next() {
+        match *word {
+            "--seconds" => found.seconds = words.next()?.parse().ok().filter(|n| (1..=3600).contains(n))?,
+            "--with" => found.with.push(words.next()?.to_string()),
+            "--hidden" => found.hidden = true,
+            "--calm" => found.calm = true,
+            "--again" => found.again = true,
+            "--pointer" => found.pointer = true,
+            "--from" => found.from = Some(words.next()?.to_string()),
+            "--full" => found.full = true,
+            _ => return None,
+        }
+    }
+    Some(found)
+}
+
+fn execute(name: &str, timed: Option<Timed>) -> ResultCode {
+    let game = Game::open(name)?;
+    let Some(timed) = timed else { return installed(&game, None) };
+    if !timed.hidden {
+        return check::launch(&game, &timed);
+    }
+    let mut cfg = Config::read(&game)?;
+    (cfg.with, cfg.again, cfg.pointer, cfg.from) = (timed.with, timed.again, timed.pointer, timed.from);
+    cfg.fullscreen |= timed.full;
+    let run = || run(&game, &cfg, Some(timed.seconds));
+    if timed.calm { check::unloaded(run) } else { check::loaded(run) }
+}
+
+pub fn command(args: &[String]) -> i32 {
+    let words: Vec<_> = args.iter().map(String::as_str).collect();
+    let usage = || {
+        eprintln!("usage: port play <game> | port window <game> [--seconds N] [--with CHANGE] [--from MOMENT] [--full] [--calm] [--again] [--pointer]");
+        2
+    };
+    let (name, timed) = match words.as_slice() {
+        ["play", name] => (*name, None),
+        ["window", name, rest @ ..] => match timed(rest) {
+            Some(timed) => (*name, Some(timed)),
+            None => return usage(),
+        },
+        _ => return usage(),
+    };
+    match execute(name, timed) {
+        Ok(()) => 0,
+        Err(e) => {
+            eprintln!("window: {e}");
+            1
+        }
+    }
+}

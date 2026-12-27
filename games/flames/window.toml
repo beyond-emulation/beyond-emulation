@@ -1,0 +1,26 @@
+title = "Midwinter II - Flames of Freedom"
+width = 1280
+height = 960
+dots = [320, 200]
+aspect = [4, 3]
+scaling = "smooth"
+fullscreen = false
+intro = """
++2400 press 3 150
++900 press 3 150
++8000 press space 150
++5000 press k 150
++6050 press kp9 500
++850 press kp9 280
++550 press space 160
++3050 press enter 180
++3550 press kp9 720
++1000 press enter 180
++3250 press kp4 1480
++1800 press enter 180
++5600 mark play
+"""
+exercise = "+500 press w 1500\n+300 press d 700\n+2500 press e\n+4000 press w 150\n+500 pad stick_right 600\n+1000 press e\n+4000 pad a 200\n+800 press x"
+pad = { a="space", b="x", x="tab", y="e", lb="leftbracket", rb="rightbracket", start="p", back="m", ls="f11", up="up", down="down", left="left", right="right", stick_up="up", stick_down="down", stick_left="left", stick_right="right" }
+buttons = [{ rect=[84,2,46,28], key="f11", change="Controls" }]
+commands = [["Save anywhere","Save game   F8","f8"],["Save anywhere","Load game   F9","f9"]]
