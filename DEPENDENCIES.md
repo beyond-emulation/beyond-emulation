@@ -4,7 +4,7 @@ This repository holds our own work only. Everything below you get from its own p
 
 ## The games
 
-You need your own copy of the original DOS game. We do not provide one and we do not say where to download one. `make.py` compares your files with the checksums in `games/GAME/original.sha256`; names and checksums are all this project keeps of a game.
+You need your own copy of the original DOS game. We do not provide one and we do not say where to download one. `make.py` compares your files with the checksums in `games/GAME/original.sha256`. Of a game itself this project keeps the names and checksums of its files and, in the repairs, the few original bytes that a repair replaces: it acts only where it finds them.
 
 | Game | Edition we know | Files | Main program |
 |---|---|---|---|

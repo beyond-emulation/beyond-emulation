@@ -18,7 +18,7 @@ On top of the running game lie additions: today's keys, mouse and gamepad, a pac
 
 ## Try it
 
-On Windows 11 with Python, the Visual Studio build tools and Rust ([how to get them](docs/BUILDING.md)). Fetch this repository with the green button "Code", "Download ZIP", and unpack it, or, if you have git:
+On Windows 11 with Python, the Visual Studio build tools and Rust ([how to get them](docs/BUILDING.md)). It does not work while "Smart App Control" is on; the same page says how to look. Fetch this repository with the green button "Code", "Download ZIP", and unpack it, or, if you have git:
 
 ```
 git clone https://github.com/beyond-emulation/beyond-emulation
@@ -31,6 +31,8 @@ python make.py flames --copy "D:\old games\flames"
 ```
 
 It checks your copy file by file, fetches the public sources of the core and builds it, builds the program, and puts a playable folder into `made/flames`. Start `Play.exe` there. Your copy is only read.
+
+In *Flames of Freedom* W and S drive the Jeep you begin in, A and D steer, and F11 shows every key.
 
 The first time takes about ten minutes on a fast PC with a fast line, longer on others. The window counts seven steps for the core; in the first one nothing moves while 1.2 GB are fetched. Lines that begin with "warning" do no harm. It is finished when the last line says "Done. Start" and the place of `Play.exe`.
 

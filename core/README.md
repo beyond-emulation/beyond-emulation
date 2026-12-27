@@ -36,6 +36,6 @@ It needs 64-bit Windows and Python, nothing else: the compiler is fetched togeth
 | Memory | 1.4 GB |
 | Time | about ten minutes on a fast PC, longer on others |
 
-The finished files lie in `store/core`: the core, `dosbox.wbx`; its host, `waterboxhost.dll`; the settings and an empty disk. The same sources always give the same core, byte for byte, on every PC: SHA-256 `caa1756af2532382e998310f3c47177f0a3278aa0bf0451272e0685a5b260df7`.
+The finished files lie in `store/core`: the core, `dosbox.wbx`, and the same once more as `recording.wbx`; its host, `waterboxhost.dll`; the settings and an empty disk. The same sources always give the same core, byte for byte, on every PC: SHA-256 `caa1756af2532382e998310f3c47177f0a3278aa0bf0451272e0685a5b260df7`.
 
 If it stops, it says why in one sentence. Start it again; what is already fetched is kept.

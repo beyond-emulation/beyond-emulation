@@ -2,7 +2,11 @@
 
 ## What you need first
 
-Windows 11, 64-bit, and about 13 GB of free space: 10 GB for the three programs below, 3 GB for this repository while it is built. Install the programs in this order, each one to its end before the next; together about 15 minutes on a fast line. None asks for an account. Each installer's own defaults are right unless something is named here.
+Windows 11, 64-bit, and about 13 GB of free space: 10 GB for the three programs below, 3 GB for this repository while it is built.
+
+**First look whether Smart App Control is on.** Start, type "smart app control", press Enter. "Off" and "Evaluation" are fine. If it is on, Windows blocks every program that was just built on your own PC: the build stops with "An Application Control policy has blocked this file", and nothing gets a single program past it. Whether you switch it off is your decision. It takes a protection away for all programs, and on some versions of Windows it cannot be switched on again without resetting the PC; Windows says so before it asks.
+
+Install the programs in this order, each one to its end before the next; together about 15 minutes on a fast line. None asks for an account. Each installer's own defaults are right unless something is named here.
 
 1. **Python** 3.11 or newer: https://www.python.org/downloads/. Press the yellow button "Download Python install manager". If Edge says that the file could harm your device, choose "Keep". Open the file and press "Install Python". A black window asks a few questions: press Enter at each one until the window closes by itself. One of them ("Install CPython now?") installs Python itself, so do not close the window earlier.
 2. **Visual Studio Build Tools**: https://visualstudio.microsoft.com/visual-cpp-build-tools/. Press "Download Build Tools", open the file, answer "Yes", then "Continue". Tick "Desktop development with C++" and press "Install". It is finished when the window says "All installations are up to date." Visual Studio Community with the same tick does as well.
@@ -24,7 +28,7 @@ The first game takes longest, because the core is built once. `python make.py` w
 
 | Step | Command | Makes |
 |---|---|---|
-| The core | `python core/build.py --out store/core` | `store/core/dosbox.wbx` and three files beside it |
+| The core | `python core/build.py --out store/core` | `store/core/dosbox.wbx` and four files beside it |
 | The program | `cargo build --release --locked` | `target/release/port.exe`, `target/release/play.exe` |
 | The playable folder | `target\release\port install flames --to FOLDER` | `FOLDER\Play.exe` with everything it needs |
 
