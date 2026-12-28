@@ -8,7 +8,7 @@ Beyond Emulation is a Windows program wrapped around a modified DOSBox-X core. T
 
 Each addition has its own switch. All of them off is the game without us. What each game has today stands in the table below.
 
-**This is a prototype. You need your own copy of each game.** Nothing of any original game is in this repository: no file, no picture, no sound, no text. Our own help pages name places and people of a game. What we do not provide, and where to get it, stands in [DEPENDENCIES.md](DEPENDENCIES.md).
+**This is a prototype. You need your own copy of each game.** Nothing of any original game is in this repository: no file, no picture, no sound, no text. Our own help pages name places and people of a game. The pictures on this page show a game and a page of its manual as they appear on the screen; neither is in the code. What we do not provide, and where to get it, stands in [DEPENDENCIES.md](DEPENDENCIES.md).
 
 ## The companion window
 
@@ -17,6 +17,10 @@ A second window beside the game, made for every game when it is first built with
 - **The manual**, drawn by the program itself, turning by itself to the page that belongs to what is on your screen.
 - **The game's menu items.**
 - **A box linked to an AI session:** ask what a screen is for or what to do next, ask for the best next move or a way past a block, or ask for a change to the game while you play.
+
+![Flames of Freedom at the choice of an island; beside it the companion window with the page of the 1991 manual that shows the same map](docs/flames-companion.png)
+
+*Flames of Freedom at the choice of an island. The companion window has turned by itself to the page of the 1991 manual about that screen.*
 
 **Where it stands today: in work.** The manual part runs first in our own builds of *Flames of Freedom* and is not in this repository yet. In this build the Help menu opens your own PDF of the manual by chapter, with the PDF program of your PC. The menu items and the AI box are being built. The manual of a game is not provided here: you bring your own, as you bring the game.
 
