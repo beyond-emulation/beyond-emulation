@@ -1,12 +1,24 @@
 # Beyond Emulation
 
+![Beyond Emulation: emulation as the core, everything else built around it](docs/concept.png)
+
 **Beyond remakes. Beyond recompilation.**
 
-Beyond Emulation uses a modified DOSBox-X as its core. The original game runs unchanged on that core, inside our own Windows program.
+Beyond Emulation is a Windows program wrapped around a modified DOSBox-X core. The original game runs unchanged on that core. The program sits between you and the game and can change it for you, while you play or in advance: more readable text and fonts, a sharper picture and redone graphics, repairs of the game's own faults, cheats if you want them, today's keys, mouse and gamepad, a pace you set, saving anywhere.
 
-On top of the running game lie additions: today's keys, mouse and gamepad, a pace you set, saving anywhere, a sharper picture, repairs of old faults. Each one has its own switch. All of them off is the game without us.
+Each addition has its own switch. All of them off is the game without us. What each game has today stands in the table below.
 
 **This is a prototype. You need your own copy of each game.** Nothing of any original game is in this repository: no file, no picture, no sound, no text. Our own help pages name places and people of a game. What we do not provide, and where to get it, stands in [DEPENDENCIES.md](DEPENDENCIES.md).
+
+## The companion window
+
+A second window beside the game, made for every game when it is first built with Beyond Emulation. It knows where you are in the game.
+
+- **The manual**, drawn by the program itself, turning by itself to the page that belongs to what is on your screen.
+- **The game's menu items.**
+- **A box linked to an AI session:** ask what a screen is for or what to do next, ask for the best next move or a way past a block, or ask for a change to the game while you play.
+
+**Where it stands today: in work.** The manual part runs first in our own builds of *Flames of Freedom* and is not in this repository yet. In this build the Help menu opens your own PDF of the manual by chapter, with the PDF program of your PC. The menu items and the AI box are being built. The manual of a game is not provided here: you bring your own, as you bring the game.
 
 ## The games
 
