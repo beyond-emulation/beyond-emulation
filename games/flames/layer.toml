@@ -78,6 +78,8 @@ notes = [
   { at="FLAMES+0E303", end="FLAMES+0E3EF", when=["mode=0..4|7|19", "island!=1", "sailed=0"], while=["screen=1", "world=2"], ms=3000, say="{mode} lost. Walk, or get another one." },
   { at="FLAMES+0E303", end="FLAMES+0E3EF", when=["mode=6|8..10|12..16|18|20", "island!=1", "icons!=0x805A", "sailed=0"], while=["screen=1", "world=2"], ms=3000, say="{mode} lost. Keep going or get another." },
   { at="FLAMES+0E303", end="FLAMES+0E3EF", when=["mode=0..4|6..10|12..16|18..20", "island!=1", "icons!=0x805A", "sailed!=0"], while=["screen=1", "world=2"], ms=5000, say="{mode} lost. F9 loads your last save." },
+  { at="FLAMES+0D640", while=["screen=1", "world=2"], ms=4000, say="The map ends here. Turn around." },
+  { at="FLAMES+0D648", while=["screen=1", "world=2"], ms=4000, say="The map ends here. Turn around." },
   { when=["screen=4", "world=0", "route!=0"], say="Setting a route. Click where you want to go." },
   { when=["screen=0..1", "icons=0xD452", "sailed!=0", "q0=0", "q1=0", "q2=0", "q3=0", "q4=0", "q5=0", "q6=0", "q7=0", "q9=0", "q11=0", "q13=0", "q14=0", "q15=0", "q16=0", "q17=0", "q18=0", "q19=0", "q20=0", "q33=0"], say="All 19 squadrons are gone. Press F11." }]
 

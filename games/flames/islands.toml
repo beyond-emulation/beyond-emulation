@@ -148,9 +148,19 @@ o48 = "FLAMES+303AA&80"
 o49 = "FLAMES+303DA&80"
 height = "FLAMES+28064"
 refill = "long:FLAMES+30458"
+all5 = "FLAMES+2FB92"
+all6 = "FLAMES+2FBC2"
+all11 = "FLAMES+2FCB2"
+all13 = "FLAMES+2FD12"
+all15 = "FLAMES+2FD72"
+all16 = "FLAMES+2FDA2"
+all17 = "FLAMES+2FDD2"
+all18 = "FLAMES+2FE02"
+all19 = "FLAMES+2FE32"
 all33 = "FLAMES+300D2"
 since = "FLAMES+2FDCC"
 done = "long:FLAMES+2F46E"
+rim = "byte:FLAMES+0D605"
 missiles = "byte:FLAMES+2FA7C"
 blue = "byte:FLAMES+2FA7E"
 east = "long:FLAMES+2FA46"
@@ -1203,6 +1213,20 @@ over = 128
 of = { o8 = 1, o10 = 1, o12 = 1, o21 = 1, o22 = 1, o23 = 1, o24 = 1, o25 = 1, o26 = 1, o27 = 1, o28 = 1, o29 = 1, o30 = 1, o31 = 1, o32 = 1, o34 = 1, o35 = 1, o36 = 1, o37 = 1, o38 = 1, o39 = 1, o40 = 1, o41 = 1, o42 = 1, o43 = 1, o44 = 1, o45 = 1, o46 = 1, o47 = 1, o48 = 1, o49 = 1 }
 over = 128
 
+[sum.nolow]
+of = { airleft = 1, left = -1 }
+plus = 1
+
+[sum.short]
+of = { all5 = 3, k5 = -3, all6 = 3, k6 = -3, all11 = 3, k11 = -3, all13 = 3, k13 = -3, all15 = 3, k15 = -3, all16 = 3, k16 = -3, all17 = 3, k17 = -3, all18 = 3, k18 = -3, all19 = 3, k19 = -3, need = 3, missiles = -1 }
+
+[sum.shortblue]
+of = { blue = -1, nolow = -1000 }
+plus = 4
+
+[sum.toofew]
+of = { short = 1, shortblue = 1 }
+
 [names.stay]
 1 = "ONCE"
 2 = "TWICE"
@@ -1403,48 +1427,103 @@ THE HOURS PASS AND THE ARMADA GETS THROUGH"""
 
 [[page]]
 at = 0
+title = "THE FLYING SUB IS LOST"
+when = ["screen=4", "world=0", "sailed!=0", "left=0", "others!=0", "mode=5|11|17|21"]
+text = """
+>PRESS F9: IT LOADS YOUR LAST SAVE
+NO ROUTE, NO F4, NO F8 NOW
+LOST AGAIN AT THE SAME PLACE? PRESS F9, SET
+A ROUTE TO ANOTHER PLACE AT SEA, M, F4. REST
+THERE"""
+
+[[page]]
+at = 0
+title = "MAKAT: NO FLYING SUB"
+when = ["screen=1", "world=2", "sailed!=0", "left!=0", "island=31", "mode=5|11|17|21"]
+text = """
+>DID YOU HAVE THE FLYING SUB? PRESS F9
+IT LOADS YOUR LAST SAVE. NO F8, NO F4 NOW:
+WITHOUT THE SUB THE ARMADA GETS THROUGH
+
+>YOU NEVER HAD IT? GET IT NOW
+1 NW: SIRDAH AL-IDRISI AT THE VALE OF JOVEM
+  IN RED, BY A SMALL HOUSE. TALK TO HIM (E):
+  SHAKE HANDS, THUMBS UP, WHEEL, THUMBS UP
+  YOU FLY HIS FLYING SUB RIGHT AWAY
+>THEN FLY OUT TO SEA. ON LAND THEY SHELL YOU
+THERE PRESS F11: WHOM TO ATTACK FIRST"""
+
+[[page]]
+at = 0
+title = "MAKAT: NO FLYING SUB"
+when = ["screen=4", "world=0", "sailed!=0", "left!=0", "island=31", "mode=5|11|17|21"]
+text = """
+>DID YOU HAVE THE FLYING SUB? PRESS F9
+IT LOADS YOUR LAST SAVE. NO F8, NO F4 NOW:
+WITHOUT THE SUB THE ARMADA GETS THROUGH
+
+>YOU NEVER HAD IT? GET IT NOW
+1 NW: SIRDAH AL-IDRISI AT THE VALE OF JOVEM
+  IN RED, BY A SMALL HOUSE. TALK TO HIM (E):
+  SHAKE HANDS, THUMBS UP, WHEEL, THUMBS UP
+  YOU FLY HIS FLYING SUB RIGHT AWAY
+>THEN FLY OUT TO SEA. ON LAND THEY SHELL YOU
+THERE PRESS F11: WHOM TO ATTACK FIRST"""
+
+[[way]]
+when = ["sailed!=0", "left!=0", "island=31", "mode=5|11|17|21"]
+marks = [["1", 8022, 1986]]
+stands = { "1" = [8023, 1987] }
+
+[[page]]
+at = 0
 title = "YOU HAVE WON THE CAMPAIGN"
 when = ["screen=1", "world=2", "sailed!=0", "left=0", "others=0"]
 text = """
 >THE WHOLE ARMADA IS DESTROYED. IT IS OVER
-THE COMMANDER TELLS YOU, THEN COME YOUR
-REWARDS. NOTHING IS LEFT TO DO, EVEN IF THE
-GAME STILL WRITES: ARMADA UNDERWAY
+THE REWARDS COME BY THEMSELVES. NOTHING IS
+LEFT TO DO, EVEN IF THE GAME STILL WRITES:
+ARMADA UNDERWAY
 
-F10  THE GAME MENU
-F9   LOAD YOUR LAST SAVE"""
+>SEEN THE REWARDS? PLAY ANOTHER CAMPAIGN
+1  PRESS F10, CLICK ABORT MISSION. YOUR
+   VICTORY STAYS
+2  CLICK THE WAR ROOM SIGN, THEN CLICK START
+   NEW CAMPAIGN"""
 
 [[page]]
 at = 0
 title = "ALL 19 ARE GONE: STAY ALIVE AND REST"
-when = ["screen=1", "world=2", "sailed!=0", "left=0", "others!=0"]
-unless = ["mode=5"]
+when = ["screen=1", "world=2", "sailed!=0", "mode!=5|11|17|21", "left=0", "others!=0"]
 text = """
 >YOU HAVE NEARLY WON. NO MORE FIGHTS
 OTHER SQUADRONS STILL COMING: {others}. THE
 ISLANDS YOU SET FREE SINK THEM FOR YOU, IN
 ABOUT TWO DAYS
-1  NOT OUT AT SEA YET? M, GOLD KEY, ROUTE
-   ICON, CLICK THE OPEN SEA, M, THEN F4
-   UNTIL THERE. UNDERWATER IS SAFE, TOO
+1  NEAR LAND? THE SUB IS LOST THERE. M, GOLD
+   KEY, ROUTE ICON, CLICK THE OPEN SEA, M,
+   F4 UNTIL THERE. UNDERWATER IS SAFE, TOO
+?rim!=161:   THE SUB IS LOST AT THE EDGE OF THE MAP
 2  SAVE (F8). REST 12 HOURS: F2, CLICK HOURS
    SLOWLY, 12 TIMES, THEN ACTION
 3  SAVE AND REST AGAIN, UNTIL THE COMMANDER
    SAYS THAT YOU HAVE WON
-4  SHOT DOWN? PRESS F9"""
+4  SHOT DOWN? PRESS F9. AGAIN? F9, ROUTE TO
+   ANOTHER PLACE AT SEA, M, F4, REST THERE"""
 
 [[page]]
 at = 0
 title = "ALL 19 ARE GONE: FLY OUT TO SEA"
-when = ["screen=4", "world=0", "sailed!=0", "left=0", "others!=0"]
+when = ["screen=4", "world=0", "sailed!=0", "mode!=5|11|17|21", "left=0", "others!=0"]
 text = """
 >YOU HAVE NEARLY WON. NO MORE FIGHTS
 1  CLICK THE GOLD KEY, THEN THE ROUTE ICON
 2  CLICK A PLACE IN THE OPEN SEA, FAR FROM
    LAND AND FROM ANY BLUE CIRCLE
+?rim!=161:   THE SUB IS LOST AT THE EDGE OF THE MAP
 3  PRESS M, THEN F4 UNTIL YOU ARE THERE
 4  PRESS F11 AGAIN: HOW TO REST THERE
-OTHER SQUADRONS STILL COMING: {others}"""
+{others} OTHERS COME: THE FREE ISLANDS SINK THEM"""
 
 [[page]]
 at = 0
@@ -1456,7 +1535,9 @@ text = """
 2  ON LAND THEY STILL SHOOT AT YOU: PRESS M
    AS SOON AS YOU SEE THE COCKPIT
 3  GOLD KEY, ROUTE ICON, CLICK THE OPEN SEA,
-   FAR FROM LAND. PRESS M, THEN F4
+   FAR FROM LAND
+?rim!=161:   THE SUB IS LOST AT THE EDGE OF THE MAP
+   PRESS M, THEN F4
 4  OUT AT SEA PRESS F11 AGAIN"""
 
 [[page]]
@@ -1475,7 +1556,7 @@ LOAD AN OLDER SAVE FROM THE WINDOW'S MENU"""
 [[page]]
 at = 0
 title = "THE LAST THREE: LET THEM GO, FILL UP"
-when = ["screen=1", "world=2", "sailed!=0", "aq3!=0", "q33=0", "az4=6600..7300"]
+when = ["screen=1", "world=2", "sailed!=0", "mode!=5|11|17|21", "aq3!=0", "q33=0", "az4=6600..7300"]
 text = """
 >HOUR {hour}. THEY FLY ON WEST, OVER THE SEA
 THERE THEY SHOOT YOU DOWN. IN THE HOURS 57,
@@ -1487,36 +1568,38 @@ THERE THEY SHOOT YOU DOWN. IN THE HOURS 57,
 3  RE-ARMED? HALF A TURN, TAP W TWICE, X.
    SAVE (F8), REST ONE HOUR (F2)
 4  BACK TO THE WALL FOR THE NEXT 30
-5  PRESS F11 AFTER EACH REST. AT HOUR 56 IT
-   SHOWS THE WAY TO THEM
+5  PRESS F11 AFTER EACH REST. HOUR 56? CLOSE
+   IT, F11 AGAIN AFTER 5 SECONDS: THE WAY
+   TO THEM
 GONE: {k16} OF 20, {k17} OF 6, {k18} OF 10"""
 
 [[page]]
 at = 0
 title = "THE LAST THREE: AFTER THEM, OVER LAND"
-when = ["screen=1", "world=2", "sailed!=0", "aq3!=0", "q33=0", "az4=5750..6500"]
+when = ["screen=1", "world=2", "sailed!=0", "mode!=5|11|17|21", "aq3!=0", "q33=0", "az4=5750..6500"]
 unless = ["mode=20", "height=90..130"]
 text = """
 >HOUR {hour}. GO AFTER THEM NOW
 IN HOURS 57, 58 AND 59 THEY ARE OVER LAND
-1  M, GOLD KEY, ROUTE ICON. CLICK THE 2.
-   M, SAVE (F8), THEN F4
+1  M, GOLD KEY, ROUTE ICON. CLICK THE 2. M,
+   SAVE (F8), F4 UNTIL AUTO ROUTE IS OFF
 2  AUTO ROUTE OFF? X AND HOLD F AT ONCE,
    DOWN TO THE GROUND. WATER BELOW YOU? LET
    GO OF F AT 400 AND FIGHT IN THE AIR
 3  NO DOT BESIDE YOU? SAVE (F8). PRESS F11
-4  NOBODY THERE? THEY MOVED ON: ROUTE TO THE
-   NUMBER 2 AGAIN
+4  NOBODY THERE? X, WATCH THE RADAR 15 SEC.
+   STILL NOBODY? ROUTE TO THE 2 AGAIN
 GONE: {k16} OF 20, {k17} OF 6, {k18} OF 10"""
 
 [[page]]
 at = 0
 title = "THE LAST THREE: FIGHT FROM THE GROUND"
-when = ["screen=1", "world=2", "sailed!=0", "aq3!=0", "q33=0", "az4=5750..6500", "mode=20", "height=90..130"]
+when = ["screen=1", "world=2", "sailed!=0", "mode!=5|11|17|21", "aq3!=0", "q33=0", "az4=5750..6500", "mode=20", "height=90..130"]
 unless = ["x=7300..7480", "y=1500..1680"]
 text = """
 >YOU ARE ON THE GROUND: SHOOT FROM HERE
-THEY FLY ON IN {moves} MINUTES
+?moves=0:THEY FLY ON ANY MOMENT
+?moves=1..60:THEY FLY ON IN {moves} MINUTES
 1  [ FOUR TIMES: HALF SPEED. HOLD D: YOU
    TURN ON THE SPOT
 2  A DOT STRAIGHT ABOVE YOURS ON THE RADAR?
@@ -1533,18 +1616,20 @@ SHOOT ALL. GONE: {k16} OF 20, {k17} OF 6, {k18} OF 10"""
 [[page]]
 at = 0
 title = "THE LAST THREE: AFTER THEM, OVER LAND"
-when = ["screen=1", "world=2", "sailed!=0", "aq3!=0", "q33=0", "az4=5750..6500", "mode=20", "height=90..130", "x=7300..7480", "y=1500..1680"]
+when = ["screen=1", "world=2", "sailed!=0", "mode!=5|11|17|21", "aq3!=0", "q33=0", "az4=5750..6500", "mode=20", "height=90..130", "x=7300..7480", "y=1500..1680"]
 text = """
 >HOUR {hour}. GO AFTER THEM NOW
 IN HOURS 57, 58 AND 59 THEY ARE OVER LAND
-1  M, GOLD KEY, ROUTE ICON. CLICK THE 2.
-   M, SAVE (F8), THEN F4
+1  AT THE STORE'S WALL? HOLD D HALF A TURN,
+   TAP W TWICE, X. SAVE (F8). M, GOLD KEY,
+   ROUTE ICON, CLICK THE 2, M, F4 UNTIL AUTO
+   ROUTE IS OFF
 2  AUTO ROUTE OFF? X AND HOLD F AT ONCE,
    DOWN TO THE GROUND. WATER BELOW YOU? LET
    GO OF F AT 400 AND FIGHT IN THE AIR
 3  NO DOT BESIDE YOU? SAVE (F8). PRESS F11
-4  NOBODY THERE? THEY MOVED ON: ROUTE TO THE
-   NUMBER 2 AGAIN
+4  NOBODY THERE? X, WATCH THE RADAR 15 SEC.
+   STILL NOBODY? ROUTE TO THE 2 AGAIN
 YOU HAVE {missiles} MISSILES. FEWER THAN 50?
 FILL UP AT THE STORE FIRST
 GONE: {k16} OF 20, {k17} OF 6, {k18} OF 10"""
@@ -1552,7 +1637,7 @@ GONE: {k16} OF 20, {k17} OF 6, {k18} OF 10"""
 [[page]]
 at = 0
 title = "THE LAST THREE: FIGHT FROM THE GROUND"
-when = ["screen=1", "world=2", "sailed!=0", "aq3!=0", "q33=0", "x=7340..7450", "y=1540..1650", "auto=0", "az4=7380..7460"]
+when = ["screen=1", "world=2", "sailed!=0", "mode!=5|11|17|21", "aq3!=0", "q33=0", "x=7340..7450", "y=1540..1650", "auto=0", "az4=7380..7460"]
 unless = ["hisy=1582..1650", "again=1..60", "missiles=6..90"]
 text = """
 >THEY ARE HERE. STAY ON THE GROUND
@@ -1574,7 +1659,7 @@ SHOOT ALL. GONE: {k16} OF 20, {k17} OF 6, {k18} OF 10"""
 [[page]]
 at = 0
 title = "THE LAST THREE: FIGHT FROM THE GROUND"
-when = ["screen=4", "world=0", "sailed!=0", "aq3!=0", "q33=0", "x=7340..7450", "y=1540..1650", "auto=0", "az4=7380..7460"]
+when = ["screen=4", "world=0", "sailed!=0", "mode!=5|11|17|21", "aq3!=0", "q33=0", "x=7340..7450", "y=1540..1650", "auto=0", "az4=7380..7460"]
 unless = ["hisy=1582..1650", "again=1..60", "missiles=6..90"]
 text = """
 >THEY ARE HERE. STAY ON THE GROUND
@@ -1596,7 +1681,7 @@ SHOOT ALL. GONE: {k16} OF 20, {k17} OF 6, {k18} OF 10"""
 [[page]]
 at = 0
 title = "THE LAST THREE: THEY COME NOW"
-when = ["screen=1", "world=2", "sailed!=0", "aq3!=0", "q33=0", "x=7340..7450", "y=1540..1650", "auto=0", "az4=7600..7760", "stay=0", "stay5=0"]
+when = ["screen=1", "world=2", "sailed!=0", "mode!=5|11|17|21", "aq3!=0", "q33=0", "x=7340..7450", "y=1540..1650", "auto=0", "az4=7600..7760", "stay=0", "stay5=0"]
 text = """
 >IT IS HOUR {hour}. THEY COME VERY SOON
 1  STAY ON THE GROUND. IN THE AIR THEY SHOOT
@@ -1612,7 +1697,7 @@ text = """
 [[page]]
 at = 0
 title = "THE LAST THREE: THEY COME NOW"
-when = ["screen=4", "world=0", "sailed!=0", "aq3!=0", "q33=0", "x=7340..7450", "y=1540..1650", "auto=0", "az4=7600..7760", "stay=0", "stay5=0"]
+when = ["screen=4", "world=0", "sailed!=0", "mode!=5|11|17|21", "aq3!=0", "q33=0", "x=7340..7450", "y=1540..1650", "auto=0", "az4=7600..7760", "stay=0", "stay5=0"]
 text = """
 >IT IS HOUR {hour}. THEY COME VERY SOON
 >PRESS M: BACK TO THE GAME
@@ -1629,7 +1714,7 @@ text = """
 [[page]]
 at = 0
 title = "THE LAST THREE: WAIT FOR THEM HERE"
-when = ["screen=1", "world=2", "sailed!=0", "aq3!=0", "q33=0", "x=7340..7450", "y=1540..1650", "auto=0", "hour=44..75", "az4=7600..7920"]
+when = ["screen=1", "world=2", "sailed!=0", "mode!=5|11|17|21", "aq3!=0", "q33=0", "x=7340..7450", "y=1540..1650", "auto=0", "hour=44..75", "az4=7600..7920"]
 unless = ["az4=7600..7760", "stay=0", "stay5=0"]
 text = """
 >IT IS HOUR {hour}. WAIT HERE ON THE GROUND:
@@ -1651,7 +1736,7 @@ THE LAST THREE COME AT HOUR 52, FOR AN HOUR
 [[page]]
 at = 0
 title = "THE LAST THREE: WAIT FOR THEM HERE"
-when = ["screen=4", "world=0", "sailed!=0", "aq3!=0", "q33=0", "x=7340..7450", "y=1540..1650", "auto=0", "hour=44..75", "az4=7600..7920"]
+when = ["screen=4", "world=0", "sailed!=0", "mode!=5|11|17|21", "aq3!=0", "q33=0", "x=7340..7450", "y=1540..1650", "auto=0", "hour=44..75", "az4=7600..7920"]
 unless = ["az4=7600..7760", "stay=0", "stay5=0"]
 text = """
 >HOUR {hour}. THE LAST THREE COME HERE AT 52
@@ -1673,7 +1758,7 @@ text = """
 [[page]]
 at = 0
 title = "THE LAST THREE: GO TO NUMBER 1 NOW"
-when = ["screen=1", "world=2", "sailed!=0", "aq3!=0", "q33=0", "hour=44..75", "az4=7600..7920"]
+when = ["screen=1", "world=2", "sailed!=0", "mode!=5|11|17|21", "aq3!=0", "q33=0", "hour=44..75", "az4=7600..7920"]
 unless = ["x=7340..7450", "y=1540..1650", "auto=0"]
 text = """
 >IT IS HOUR {hour}. NOW THE LAST THREE COME:
@@ -1692,7 +1777,7 @@ AIR THEY SHOOT YOU DOWN AT ONCE
 [[page]]
 at = 0
 title = "THE LAST THREE: GO TO NUMBER 1 NOW"
-when = ["screen=4", "world=0", "sailed!=0", "aq3!=0", "q33=0", "hour=44..75", "az4=7600..7920"]
+when = ["screen=4", "world=0", "sailed!=0", "mode!=5|11|17|21", "aq3!=0", "q33=0", "hour=44..75", "az4=7600..7920"]
 unless = ["x=7340..7450", "y=1540..1650", "auto=0"]
 text = """
 >IT IS HOUR {hour}. NOW THE LAST THREE COME:
@@ -1711,7 +1796,7 @@ AIR THEY SHOOT YOU DOWN AT ONCE
 [[page]]
 at = 0
 title = "THE 50 ZEPPELINS: WAIT FOR THEM HERE"
-when = ["screen=1", "world=2", "sailed!=0", "q33!=0", "x=2054..2134", "y=4755..4835", "auto=0", "hour=30..43"]
+when = ["screen=1", "world=2", "sailed!=0", "mode!=5|11|17|21", "q33!=0", "x=2054..2134", "y=4755..4835", "auto=0", "hour=30..43"]
 text = """
 >IT IS HOUR {hour}. YOU ARE IN THE RIGHT PLACE
 THE 50 ZEPPELINS STOP HERE AT HOUR 44, FOR
@@ -1727,7 +1812,7 @@ ONE HOUR. AT HOUR 46 YOU LOSE
 [[page]]
 at = 0
 title = "THE 50 ZEPPELINS: FIGHT THEM HERE"
-when = ["screen=1", "world=2", "sailed!=0", "q33!=0", "x=2054..2134", "y=4755..4835", "auto=0", "hour=44"]
+when = ["screen=1", "world=2", "sailed!=0", "mode!=5|11|17|21", "q33!=0", "x=2054..2134", "y=4755..4835", "auto=0", "hour=44"]
 text = """
 >IT IS HOUR {hour}. AT HOUR 45 THEY MOVE ON
 SHOOT {need} MORE, AND THE SQUADRON IS GONE
@@ -1746,7 +1831,7 @@ COME 15 SECONDS AFTER YOUR REST
 [[page]]
 at = 0
 title = "THE 50 ZEPPELINS: WAIT FOR THEM HERE"
-when = ["screen=4", "world=0", "sailed!=0", "q33!=0", "x=2054..2134", "y=4755..4835", "auto=0", "hour=30..43"]
+when = ["screen=4", "world=0", "sailed!=0", "mode!=5|11|17|21", "q33!=0", "x=2054..2134", "y=4755..4835", "auto=0", "hour=30..43"]
 text = """
 >IT IS HOUR {hour}. YOU ARE IN THE RIGHT PLACE
 THE 50 ZEPPELINS STOP HERE AT HOUR 44, FOR
@@ -1762,7 +1847,7 @@ ONE HOUR. AT HOUR 46 YOU LOSE
 [[page]]
 at = 0
 title = "THE 50 ZEPPELINS: FIGHT THEM HERE"
-when = ["screen=4", "world=0", "sailed!=0", "q33!=0", "x=2054..2134", "y=4755..4835", "auto=0", "hour=44"]
+when = ["screen=4", "world=0", "sailed!=0", "mode!=5|11|17|21", "q33!=0", "x=2054..2134", "y=4755..4835", "auto=0", "hour=44"]
 text = """
 >IT IS HOUR {hour}. AT HOUR 45 THEY MOVE ON
 SHOOT {need} MORE, AND THE SQUADRON IS GONE
@@ -1781,13 +1866,13 @@ COME 15 SECONDS AFTER YOUR REST
 [[page]]
 at = 0
 title = "MORE MISSILES: A STORE ON GHAZAL"
-when = ["screen=1", "world=2", "sailed!=0", "weapon=16|18", "rounds=0..15", "mode=20", "left!=0", "fill!=0"]
+when = ["screen=1", "world=2", "sailed!=0", "weapon=16|18", "rounds=0..15", "mode=20", "left!=0", "toofew!=0"]
 text = """
 EVERY STORE REFILLS YOU ONCE AN HOUR: 30
 MISSILES AND 25 BLUE ONES (FULL: 90 AND 75).
 THE SAFEST IS NUMBER 1 ON THE MAP, ON GHAZAL
-1  SET A ROUTE TO NUMBER 1, THEN M AND F4.
-   ALREADY THERE? NO ROUTE, JUST LAND
+1  SET A ROUTE TO NUMBER 1 (NOT ON THE MAP?
+   [ ZOOMS OUT), M, F4. ALREADY THERE? LAND
 2  LAND: PRESS X, HOLD F. THEN SAVE (F8)
 3  THE STORES: TWO GRAY BLOCKS, FLAT ROOFS,
    BEHIND YOU WHEN THE ROUTE ENDS. DARK?
@@ -1802,7 +1887,7 @@ THE SAFEST IS NUMBER 1 ON THE MAP, ON GHAZAL
 [[page]]
 at = 0
 title = "THE 50 ZEPPELINS: GO TO AGORA NOW"
-when = ["screen=1", "world=2", "sailed!=0", "q33!=0", "hour=30..45"]
+when = ["screen=1", "world=2", "sailed!=0", "mode!=5|11|17|21", "q33!=0", "hour=30..45"]
 unless = ["x=2054..2134", "y=4755..4835", "auto=0", "hour=30..44"]
 text = """
 >IT IS HOUR {hour}. AT HOUR 46 YOU LOSE
@@ -1824,14 +1909,14 @@ COSTS HOURS, AND THEY GET THROUGH"""
 [[page]]
 at = 0
 title = "MORE MISSILES: A STORE ON GHAZAL"
-when = ["screen=1", "world=2", "sailed!=0", "q33!=0", "hour=30..45", "missiles=0..19", "rounds=16..255", "left!=0", "fill!=0"]
+when = ["screen=1", "world=2", "sailed!=0", "mode!=5|11|17|21", "q33!=0", "hour=30..45", "missiles=0..19", "rounds=16..255", "left!=0", "fill!=0"]
 unless = ["x=2054..2134", "y=4755..4835", "auto=0", "hour=30..44"]
 text = """
 EVERY STORE REFILLS YOU ONCE AN HOUR: 30
 MISSILES AND 25 BLUE ONES (FULL: 90 AND 75).
 THE SAFEST IS NUMBER 1 ON THE MAP, ON GHAZAL
-1  SET A ROUTE TO NUMBER 1, THEN M AND F4.
-   ALREADY THERE? NO ROUTE, JUST LAND
+1  SET A ROUTE TO NUMBER 1 (NOT ON THE MAP?
+   [ ZOOMS OUT), M, F4. ALREADY THERE? LAND
 2  LAND: PRESS X, HOLD F. THEN SAVE (F8)
 3  THE STORES: TWO GRAY BLOCKS, FLAT ROOFS,
    BEHIND YOU WHEN THE ROUTE ENDS. DARK?
@@ -1846,7 +1931,7 @@ THE SAFEST IS NUMBER 1 ON THE MAP, ON GHAZAL
 [[page]]
 at = 0
 title = "THE 50 ZEPPELINS: GO TO AGORA NOW"
-when = ["screen=4", "world=0", "sailed!=0", "q33!=0", "hour=30..45"]
+when = ["screen=4", "world=0", "sailed!=0", "mode!=5|11|17|21", "q33!=0", "hour=30..45"]
 unless = ["x=2054..2134", "y=4755..4835", "auto=0", "hour=30..44"]
 text = """
 >IT IS HOUR {hour}. AT HOUR 46 YOU LOSE
@@ -1868,14 +1953,14 @@ COSTS HOURS, AND THEY GET THROUGH"""
 [[page]]
 at = 0
 title = "MORE MISSILES: A STORE ON GHAZAL"
-when = ["screen=4", "world=0", "sailed!=0", "q33!=0", "hour=30..45", "missiles=0..19", "rounds=16..255", "left!=0", "fill!=0"]
+when = ["screen=4", "world=0", "sailed!=0", "mode!=5|11|17|21", "q33!=0", "hour=30..45", "missiles=0..19", "rounds=16..255", "left!=0", "fill!=0"]
 unless = ["x=2054..2134", "y=4755..4835", "auto=0", "hour=30..44"]
 text = """
 EVERY STORE REFILLS YOU ONCE AN HOUR: 30
 MISSILES AND 25 BLUE ONES (FULL: 90 AND 75).
 THE SAFEST IS NUMBER 1 ON THE MAP, ON GHAZAL
-1  SET A ROUTE TO NUMBER 1, THEN M AND F4.
-   ALREADY THERE? NO ROUTE, JUST LAND
+1  SET A ROUTE TO NUMBER 1 (NOT ON THE MAP?
+   [ ZOOMS OUT), M, F4. ALREADY THERE? LAND
 2  LAND: PRESS X, HOLD F. THEN SAVE (F8)
 3  THE STORES: TWO GRAY BLOCKS, FLAT ROOFS,
    BEHIND YOU WHEN THE ROUTE ENDS. DARK?
@@ -1890,7 +1975,7 @@ THE SAFEST IS NUMBER 1 ON THE MAP, ON GHAZAL
 [[page]]
 at = 2
 title = "THE PLAN: ATTACK THESE FIRST"
-when = ["screen=4", "world=0", "sailed!=0"]
+when = ["screen=4", "world=0", "sailed!=0", "mode!=5|11|17|21"]
 unless = ["q19=0", "q20=0", "q0=0", "q1=0", "q2=0", "q3=0", "q4=0", "q5=0", "q6=0"]
 text = """
 >SQUADRON         HIT FROM  HOURS   DESTROYED
@@ -1912,7 +1997,7 @@ ONES LEAVE THE LIST"""
 [[page]]
 at = 2
 title = "THE PLAN: THEN ATTACK THESE"
-when = ["screen=4", "world=0", "sailed!=0"]
+when = ["screen=4", "world=0", "sailed!=0", "mode!=5|11|17|21"]
 unless = ["q19=0", "q20=0", "q0=0", "q1=0", "q2=0", "q3=0", "q4=0", "q5=0", "q6=0"]
 text = """
 >SQUADRON         HIT FROM  HOURS   DESTROYED
@@ -1934,7 +2019,7 @@ THE SEA, FAR FROM ANY BLUE CIRCLE. THEY MOVE
 [[page]]
 at = 2
 title = "THE PLAN: ATTACK THESE"
-when = ["screen=4", "world=0", "sailed!=0", "left!=0", "q19=0", "q20=0", "q0=0", "q1=0", "q2=0", "q3=0", "q4=0", "q5=0", "q6=0"]
+when = ["screen=4", "world=0", "sailed!=0", "mode!=5|11|17|21", "left!=0", "q19=0", "q20=0", "q0=0", "q1=0", "q2=0", "q3=0", "q4=0", "q5=0", "q6=0"]
 text = """
 >SQUADRON         HIT FROM  HOURS   DESTROYED
 ?q7:20 SHIPS         BELOW     16-155  {k7}
@@ -1955,13 +2040,13 @@ FAR FROM ANY BLUE CIRCLE
 [[page]]
 at = 2
 title = "MORE MISSILES: A STORE ON GHAZAL"
-when = ["screen=1", "world=2", "sailed!=0", "rounds=16..255", "left!=0", "fill!=0"]
+when = ["screen=1", "world=2", "sailed!=0", "mode!=5|11|17|21", "rounds=16..255", "left!=0", "fill!=0"]
 text = """
 EVERY STORE REFILLS YOU ONCE AN HOUR: 30
 MISSILES AND 25 BLUE ONES (FULL: 90 AND 75).
 THE SAFEST IS NUMBER 1 ON THE MAP, ON GHAZAL
-1  SET A ROUTE TO NUMBER 1, THEN M AND F4.
-   ALREADY THERE? NO ROUTE, JUST LAND
+1  SET A ROUTE TO NUMBER 1 (NOT ON THE MAP?
+   [ ZOOMS OUT), M, F4. ALREADY THERE? LAND
 2  LAND: PRESS X, HOLD F. THEN SAVE (F8)
 3  THE STORES: TWO GRAY BLOCKS, FLAT ROOFS,
    BEHIND YOU WHEN THE ROUTE ENDS. DARK?
@@ -1976,13 +2061,13 @@ THE SAFEST IS NUMBER 1 ON THE MAP, ON GHAZAL
 [[page]]
 at = 2
 title = "MORE MISSILES: A STORE ON GHAZAL"
-when = ["screen=4", "world=0", "sailed!=0", "left!=0", "fill!=0"]
+when = ["screen=4", "world=0", "sailed!=0", "mode!=5|11|17|21", "left!=0", "fill!=0"]
 text = """
 EVERY STORE REFILLS YOU ONCE AN HOUR: 30
 MISSILES AND 25 BLUE ONES (FULL: 90 AND 75).
 THE SAFEST IS NUMBER 1 ON THE MAP, ON GHAZAL
-1  SET A ROUTE TO NUMBER 1, THEN M AND F4.
-   ALREADY THERE? NO ROUTE, JUST LAND
+1  SET A ROUTE TO NUMBER 1 (NOT ON THE MAP?
+   [ ZOOMS OUT), M, F4. ALREADY THERE? LAND
 2  LAND: PRESS X, HOLD F. THEN SAVE (F8)
 3  THE STORES: TWO GRAY BLOCKS, FLAT ROOFS,
    BEHIND YOU WHEN THE ROUTE ENDS. DARK?

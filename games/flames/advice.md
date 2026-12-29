@@ -33,13 +33,14 @@ The last battle: what decided it
 - One squadron at a time, the one the page THE PLAN names for this hour. Too early means that others beside it shoot the player down: 34 losses in one such try.
 - Half speed before every fight: 9 vehicles lost with it, 44 without it, in about the same time.
 - Ships, speedboats, submarines and crawlers from under water, 100 deep, with the blue missile: 1 loss against 8 from the air. TAB again after the map and after each hit.
+- Crawlers sit on the sea bed: 400 deep at the coast, 2000 farther out.
 - Stop in front of a squadron, never fly into it. The number 2 on the map is set at the right distance.
 - Surrounded: W for 8 seconds, half a turn, stop. Or the map: a route out to the open sea, then F4.
 - Shot down again and again by the same save: an older save. Save only with an empty radar.
 - Missiles short (under 20): number 1 on the map, the store on Ghazal, 30 more every hour. Before the Zeppelins and before the last three it has to be done.
 - The 50 Zeppelins: be at number 2 off Agora before hour 44 and rest there until then. Alone they were gone in 30 to 80 seconds. Before hour 43 biplanes guard them: nothing was hit in ten tries.
 - The last three (20 Zeppelins, 6 helicopters, 10 biplanes): on the ground at number 1 when they come in hour 52: 29 hits for 7 losses. In the air there: 8 of 8 lost, nothing hit. What is left goes over land again in hours 57 to 59.
-- All 19 gone: out to the open sea, rest 12 hours, again and again, until the commander speaks. No more fights.
+- All 19 gone: out to the open sea, rest 12 hours, again and again, until the commander speaks. No more fights. Not near the edge of the map: beyond it the sub is lost, 10 times out of 10.
 
 Nobody tried
 - The other islands, Beni Mazar as a base, a battle with fewer than eight islands free by a person, other vehicles than the Flying Sub for a whole battle by a person.

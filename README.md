@@ -37,7 +37,7 @@ A button "Detach" lets the window stand on its own. It was tried without a visib
 
 | Game | From | What is added |
 |---|---|---|
-| Flames of Freedom (Midwinter II) | Maelstrom Games, MicroProse, 1991 | The same few keys, mouse or gamepad in all 22 ways of moving; aiming and firing with the mouse; the 3D world drawn sharp and smooth at the size of the window; pages that say what to do next, for every vehicle, every island and the last battle, with numbers on the map for where to go; pace, pause, saving anywhere; your manual beside the game, turning with it; fourteen repairs |
+| Flames of Freedom (Midwinter II) | Maelstrom Games, MicroProse, 1991 | The same few keys, mouse or gamepad in all 22 ways of moving; aiming and firing with the mouse; the 3D world drawn sharp and smooth at the size of the window; pages that say what to do next, for every vehicle, every island and the last battle, with numbers on the map for where to go; pace, pause, saving anywhere; your manual beside the game, turning with it; fifteen repairs |
 | Hard Nova | Malibu Interactive, Electronic Arts, 1990 | Arrow keys or gamepad to walk, turn and fly; a key that holds time while you think; pace, pause, saving anywhere; position, money and keys beside the picture; one repair |
 | Breach 2 | Omnitrend Software, Mindcraft, 1990 | Every order of a mission on one key or pad button; the health of each marine beside the picture; pause, saving anywhere |
 | Ports of Call | Rolf-Dieter Klein, Martin Ulrich, 1998 | WASD, arrow keys or gamepad in the harbour, full ahead and full astern on one key each; pause, also while steering; saving anywhere |
