@@ -19,7 +19,18 @@ type Dot = (i32, i32);
 pub struct Way {
     #[serde(default)]
     pub when: Vec<Test>,
-    pub marks: Vec<(String, i32, i32)>,
+    #[serde(default)]
+    marks: Vec<(String, i32, i32)>,
+    #[serde(default)]
+    moving: Vec<(String, String)>,
+}
+
+impl Way {
+    pub fn check(&self, fields: &Fields) -> Result<(), String> {
+        self.when.iter().try_for_each(|test| fields.require(&test.name))?;
+        let missing = self.moving.iter().find(|(_, name)| !fields.bands.contains_key(name));
+        missing.map_or(Ok(()), |(_, name)| Err(format!("no band {name}")))
+    }
 }
 
 #[derive(Clone, Deserialize)]
@@ -204,10 +215,13 @@ impl Chart {
         let area = Rect::of(self.marks.area);
         let keep: Vec<_> = self.marks.keep.iter().filter(|keep| fields.matches(w, &keep.when)).map(|keep| Rect::of(keep.within)).collect();
         let point = |x: i32, y: i32| (area.left + (x - left).div_euclid(unit), self.marks.turn - (y - low).div_euclid(unit));
-        let seen: Vec<_> = way
-            .marks
-            .iter()
-            .map(|(label, x, y)| (label, point(*x, *y)))
+        let moving = way.moving.iter().filter_map(|(label, name)| {
+            let band = fields.bands.get(name)?;
+            let (across, up) = band.nearest(band.next(fields, w)?, (left, low), unit);
+            Some((label, (area.left + across, self.marks.turn - up)))
+        });
+        let seen: Vec<_> = moving
+            .chain(way.marks.iter().map(|(label, x, y)| (label, point(*x, *y))))
             .filter(|(_, at)| area.holds(*at) && !keep.iter().any(|keep| keep.holds(*at)))
             .collect();
         let mut plates: Vec<Plate> = Vec::new();

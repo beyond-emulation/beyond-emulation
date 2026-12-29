@@ -15,6 +15,7 @@ mod reader;
 mod rows;
 mod scenario;
 mod scale;
+mod slider;
 mod typing;
 
 pub use change::Change;

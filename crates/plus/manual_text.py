@@ -1,14 +1,15 @@
-import argparse, ctypes, io, os, subprocess, tomllib
+import argparse, ctypes, io, os, subprocess
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
 import fitz
 from PIL import Image
+from answer import booklets
 
-ABOUT = """Writes Manual.txt beside Manual.pdf in each COPY (a folder with Play.exe): the text of every page of the manual,
-with "=== printed page N" before it. Whoever answers the question box looks things up there.
+ABOUT = """Writes the words of every booklet of a game beside its PDF, in each COPY (a folder with Play.exe): Manual.txt beside
+Manual.pdf, with "=== printed page N" before each page. Whoever answers the question box looks things up there.
 It needs PyMuPDF, Pillow and Tesseract. The text belongs to the manual: never put it into git."""
-WIDE, ACROSS, ENOUGH, BELOW_NORMAL, NO_WINDOW = 1.15, 2000, 40, 0x4000, 0x08000000
+WIDE, ACROSS, ENOUGH, BELOW_NORMAL, NO_WINDOW = 1.05, 2000, 40, 0x4000, 0x08000000
 ONE_CORE = os.environ | {'OMP_THREAD_LIMIT': '1'}
 
 
@@ -46,21 +47,20 @@ def of_pdf(file, is_whole):
     return [lambda number=number, half=half: read(number, *half) for number, room in rooms for half in halves(room.width, room.height, is_whole)]
 
 
-def write(copy, jobs):
-    known = copy / 'games' / (copy / 'game.txt').read_text(encoding='utf-8').strip() / 'window.toml'
-    manual = tomllib.loads(known.read_text(encoding='utf-8')).get('manual', {}) if known.is_file() else {}
-    folder, file, before = copy / 'Manual', copy / manual.get('file', 'Manual.pdf'), manual.get('before', 0)
+def write(copy, booklet, jobs):
+    file, before = copy / booklet['file'], booklet.get('before', 0)
+    folder = file.with_suffix('')
     if not folder.is_dir() and not file.is_file():
-        return print(copy.name, 'has no manual')
-    pages = of_folder(folder) if folder.is_dir() else of_pdf(file, manual.get('whole', False))
+        return print(copy.name, booklet['label'], 'is not there')
+    pages = of_folder(folder) if folder.is_dir() else of_pdf(file, booklet.get('whole', False))
     with ThreadPoolExecutor(jobs) as many:
         texts = list(many.map(lambda page: page(), pages))
     lines = []
     for number, text in enumerate(texts, 1 - before):
         kept = '\n'.join(line.strip() for line in text.splitlines() if line.strip())
         lines.append(f"=== {f'printed page {number}' if number > 0 else 'before printed page 1'}\n{kept}\n")
-    (copy / 'Manual.txt').write_text('\n'.join(lines), encoding='utf-8', newline='\n')
-    print(copy.name, len(texts), 'pages,', sum(map(len, texts)), 'letters', flush=True)
+    file.with_suffix('.txt').write_text('\n'.join(lines), encoding='utf-8', newline='\n')
+    print(copy.name, booklet['label'], len(texts), 'pages,', sum(map(len, texts)), 'letters', flush=True)
 
 
 if __name__ == '__main__':
@@ -71,4 +71,5 @@ if __name__ == '__main__':
     kernel = ctypes.WinDLL('kernel32')
     kernel.SetPriorityClass(ctypes.c_void_p(-1), BELOW_NORMAL)
     for copy in args.copies:
-        write(copy, args.jobs)
+        for booklet in booklets(copy, (copy / 'game.txt').read_text(encoding='utf-8').strip()):
+            write(copy, booklet, args.jobs)

@@ -1,4 +1,5 @@
 mod axes;
+mod band;
 mod bench;
 mod book;
 pub mod cheats;

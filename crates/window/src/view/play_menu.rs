@@ -24,7 +24,7 @@ impl Window {
                 let head = if places.is_empty() { "No saved games yet" } else { "Load a saved game (your current game is saved first)" };
                 add(play, MF_GRAYED, 0, head)?;
                 for (i, place) in places.iter().enumerate().take(NEWEST) {
-                    add(play, MF_STRING, PLACE + i, &place.label())?;
+                    add(play, MF_STRING, PLACE + i, &place.label(&cfg.guide))?;
                 }
                 for (kind, name) in [(BY_KEY, "All games saved with F8"), (ARRIVED, "Automatic saves on arrival")] {
                     let of_kind: Vec<_> = places.iter().enumerate().filter(|(_, place)| place.kind == kind).collect();
@@ -34,7 +34,7 @@ impl Window {
                     let sub = CreatePopupMenu();
                     add(play, MF_POPUP, sub as usize, name)?;
                     for (i, place) in of_kind {
-                        add(sub, MF_STRING, PLACE + i, &place.label())?;
+                        add(sub, MF_STRING, PLACE + i, &place.label(&cfg.guide))?;
                     }
                 }
             }
@@ -56,21 +56,25 @@ impl Window {
             first += 1;
         }
         if cfg.manual.is_some() {
-            let manual = &cfg.guide.manual;
-            if manual.pages() == 0 {
-                add(help, MF_GRAYED, 0, &manual.missing())?;
-            } else {
-                let sub = CreatePopupMenu();
-                add(help, MF_POPUP, sub as usize, &manual.label)?;
-                if let Some(key) = cfg.guide.key() {
-                    add(sub, MF_STRING, FOLLOW, &format!("Show the manual page for this screen\t{}", key.to_uppercase()))?;
-                    add(sub, MF_SEPARATOR, 0, "")?;
-                }
-                for (i, (name, page)) in manual.chapters.iter().enumerate() {
-                    add(sub, MF_STRING, CHAPTER + i, &format!("{name}\tpage {page}"))?;
-                }
+            let (manual, mut chapter) = (&cfg.guide.manual, CHAPTER);
+            if !manual.has_pages() {
+                add(help, MF_GRAYED, 0, &manual.missing(0))?;
+                first += 1;
+            } else if let Some(key) = cfg.guide.key() {
+                add(help, MF_STRING, FOLLOW, &format!("Show the manual page for this screen\t{}", key.to_uppercase()))?;
+                first += 1;
             }
-            first += 1;
+            for booklet in &manual.0 {
+                if booklet.pages() > 0 {
+                    let sub = CreatePopupMenu();
+                    add(help, MF_POPUP, sub as usize, &booklet.label)?;
+                    for (i, (name, page)) in booklet.chapters.iter().enumerate() {
+                        add(sub, MF_STRING, chapter + i, &format!("{name}\tpage {page}"))?;
+                    }
+                    first += 1;
+                }
+                chapter += booklet.chapters.len();
+            }
         }
         if first > 0 {
             add(help, MF_SEPARATOR, 0, "")?;

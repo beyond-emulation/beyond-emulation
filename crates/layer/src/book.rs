@@ -1,4 +1,5 @@
-use crate::fields::{Fields, Test};
+use crate::band::Band;
+use crate::fields::{Fields, Sum, Test};
 use crate::paint::Font;
 use crate::way::Way;
 use game::Game;
@@ -17,7 +18,20 @@ struct Page {
     title: String,
     #[serde(default)]
     when: Vec<Test>,
+    #[serde(default)]
+    unless: Vec<Test>,
     text: String,
+}
+
+impl Page {
+    fn is_open(&self, fields: &Fields, w: &World) -> bool {
+        fields.matches(w, &self.when) && (self.unless.is_empty() || !fields.matches(w, &self.unless))
+    }
+
+    fn shown(&self, fields: &Fields, w: &World) -> Vec<String> {
+        let shown = |line: &str| Some(fields.expand(w, line)).filter(|text| !text.is_empty() || Fields::guard(line).is_none());
+        self.text.trim_end().lines().filter_map(shown).collect()
+    }
 }
 
 #[derive(Deserialize)]
@@ -33,6 +47,8 @@ pub struct Here {
 #[serde(default, deny_unknown_fields)]
 struct Texts {
     fields: BTreeMap<String, String>,
+    sum: BTreeMap<String, Sum>,
+    band: BTreeMap<String, Band>,
     names: BTreeMap<String, BTreeMap<String, String>>,
     here: Vec<Here>,
     page: Vec<Page>,
@@ -59,9 +75,22 @@ impl Book {
             let Some(data) = game.data(file)? else { return Err(format!("{file} is missing")) };
             let texts: Texts = toml::Value::Table(data).try_into().map_err(|e| format!("{file}: {e}"))?;
             fields.join(&texts.fields).map_err(|e| format!("{file}: {e}"))?;
+            for (name, band) in &texts.band {
+                band.check().map_err(|e| format!("{file}: {name}: {e}"))?;
+                if fields.require(name).is_ok() {
+                    return Err(format!("{file}: the name {name} exists already"));
+                }
+                fields.bands.insert(name.clone(), band.clone());
+            }
             all.push((file, texts));
         }
         fields.indexed()?;
+        for (file, texts) in &all {
+            texts.sum.iter().try_for_each(|(name, sum)| fields.add_sum(name, sum)).map_err(|e| format!("{file}: {e}"))?;
+        }
+        for (name, band) in &fields.bands {
+            band.needs().try_for_each(|name| fields.require(name)).map_err(|e| format!("{name}: {e}"))?;
+        }
         for (file, texts) in all {
             for (field, names) in texts.names {
                 fields.require(&field).map_err(|e| format!("{file}: {e}"))?;
@@ -72,12 +101,12 @@ impl Book {
             }
             book.here.extend(texts.here);
             book.pages.extend(texts.page);
-            for test in texts.way.iter().flat_map(|way| &way.when) {
-                fields.require(&test.name).map_err(|e| format!("{file}: a way: {e}"))?;
+            for way in &texts.way {
+                way.check(fields).map_err(|e| format!("{file}: a way: {e}"))?;
             }
             book.ways.extend(texts.way);
         }
-        for (name, test) in book.pages.iter().flat_map(|page| page.when.iter().map(move |test| (&page.title, test)))
+        for (name, test) in book.pages.iter().flat_map(|page| page.when.iter().chain(&page.unless).map(move |test| (&page.title, test)))
             .chain(book.here.iter().flat_map(|here| here.when.iter().map(move |test| (&here.text, test))))
         {
             fields.require(&test.name).map_err(|e| format!("{name}: {e}"))?;
@@ -101,7 +130,7 @@ impl Book {
     }
 
     fn open(&self, fields: &Fields, w: &World) -> Vec<&Page> {
-        self.pages.iter().filter(|page| fields.matches(w, &page.when)).collect()
+        self.pages.iter().filter(|page| page.is_open(fields, w)).collect()
     }
 
     pub fn has_pages(&self) -> bool {
@@ -109,8 +138,7 @@ impl Book {
     }
 
     pub fn now(&self, fields: &Fields, w: &World) -> Vec<(String, Vec<String>)> {
-        let shown = |line: &str| Some(fields.expand(w, line)).filter(|text| !text.is_empty() || Fields::guard(line).is_none());
-        self.open(fields, w).into_iter().map(|page| (page.title.clone(), page.text.trim_end().lines().filter_map(shown).collect())).collect()
+        self.open(fields, w).into_iter().map(|page| (page.title.clone(), page.shown(fields, w))).collect()
     }
 
     pub fn leaves(&self, fields: &Fields, w: &World) -> usize {
@@ -120,7 +148,7 @@ impl Book {
     pub fn leaf(&self, fields: &Fields, w: &World, leaf: usize, wide: usize) -> Option<(String, Vec<String>)> {
         let open = self.open(fields, w);
         let page = open.get(leaf.checked_sub(1)?)?;
-        let mut lines: Vec<_> = page.text.trim_end().lines().map(|line| fields.expand(w, line)).collect();
+        let mut lines = page.shown(fields, w);
         lines.resize(MOST + 1, String::new());
         lines.push(TURNS.to_string());
         Some((heading(&page.title, &format!("{leaf}/{}", open.len()), wide), lines))

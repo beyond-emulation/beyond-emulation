@@ -13,6 +13,7 @@ const RUNS: u32 = 5;
 
 #[derive(Clone, Default, PartialEq)]
 pub(crate) struct Spot {
+    pub book: usize,
     pub page: Option<usize>,
     pub name: String,
 }
@@ -50,14 +51,22 @@ impl Guide {
         let mut manual = manual.cloned().unwrap_or_default();
         manual.find(game);
         let leaves = Leaves::read(game).map_err(|why| eprintln!("the plus page does not follow the game: {why}")).ok();
-        for page in leaves.iter().flat_map(|leaves| leaves.pages()).filter(|&page| manual.pages() > 0 && !manual.has(page)) {
-            eprintln!("the manual has no page {page}");
+        for (book, page) in leaves.iter().flat_map(|leaves| leaves.pages()) {
+            match manual.named(book).and_then(|which| manual.0.get(which)) {
+                None if !manual.0.is_empty() => eprintln!("there is no booklet {book}"),
+                Some(booklet) if booklet.pages() > 0 && !booklet.has(page) => eprintln!("{} has no page {page}", booklet.label),
+                _ => {}
+            }
         }
         Self { manual, name: game.name.clone(), kept: game.out.join("plus.toml"), leaves: leaves.map(Arc::new), ..Self::default() }
     }
 
     pub fn key(&self) -> Option<&str> {
-        self.leaves.as_ref()?.key.as_deref().filter(|_| self.manual.pages() > 0)
+        self.leaves.as_ref()?.key.as_deref().filter(|_| self.manual.has_pages())
+    }
+
+    pub fn named(&self, here: &str) -> String {
+        self.leaves.as_ref().map_or_else(|| here.to_string(), |leaves| leaves.named(here))
     }
 
     pub(crate) fn has_cards(&self) -> bool {
@@ -74,7 +83,11 @@ impl Guide {
         let Some(leaves) = &self.leaves else { return };
         let (on, stands) = (s.switches(), s.stands());
         let world = s.world();
-        let spot = leaves.at(&world).map_or_else(Spot::default, |(page, name)| Spot { page: Some(self.manual.leaf_of(page)), name });
+        let spot = leaves.at(&world).map_or_else(Spot::default, |(book, page, name)| {
+            let book = self.manual.named(book);
+            let page = book.and_then(|book| self.manual.0.get(book)).filter(|booklet| booklet.pages() > 0).map(|booklet| booklet.leaf_of(page));
+            Spot { book: book.unwrap_or(0), page, name }
+        });
         let cards = leaves.cards(&world);
         *self.state.lock().unwrap() = leaves.state(&world);
         let fresh = Look { at: Some(Instant::now()), spot: spot.clone(), titles: cards.iter().map(|card| card.title.clone()).collect() };

@@ -1,23 +1,40 @@
 use machine::{FRAME_MS, SOUND_RATE};
-use std::cell::UnsafeCell;
 use std::collections::VecDeque;
 use std::path::Path;
-use std::ptr::{addr_of, null_mut, read_volatile};
-use std::sync::mpsc::{channel, Sender};
+use std::sync::atomic::{AtomicBool, AtomicI32, AtomicU8, AtomicUsize, Ordering};
+use std::sync::mpsc::{channel, Receiver, RecvTimeoutError, Sender};
+use std::sync::Arc;
 use std::thread::{self, JoinHandle};
 use std::time::{Duration, Instant};
-use windows_sys::Win32::Media::Audio::*;
+use windows_sys::Win32::Foundation::HANDLE;
 use windows_sys::Win32::Media::{timeBeginPeriod, timeEndPeriod};
 use windows_sys::Win32::System::Threading::*;
 
+mod device;
+#[cfg(test)]
+mod tests;
+
 const PERIOD: Duration = Duration::from_millis(FRAME_MS);
-const SAMPLES: usize = SOUND_RATE * FRAME_MS as usize / 1000 * 2;
+const PAIRS: usize = SOUND_RATE * FRAME_MS as usize / 1000;
+const SAMPLES: usize = PAIRS * 2;
 const BLOCKS: usize = 10;
 type Block = [i16; SAMPLES];
 const BYTES: u32 = size_of::<Block>() as u32;
-const HEADER: u32 = size_of::<WAVEHDR>() as u32;
 const CORE_TIMES: i32 = 8;
-const CLASS: &str = "Games";
+const QUEUE: usize = 8;
+const LOOK: Duration = Duration::from_millis(1);
+const PATIENCE: Duration = Duration::from_millis(100);
+const CLOSING: Duration = Duration::from_millis(200);
+const AGAIN: Duration = Duration::from_millis(500);
+const STANDING: Duration = Duration::from_secs(1);
+const SLOWEST: Duration = Duration::from_secs(8);
+const OPENING: Duration = Duration::from_secs(1);
+const OPENING_CHECKED: Duration = Duration::from_secs(20);
+const STANDS: i32 = -1;
+const RAMP: usize = PAIRS / 2;
+const NEW: u8 = 0;
+const HERE: u8 = 1;
+const AWAY: u8 = 2;
 
 pub struct Timer;
 
@@ -36,20 +53,154 @@ impl Drop for Timer {
     }
 }
 
-pub fn priority() {
-    let class: Vec<u16> = CLASS.encode_utf16().chain([0]).collect();
+fn class(name: &str) -> HANDLE {
+    let name: Vec<u16> = name.encode_utf16().chain([0]).collect();
     unsafe {
         SetThreadPriority(GetCurrentThread(), THREAD_PRIORITY_TIME_CRITICAL);
-        AvSetMmThreadCharacteristicsW(class.as_ptr(), &mut 0);
+        AvSetMmThreadCharacteristicsW(name.as_ptr(), &mut 0)
+    }
+}
+
+pub fn priority() {
+    class("Games");
+}
+
+trait Ear {
+    fn pass(&self) -> usize;
+    fn queued(&mut self) -> Result<usize, i32>;
+    fn give(&mut self, block: Option<&Block>) -> Result<(), i32>;
+    fn behind(&mut self) -> Result<f64, i32>;
+}
+
+#[derive(Default)]
+struct Line {
+    wanted: AtomicUsize,
+    state: AtomicU8,
+    why: AtomicI32,
+    opened: AtomicUsize,
+    quit: AtomicBool,
+}
+
+struct Told {
+    at: Instant,
+    block: Block,
+    empty: bool,
+    lost: bool,
+    delay: f64,
+}
+
+struct Mouth {
+    line: Arc<Line>,
+    next: Receiver<(Instant, Block)>,
+    told: Option<Sender<Told>>,
+    mute: bool,
+    taken: usize,
+    standing: Duration,
+    cut: bool,
+    last: [i16; 2],
+}
+
+fn rise(block: &mut Block) {
+    for (i, pair) in block.chunks_exact_mut(2).take(RAMP).enumerate() {
+        pair.iter_mut().for_each(|v| *v = (*v as i32 * i as i32 / RAMP as i32) as i16);
+    }
+}
+
+fn fall(last: [i16; 2]) -> Block {
+    std::array::from_fn(|i| (last[i % 2] as i32 * RAMP.saturating_sub(i / 2 + 1) as i32 / RAMP as i32) as i16)
+}
+
+impl Mouth {
+    fn goes_on(&self, seen: usize) -> bool {
+        !self.line.quit.load(Ordering::Acquire) && device::CHANGES.load(Ordering::Acquire) == seen
+    }
+
+    fn tell(&self, told: Told) {
+        if let Some(to) = &self.told {
+            let _ = to.send(told);
+        }
+    }
+
+    fn speak<E: Ear>(mut self, mut open: impl FnMut() -> Result<E, i32>) {
+        while !self.line.quit.load(Ordering::Acquire) {
+            let (seen, began) = (device::CHANGES.load(Ordering::Acquire), Instant::now());
+            let why = open().and_then(|mut ear| {
+                while let Ok((at, block)) = self.next.try_recv() {
+                    self.taken += 1;
+                    self.tell(Told { at, block, empty: false, lost: true, delay: 0.0 });
+                }
+                self.line.wanted.store(self.taken, Ordering::Release);
+                self.line.opened.fetch_add(1, Ordering::Release);
+                self.line.state.store(HERE, Ordering::Release);
+                let why = self.feed(&mut ear, seen);
+                self.line.state.store(AWAY, Ordering::Release);
+                self.cut = true;
+                why
+            });
+            if let Err(why) = why {
+                self.line.why.store(why, Ordering::Release);
+                self.line.state.store(AWAY, Ordering::Release);
+                while began.elapsed() < AGAIN && self.goes_on(seen) {
+                    thread::sleep(LOOK);
+                }
+            }
+        }
+    }
+
+    fn feed(&mut self, ear: &mut impl Ear, seen: usize) -> Result<(), i32> {
+        let (mut left, mut moved, mut looked) = (0, Instant::now(), Instant::now());
+        while self.goes_on(seen) {
+            let mut queued = ear.queued()?;
+            self.cut |= queued == 0 && looked.elapsed() > PERIOD;
+            looked = Instant::now();
+            if queued < left || queued == 0 {
+                moved = looked;
+                self.standing = STANDING;
+            } else if moved.elapsed() > self.standing {
+                self.standing = (self.standing * 2).min(SLOWEST);
+                return Err(STANDS);
+            }
+            while let Ok((made, block)) = self.next.try_recv() {
+                let at = Instant::now();
+                let delay = if self.told.is_some() { ear.behind().unwrap_or_default() + (at - made).as_secs_f64() * 1000.0 } else { 0.0 };
+                let empty = queued == 0 || self.cut && self.taken > 0;
+                let given = self.say(ear, block);
+                self.taken += 1;
+                self.tell(Told { at, block, empty, lost: given.is_err(), delay });
+                given?;
+                queued += PAIRS;
+            }
+            if queued < ear.pass() && !self.cut {
+                self.say(ear, fall(self.last))?;
+                self.cut = true;
+                queued += PAIRS;
+            }
+            left = queued;
+            self.line.wanted.store(self.taken + QUEUE.saturating_sub(queued.div_ceil(PAIRS)), Ordering::Release);
+            thread::sleep(LOOK);
+        }
+        Ok(())
+    }
+
+    fn say(&mut self, ear: &mut impl Ear, mut block: Block) -> Result<(), i32> {
+        if std::mem::take(&mut self.cut) {
+            rise(&mut block);
+        }
+        self.last = [block[SAMPLES - 2], block[SAMPLES - 1]];
+        ear.give((!self.mute).then_some(&block))
     }
 }
 
 struct Speaker {
-    device: HWAVEOUT,
-    samples: Box<[Block]>,
-    headers: Vec<UnsafeCell<WAVEHDR>>,
+    line: Arc<Line>,
+    send: Sender<(Instant, Block)>,
+    over: Receiver<()>,
+    given: usize,
     written: usize,
-    mute: bool,
+    beat: Instant,
+    alone: bool,
+    told: Receiver<Told>,
+    heard: usize,
     meter: Option<Meter>,
     made: VecDeque<i16>,
 }
@@ -105,7 +256,10 @@ struct Meter {
     nonzero: usize,
     source_nonzero: usize,
     different: usize,
-    queued: [(usize, usize, usize); BLOCKS],
+    queued: VecDeque<(usize, usize, usize)>,
+    blocks: usize,
+    lost: usize,
+    delays: Vec<f64>,
     seconds: usize,
 }
 
@@ -123,48 +277,62 @@ impl Meter {
             nonzero: 0,
             source_nonzero: 0,
             different: 0,
-            queued: [(0, 0, 0); BLOCKS],
+            queued: VecDeque::new(),
+            blocks: 0,
+            lost: 0,
+            delays: Vec::new(),
         })
     }
 
-    fn compare(&mut self, at: usize, source: &[i16], block: &Block) -> Result<(), String> {
-        let (made, sent, changed) = self.queued[at];
-        self.source_nonzero += made;
-        self.nonzero += sent;
-        self.different += changed;
+    fn hear(&mut self, told: &Told, source: &[i16]) -> Result<(), String> {
+        let span = told.at.saturating_duration_since(self.last);
+        self.last = told.at;
+        self.longest = self.longest.max(span);
+        self.empty += usize::from(told.empty || span > PERIOD * BLOCKS as u32);
+        self.ours += usize::from(told.empty);
+        self.lost += usize::from(told.lost);
+        self.delays.push(told.delay);
+        self.blocks += 1;
         let mut bytes = [0u8; SAMPLES * 2];
-        for (pair, value) in bytes.chunks_exact_mut(2).zip(block) {
+        for (pair, value) in bytes.chunks_exact_mut(2).zip(&told.block) {
             pair.copy_from_slice(&value.to_le_bytes());
         }
         let nonzero = |samples: &[i16]| samples.chunks_exact(2).filter(|p| p[0] != 0 || p[1] != 0).count();
-        self.queued[at] = (nonzero(source), nonzero(block), different(source, &bytes));
-        if self.queued[at].2 != 0 {
-            return Err(format!(
-                "{} stereo pairs differ from machine audio before mute",
-                self.queued[at].2
-            ));
+        self.queued.push_back((nonzero(source), nonzero(&told.block), different(source, &bytes)));
+        if self.queued.len() > BLOCKS {
+            let (made, sent, changed) = self.queued.pop_front().unwrap();
+            self.source_nonzero += made;
+            self.nonzero += sent;
+            self.different += changed;
         }
-        Ok(())
+        match self.queued.back() {
+            Some((_, _, changed)) if *changed != 0 => Err(format!("{changed} stereo pairs differ from machine audio before mute")),
+            _ => Ok(()),
+        }
     }
 
-    fn report(&self, written: usize) -> Result<(), String> {
+    fn report(&mut self) -> Result<(), String> {
         let (busy, ours) = load(&self.load, &cores()?, allowed()?);
         let elapsed = self.start.elapsed().as_secs_f64();
-        let pairs = written.saturating_sub(2 * BLOCKS) * SAMPLES / 2;
+        let pairs = self.blocks.saturating_sub(BLOCKS) * PAIRS;
         let pass = self.caught
             && self.empty == 0
+            && self.lost == 0
             && self.nonzero > 0
             && self.nonzero == self.source_nonzero
             && self.different == 0
             && elapsed >= self.seconds as f64
             && pairs >= SOUND_RATE * self.seconds
             && busy >= 95.0;
-        println!("{} waveOut {:.3} s, {} stereo pairs drained, {} nonzero pairs before mute, {} gaps, longest write interval {:.1} ms, CPU {:.2}% over the {} cores this program may use {:?}, zero output gain",
+        println!("{} sound {:.3} s, {} stereo pairs drained, {} nonzero pairs before mute, {} gaps, longest write interval {:.1} ms, CPU {:.2}% over the {} cores this program may use {:?}, zero output gain",
             if pass { "PASS" } else { "FAIL" }, elapsed, pairs, self.nonzero, self.empty, self.longest.as_secs_f64()*1000., busy, ours.len(), ours);
         println!("The device stood still for {:.0} ms in all; at {} of the {} gaps our own queue was empty",
             (elapsed - pairs as f64 / SOUND_RATE as f64) * 1000., self.ours, self.empty);
-        println!("Compared {pairs} drained stereo pairs, {} nonzero from machine, {} different at playback before mute, no nonzero device samples",
-            self.source_nonzero, self.different);
+        println!("Compared {pairs} drained stereo pairs, {} nonzero from machine, {} different at playback before mute, {} blocks never reached the device, no nonzero device samples",
+            self.source_nonzero, self.different, self.lost);
+        self.delays.sort_by(f64::total_cmp);
+        let at = |part: usize| self.delays.get((self.delays.len() * part / 100).min(self.delays.len().max(1) - 1)).copied().unwrap_or_default();
+        println!("From the game to the ear, as Windows tells it: middle {:.1} ms, 1 of 100 under {:.1}, 99 of 100 under {:.1}", at(50), at(1), at(99));
         if pass {
             Ok(())
         } else {
@@ -174,112 +342,112 @@ impl Meter {
 }
 
 impl Speaker {
-    fn open(measure: Option<usize>, mute: bool) -> Result<Self, String> {
-        let format = WAVEFORMATEX {
-            wFormatTag: 1,
-            nChannels: 2,
-            nSamplesPerSec: SOUND_RATE as u32,
-            nAvgBytesPerSec: SOUND_RATE as u32 * 4,
-            nBlockAlign: 4,
-            wBitsPerSample: 16,
-            cbSize: 0,
-        };
-        let mut device = null_mut();
-        let code = unsafe { waveOutOpen(&mut device, WAVE_MAPPER, &format, 0, 0, 0) };
-        if code != 0 {
-            return Err(format!("cannot open the sound device ({code})"));
-        }
-        let mut s = Self {
-            device,
-            samples: vec![[0; SAMPLES]; BLOCKS].into_boxed_slice(),
-            headers: Vec::with_capacity(BLOCKS),
-            written: 0,
-            mute: mute || crate::view::hidden() || measure.is_some(),
-            meter: None,
-            made: VecDeque::new(),
-        };
-        if let Some(seconds) = measure {
+    fn open<E: Ear>(measure: Option<usize>, mute: bool, open: impl FnMut() -> Result<E, i32> + Send + 'static) -> Result<Self, String> {
+        let meter = measure.map(Meter::new).transpose()?;
+        if meter.is_some() {
             if different(&[1, 0], &[0; 4]) != 1 || different(&[1, 0], &[]) != 1 || different(&[1, 0], &[1, 0, 0, 0]) != 0 {
                 return Err("planted live sound change or omission missed".into());
             }
             println!("CAUGHT changed and omitted stereo pair, one difference each");
-            s.meter = Some(Meter::new(seconds)?);
         }
-        for block in &mut s.samples {
-            s.headers.push(UnsafeCell::new(WAVEHDR {
-                lpData: block.as_mut_ptr().cast(),
-                dwBufferLength: BYTES,
-                ..Default::default()
-            }));
-            let code = unsafe { waveOutPrepareHeader(device, s.headers.last().unwrap().get(), HEADER) };
-            if code != 0 {
-                s.headers.pop();
-                return Err(format!("cannot prepare the sound buffer ({code})"));
+        let line = Arc::new(Line::default());
+        let ((send, next), (tell, told), (done, over)) = (channel(), channel(), channel::<()>());
+        let mouth = Mouth { line: line.clone(), next, told: meter.is_some().then_some(tell), mute: mute || meter.is_some(), taken: 0, standing: STANDING, cut: true, last: [0; 2] };
+        let speaks = move || {
+            let class = class("Pro Audio");
+            let apartment = device::Apartment::enter();
+            mouth.speak(open);
+            drop(apartment);
+            unsafe { AvRevertMmThreadCharacteristics(class) };
+            drop(done);
+        };
+        thread::Builder::new().name("sound".into()).spawn(speaks).map_err(|e| format!("cannot start the sound thread: {e}"))?;
+        let mut speaker = Self { line, send, over, given: 0, written: 0, beat: Instant::now(), alone: false, told, heard: 0, meter, made: VecDeque::new() };
+        let patience = if speaker.meter.is_some() { OPENING_CHECKED } else { OPENING };
+        while speaker.state() == NEW && speaker.beat.elapsed() < patience {
+            thread::sleep(LOOK);
+        }
+        if speaker.state() != HERE {
+            let why = format!("cannot open the sound device ({:#x})", speaker.line.why.load(Ordering::Acquire));
+            if speaker.meter.is_some() {
+                return Err(why);
             }
+            println!("{why}, the game goes on silent until there is one");
         }
-        Ok(s)
+        speaker.beat = Instant::now();
+        Ok(speaker)
+    }
+
+    fn state(&self) -> u8 {
+        self.line.state.load(Ordering::Acquire)
+    }
+
+    fn is_asked(&self) -> bool {
+        self.given < self.line.wanted.load(Ordering::Acquire)
     }
 
     fn ready(&self) -> bool {
-        let ptr = self.headers[self.written % BLOCKS].get();
-        self.written < BLOCKS || unsafe { read_volatile(addr_of!((*ptr).dwFlags).cast::<u8>()) & WHDR_DONE as u8 != 0 }
+        let is_alone = self.alone || self.state() != HERE;
+        self.is_asked() || self.beat.elapsed() >= if is_alone { PERIOD } else { PATIENCE }
     }
 
     fn play(&mut self, block: Block) -> Result<(), String> {
-        let at = self.written % BLOCKS;
-        if let Some(m) = &mut self.meter {
+        let plant = self.meter.is_some() && self.written == BLOCKS;
+        if plant {
+            thread::sleep(PERIOD * (BLOCKS as u32 + 40));
+        }
+        let now = Instant::now();
+        let is_asked = self.is_asked() && self.send.send((now, block)).is_ok();
+        self.given += usize::from(is_asked);
+        self.beat = if is_asked || !self.alone { now } else { (self.beat + PERIOD).max(now - PATIENCE) };
+        self.alone = !is_asked;
+        self.written += 1;
+        if let Some(m) = self.meter.as_mut().filter(|_| !is_asked) {
+            m.lost += 1;
+            let at = (self.given - self.heard) * SAMPLES;
+            self.made.drain(at..at + SAMPLES);
+        }
+        self.hear(plant)
+    }
+
+    fn hear(&mut self, all: bool) -> Result<(), String> {
+        let Some(m) = &mut self.meter else { return Ok(()) };
+        while self.heard < self.given {
+            let told = match self.told.recv_timeout(if all { STANDING } else { Duration::ZERO }) {
+                Ok(told) => told,
+                Err(RecvTimeoutError::Timeout) if !all => break,
+                Err(_) => return Err("the sound thread does not answer".into()),
+            };
             if self.made.len() < SAMPLES {
                 return Err("playback outran machine samples".into());
             }
-            if self.written == BLOCKS {
-                thread::sleep(PERIOD * (BLOCKS as u32 + 40));
-            }
-            if self.written >= BLOCKS {
-                let ptr = self.headers[(at + BLOCKS - 1) % BLOCKS].get();
-                let drained = unsafe { read_volatile(addr_of!((*ptr).dwFlags).cast::<u8>()) & WHDR_DONE as u8 != 0 };
-                let span = m.last.elapsed();
-                m.longest = m.longest.max(span);
-                m.empty += usize::from(drained || span > PERIOD * BLOCKS as u32);
-                m.ours += usize::from(drained);
-                if self.written == BLOCKS {
-                    if !drained || m.empty == 0 {
-                        return Err("planted waveOut starvation missed".into());
-                    }
-                    println!(
-                        "CAUGHT sound starvation, all {BLOCKS} buffers empty after {:.1} ms",
-                        span.as_secs_f64() * 1000.
-                    );
-                    *m = Meter::new(m.seconds)?;
-                    m.caught = true;
+            let source = &self.made.make_contiguous()[..SAMPLES];
+            m.hear(&told, source)?;
+            if self.heard == BLOCKS {
+                if m.empty == 0 || !told.empty {
+                    return Err("planted sound starvation missed".into());
                 }
-                let source = &self.made.make_contiguous()[..SAMPLES];
-                m.compare(at, source, &block)?;
+                println!("CAUGHT sound starvation, the queue ran empty, {:.1} ms between two blocks", m.longest.as_secs_f64() * 1000.0);
+                *m = Meter::new(m.seconds)?;
+                (m.caught, m.last) = (true, told.at);
+                m.hear(&Told { empty: false, ..told }, source)?;
             }
             self.made.drain(..SAMPLES);
-            m.last = Instant::now();
+            self.heard += 1;
         }
-        self.samples[at] = if self.mute { [0; SAMPLES] } else { block };
-        if self.meter.is_some() && self.samples[at].iter().any(|&v| v != 0) {
-            return Err("refusing nonzero samples on the live test device".into());
-        }
-        let code = unsafe { waveOutWrite(self.device, self.headers[at].get(), HEADER) };
-        if code != 0 {
-            return Err(format!("sound output failed ({code})"));
-        }
-        self.written += 1;
         Ok(())
+    }
+
+    fn finish(mut self) -> Result<(), String> {
+        self.hear(true)?;
+        self.meter.as_mut().map_or(Ok(()), Meter::report)
     }
 }
 
 impl Drop for Speaker {
     fn drop(&mut self) {
-        unsafe {
-            waveOutReset(self.device);
-            for header in &self.headers {
-                waveOutUnprepareHeader(self.device, header.get(), HEADER);
-            }
-            waveOutClose(self.device);
-        }
+        self.line.quit.store(true, Ordering::Release);
+        let _ = self.over.recv_timeout(CLOSING);
     }
 }
 
@@ -440,7 +608,7 @@ impl Sound {
     pub fn open(seconds: Option<usize>, measure: bool, mute: bool) -> Result<Self, String> {
         let device = match seconds {
             Some(n) if !measure => Device::File(Capture::new(n)?),
-            _ => Device::Live(Speaker::open(seconds.filter(|_| measure), mute)?),
+            _ => Device::Live(Speaker::open(seconds.filter(|_| measure), mute || measure || crate::view::hidden(), device::Voice::open)?),
         };
         Ok(Self {
             device,
@@ -519,11 +687,7 @@ impl Sound {
     pub fn finish(self, out: &Path) -> Result<(), String> {
         match self.device {
             Device::File(c) => c.finish(out)?,
-            Device::Live(s) => {
-                if let Some(m) = &s.meter {
-                    m.report(s.written)?;
-                }
-            }
+            Device::Live(s) => s.finish()?,
         }
         Ok(())
     }

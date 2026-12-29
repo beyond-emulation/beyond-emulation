@@ -50,8 +50,9 @@ notes = [
   { at="FLAMES+08424", when=["mode=11|21", "near=65535"], while=["screen=1", "world=2", "mode=5|11|21", "near=65535"], ms=2000, say="Nothing in reach. Swim closer." },
   { at="FLAMES+0E303", end="FLAMES+0E3EF", when=["mode=0..4|6..10|12..16|18..20", "island=1"], while=["screen=1", "world=2"], ms=3000, say="{mode} lost. Press F10 to pick another." },
   { at="FLAMES+0E303", end="FLAMES+0E3EF", when=["mode=20", "island!=1", "icons=0x805A"], while=["screen=1", "world=2"], ms=3000, say="{mode} lost. Press F10 to pick another." },
-  { at="FLAMES+0E303", end="FLAMES+0E3EF", when=["mode=0..4|7|19", "island!=1"], while=["screen=1", "world=2"], ms=3000, say="{mode} lost. Walk, or get another one." },
-  { at="FLAMES+0E303", end="FLAMES+0E3EF", when=["mode=6|8..10|12..16|18|20", "island!=1", "icons!=0x805A"], while=["screen=1", "world=2"], ms=3000, say="{mode} lost. Keep going or get another." },
+  { at="FLAMES+0E303", end="FLAMES+0E3EF", when=["mode=0..4|7|19", "island!=1", "sailed=0"], while=["screen=1", "world=2"], ms=3000, say="{mode} lost. Walk, or get another one." },
+  { at="FLAMES+0E303", end="FLAMES+0E3EF", when=["mode=6|8..10|12..16|18|20", "island!=1", "icons!=0x805A", "sailed=0"], while=["screen=1", "world=2"], ms=3000, say="{mode} lost. Keep going or get another." },
+  { at="FLAMES+0E303", end="FLAMES+0E3EF", when=["mode=0..4|6..10|12..16|18..20", "island!=1", "icons!=0x805A", "sailed!=0"], while=["screen=1", "world=2"], ms=5000, say="{mode} lost. F9 loads your last save." },
   { when=["screen=4", "world=0", "route!=0"], say="Setting a route. Click where you want to go." }]
 
 [[change]]
@@ -69,7 +70,7 @@ keep = [
   { when=["panel!=0"], within=[[2, 276], [158, 199]] },
   { when=["icons=0x7FBE"], within=[[2, 120], [158, 199]] },
   { when=["icons=0x7FBE"], within=[[90, 230], [0, 14]] }]
-cover = { ink=0x0061C3, run=8 }
+cover = { ink=0x0061C3, run=30 }
 arrow = { inks={ b=0x0061C3, r=0xE34100 }, shape=["bbbbbb", "brrrrb", "brrrb", "brrrrb", "brbrrrb", "bb brrrb", "    brrrb", "     brrrb", "      brb", "       b"] }
 help = "Numbers         steps in the help pages (D)"
 

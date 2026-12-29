@@ -2,6 +2,7 @@ use crate::view::Signs;
 use crate::{Config, ResultCode};
 use game::Game;
 use layer::Where;
+use plus::Guide;
 use serde::{Deserialize, Serialize};
 use session::{Moment, Session};
 use std::io::Write;
@@ -13,7 +14,6 @@ use windows_sys::Win32::System::SystemInformation::GetLocalTime;
 
 const FILE: &str = "places.toml";
 const MONTHS: [&str; 12] = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
-const SMALL: [&str; 12] = ["a", "an", "and", "at", "by", "for", "from", "in", "of", "on", "the", "to"];
 const LOOK_MS: u64 = 1000;
 const SETTLED: u32 = 3;
 pub const BY_ITSELF: &str = "by itself";
@@ -36,8 +36,8 @@ pub struct Place {
 }
 
 impl Place {
-    pub fn label(&self) -> String {
-        format!("{}\t{}", spoken(&self.here), date(&self.file).as_ref().unwrap_or(&self.when))
+    pub fn label(&self, guide: &Guide) -> String {
+        format!("{}\t{}", guide.named(&self.here), date(&self.file).as_ref().unwrap_or(&self.when))
     }
 }
 
@@ -80,23 +80,6 @@ fn date(file: &str) -> Option<String> {
     let part = |at: usize| file.get(at..at + 2)?.parse::<usize>().ok();
     let (month, day, hour, minute) = (MONTHS.get(part(10)?.checked_sub(1)?)?, part(12)?, part(15)?, part(17)?);
     Some(format!("{month} {day}, {}:{minute:02} {}", (hour + 11) % 12 + 1, if hour < 12 { "AM" } else { "PM" }))
-}
-
-fn spoken(text: &str) -> String {
-    let mut out = String::with_capacity(text.len());
-    let mut first = true;
-    for ch in text.chars() {
-        out.push(if first { ch } else { ch.to_ascii_lowercase() });
-        first = !ch.is_alphanumeric() && ch != '\'';
-    }
-    let mut words: Vec<_> = out.split(' ').map(str::to_string).collect();
-    for at in 1..words.len() - 1 {
-        let low = words[at].to_lowercase();
-        if SMALL.contains(&low.as_str()) && words[at - 1].ends_with(char::is_alphanumeric) {
-            words[at] = low;
-        }
-    }
-    words.join(" ")
 }
 
 pub fn write(path: &Path, data: &[u8]) -> ResultCode {

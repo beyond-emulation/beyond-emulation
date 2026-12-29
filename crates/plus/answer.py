@@ -66,6 +66,12 @@ They do not see this block either; the program writes under your answer where it
 {more}"""
 
 
+def booklets(copy, game):
+    known = copy / 'games' / game / 'window.toml'
+    told = tomllib.loads(known.read_text(encoding='utf-8')).get('manual', []) if known.is_file() else []
+    return [told] if isinstance(told, dict) else told
+
+
 def files(copy, game):
     root = copy / 'games' / game
     known = [('book.toml', "the help pages of our program, by what is on the screen: the best source for what to do"),
@@ -74,10 +80,13 @@ def files(copy, game):
              ('manual.toml', 'which printed page of the manual belongs to which screen'),
              ('islands.toml', 'every island: its people, what they want, the ways to win it')]
     lines = [f'- games/{game}/{name}: {what}' for name, what in known if (root / name).is_file()]
-    if (copy / 'Manual.txt').is_file():
-        lines.append('- Manual.txt: the text of the whole manual, read by machine, with "=== printed page N" before each page: search it with Grep')
-    if (copy / 'Manual').is_dir():
-        lines.append('- Manual/: a picture of each page of the manual, in order')
+    for one in booklets(copy, game):
+        name, label = one['file'].rsplit('.', 1)[0], one['label']
+        gives_away = '. It gives the solutions away: say no more from it than the player asked for' if 'clue' in label.lower() else ''
+        if (copy / f'{name}.txt').is_file():
+            lines.append(f'- {name}.txt: the whole text of the booklet "{label}", read by machine, with "=== printed page N" before each page: search it with Grep{gives_away}')
+        if (copy / name).is_dir():
+            lines.append(f'- {name}/: a picture of each page of "{label}", in order')
     return '\n'.join(lines)
 
 
@@ -160,10 +169,11 @@ def shown(text):
 
 def content(folder, question):
     picture = lambda path: {'type': 'image', 'source': {'type': 'base64', 'media_type': 'image/png', 'data': base64.b64encode(path.read_bytes()).decode()}}
+    pages = [(folder / f'page-{number}.png', f'The manual, {name} as printed:') for number, name in enumerate(question.get('pages') or [], 1)]
     parts = []
-    for path in [folder / 'picture.png', *sorted(folder.glob('page-*.png'))]:
+    for path, name in [(folder / 'picture.png', 'The game now:'), *pages]:
         if path.is_file():
-            parts += [{'type': 'text', 'text': 'The game now:' if path.stem == 'picture' else f'The manual, printed page {path.stem[5:]}:'}, picture(path)]
+            parts += [{'type': 'text', 'text': name}, picture(path)]
     known = [('Where the player is', question.get('place')), ('The screen', question.get('screen')), ('Manual page for this screen', question.get('screen_page')), ('Manual page the player has open', question.get('open_page'))]
     text = [f'{name}: {value}' for name, value in known if value]
     if question.get('stands'):

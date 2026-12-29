@@ -8,7 +8,7 @@ use windows::Storage::Streams::{DataReader, IRandomAccessStream, InMemoryRandomA
 use windows::Win32::System::WinRT::CreateRandomAccessStreamOnFile;
 
 const TO_READ: u32 = 0;
-const DOUBLE: f32 = 1.15;
+const DOUBLE: f32 = 1.05;
 
 #[derive(Clone, Copy)]
 struct Leaf {

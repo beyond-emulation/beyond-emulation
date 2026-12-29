@@ -21,9 +21,11 @@ The manual of a game belongs to its publisher and is not provided here. Put your
 - a PDF named `Manual.pdf`, or
 - a folder `Manual` with one picture (JPG or PNG) for each page, in the order of their names.
 
-It stays there when `make.py` runs again. The program draws it itself, with the PDF part of Windows. *Flames of Freedom* and *Wizardry* know their manual. The other four games have no table `[manual]` in their `window.toml` yet, so they show none; [TOOL.md](TOOL.md) says what goes into it.
+It stays there when `make.py` runs again. The program draws it itself, with the PDF part of Windows. *Flames of Freedom* and *Wizardry* know their manual; while the file is missing, the tab says so. The other four games have no table `[manual]` in their `window.toml` yet, so they show none; [TOOL.md](TOOL.md) says what goes into it.
 
-**If the wrong page comes up**, your scan has more or fewer sheets before page 1 than ours. In `games/GAME/window.toml`, under `[manual]`, `before` is the number of sheets before printed page 1. The chapters stand below it. `games/GAME/manual.toml` says which printed page belongs to which screen. After a change run `make.py` for the game again.
+**Several booklets**, a rule book and a map for example: in `games/GAME/window.toml` write one table `[[manual]]` for each in place of `[manual]`, with `file = "Booklets/Map.pdf"` (its place beside `Play.exe`), `label = "Map"`, `before` and `chapters`, and run `make.py` for the game again. When two or more of them are there, each gets a button. A `[[page]]` in `manual.toml` whose page is not in the first booklet says so with `book = "Map"`; a game without `manual.toml` shows its booklets and does not turn them.
+
+**If the wrong page comes up**, your scan has more or fewer pages before page 1 than ours. In `games/GAME/window.toml`, under `[manual]`, `before` is the number of pages before printed page 1; a sheet with two pages side by side counts as two. The chapters stand below it. `games/GAME/manual.toml` says which printed page belongs to which screen. After a change run `make.py` for the game again.
 
 ## Ask: the box linked to your AI
 
@@ -49,7 +51,7 @@ What you can type:
 
 **What leaves your PC.** With each question the picture of the game's window, the page of your manual, the state of the game, its keys and its menu go to Claude, through your own account. Claude can read the files in the game's folder and in this repository; it cannot write there. Nothing of the game is sent before you ask.
 
-`games/GAME/ask.md` holds what the AI should know about one game. If you have the manual as `Manual.pdf`, `python crates/plus/manual_text.py made/flames` writes its text beside it as `Manual.txt`, so that the AI can search it. That needs PyMuPDF, Pillow and Tesseract.
+`games/GAME/ask.md` holds what the AI should know about one game. `python crates/plus/manual_text.py made/flames` writes the words of your manual beside it as `Manual.txt`, and those of every further booklet beside that one, so that the AI can search them. That needs PyMuPDF, Pillow and Tesseract.
 
 To take the link away, delete `made/answerer.txt`.
 
@@ -62,7 +64,7 @@ The link is a folder, `made/GAME/Player/ask`, and anything that can read and wri
 | `open` | the game | is there while the game runs |
 | `linked` | you | the name that the tab shows. Write it anew every few seconds: older than ten seconds means nobody is there |
 | `0001/question.toml` | the game | the question, the place, the screen, the keys, the menu, the state of the game |
-| `0001/picture.png`, `0001/page-40.png` | the game | the game's window and the page of the manual |
+| `0001/picture.png`, `0001/page-1.png`, `0001/page-2.png` | the game | the game's window, the page of the manual for this screen, and the page that is open if it is another one; `pages` in `question.toml` names them |
 | `0001/writing.md` | you | the answer as far as it is written |
 | `0001/answer.md` | you | the finished answer, written last. A line `key \| what happens` becomes a line of the key list |
 | `0001/do.txt` | you | lines of the menu to be done, such as `Changes > High-resolution graphics = off` |

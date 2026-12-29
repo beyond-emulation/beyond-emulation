@@ -17,9 +17,13 @@ const STEP: usize = 400;
 const WIDEST: usize = 2400;
 
 #[derive(Clone, Default, Deserialize)]
+#[serde(try_from = "toml::Value")]
+pub struct Manual(pub Vec<Booklet>);
+
+#[derive(Clone, Default, Deserialize)]
 #[serde(deny_unknown_fields)]
-pub struct Manual {
-    file: String,
+pub struct Booklet {
+    pub(crate) file: String,
     pub label: String,
     #[serde(default)]
     before: usize,
@@ -67,11 +71,72 @@ unsafe fn copied(bitmap: *mut GpBitmap) -> Result<Picture, i32> {
     Ok(Picture { width: width as usize, height: height as usize, pixels })
 }
 
+impl TryFrom<toml::Value> for Manual {
+    type Error = toml::de::Error;
+    fn try_from(told: toml::Value) -> Result<Self, Self::Error> {
+        let all = match told {
+            toml::Value::Array(all) => all,
+            one => vec![one],
+        };
+        all.into_iter().map(toml::Value::try_into).collect::<Result<_, _>>().map(Self)
+    }
+}
+
 impl Manual {
     pub fn find(&mut self, game: &Game) {
-        if self.file.is_empty() {
-            return;
+        self.0.iter_mut().for_each(|booklet| booklet.find(game));
+    }
+
+    pub fn has_pages(&self) -> bool {
+        self.0.iter().any(|booklet| booklet.pages() > 0)
+    }
+
+    pub(crate) fn there(&self) -> impl Iterator<Item = (usize, &Booklet)> {
+        self.0.iter().enumerate().filter(|(_, booklet)| booklet.is_there())
+    }
+
+    pub(crate) fn is_shelf(&self) -> bool {
+        self.there().nth(1).is_some()
+    }
+
+    pub fn missing(&self, which: usize) -> String {
+        let booklet = self.0.get(which);
+        let name = booklet.map(|booklet| booklet.label.as_str()).filter(|name| !name.is_empty()).unwrap_or("The original manual");
+        match booklet {
+            Some(Booklet { is_spoiled: true, file, .. }) => format!("{name} could not be opened: Windows cannot read the file {file}"),
+            _ if self.0.len() > 1 => "The original booklets are not included with this copy of the game".into(),
+            _ => format!("{name} is not included with this copy of the game"),
         }
+    }
+
+    pub(crate) fn named(&self, label: &str) -> Option<usize> {
+        self.0.iter().position(|booklet| label.is_empty() || booklet.label == label)
+    }
+
+    pub(crate) fn opens_with(&self, file: &str) -> usize {
+        let known = self.there().find(|(_, booklet)| booklet.file == file).or_else(|| self.there().next());
+        known.map_or(0, |(which, _)| which)
+    }
+
+    pub(crate) fn chapter(&self, mut at: usize) -> Option<(usize, usize)> {
+        for (which, booklet) in self.0.iter().enumerate() {
+            if at < booklet.chapters.len() {
+                return Some((which, at));
+            }
+            at -= booklet.chapters.len();
+        }
+        None
+    }
+
+    pub(crate) fn called(&self, which: usize, page: usize) -> Option<String> {
+        let booklet = self.0.get(which).filter(|booklet| page < booklet.pages())?;
+        let page = booklet.printed(page)?;
+        Some(if self.is_shelf() { format!("{}, page {page}", booklet.label) } else { format!("page {page}") })
+    }
+}
+
+impl Booklet {
+    fn find(&mut self, game: &Game) {
         let files: Vec<_> = game.folder.ancestors().step_by(2).take(2).map(|root| root.join(&self.file)).collect();
         self.pictures = files.iter().map(|file| pictures(&file.with_extension(""))).find(|all| !all.is_empty()).unwrap_or_default();
         if !self.pictures.is_empty() {
@@ -80,7 +145,7 @@ impl Manual {
         for file in files.iter().filter(|file| file.is_file()) {
             match Paper::open(file, self.whole) {
                 Ok(paper) => {
-                    println!("the manual comes from {}, {} pages", file.display(), paper.pages());
+                    println!("{} comes from {}, {} pages", self.label, file.display(), paper.pages());
                     (self.paper, self.is_spoiled) = (Some(paper), false);
                     return;
                 }
@@ -92,9 +157,8 @@ impl Manual {
         }
     }
 
-    pub fn missing(&self) -> String {
-        let name = if self.label.is_empty() { "The original manual" } else { &self.label };
-        if self.is_spoiled { format!("{name} could not be opened: Windows cannot read the file {}", self.file) } else { format!("{name} is not included with this copy of the game") }
+    pub fn is_there(&self) -> bool {
+        self.is_spoiled || self.pages() > 0
     }
 
     pub(crate) fn shape(&self) -> Option<(usize, usize)> {

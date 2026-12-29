@@ -2,7 +2,7 @@ use crate::ask::{listed, Question, Talk};
 use crate::canvas::{seen, wide, Canvas, LEFT, MIDDLE};
 use crate::guide::{Guide, Now};
 use crate::loose::{self, Own};
-use crate::manual::Manual;
+use crate::manual::Booklet;
 use crate::change::Change;
 use crate::menu::{self, Item};
 use crate::mine::{self, One, State};
@@ -10,11 +10,12 @@ use crate::rows::MINE;
 use crate::reader::Sheet;
 use crate::scale::scaled;
 use crate::scenario::{Answer, Scenario};
+use crate::slider::Slider;
 use crate::typing::{Typed, TO_GAME, TO_TEXT};
 use crate::{Ask, Order, Round, Told};
 use serde::{Deserialize, Serialize};
 use session::Picture;
-use std::collections::VecDeque;
+use std::collections::{BTreeMap, VecDeque};
 use std::ptr::{null, null_mut};
 use std::sync::atomic::Ordering;
 use std::sync::mpsc::{Receiver, TryRecvError};
@@ -84,6 +85,7 @@ impl Tab {
 #[serde(default)]
 pub(crate) struct Kept {
     pub open: bool,
+    pub book: String,
     pub page: usize,
     pub down: f32,
     pub width: i32,
@@ -91,11 +93,12 @@ pub(crate) struct Kept {
     pub tab: Option<Tab>,
     pub detached: bool,
     pub own: Option<Own>,
+    pub places: BTreeMap<String, (usize, f32)>,
 }
 
 impl Default for Kept {
     fn default() -> Self {
-        Self { open: true, page: 1, down: 0.0, width: 0, follows: true, tab: None, detached: false, own: None }
+        Self { open: true, book: String::new(), page: 1, down: 0.0, width: 0, follows: true, tab: None, detached: false, own: None, places: BTreeMap::new() }
     }
 }
 
@@ -110,6 +113,7 @@ pub(crate) enum Act {
     Fold(usize),
     Next,
     Before,
+    Book(usize),
     Chapters,
     Chapter(usize),
     Follow,
@@ -118,6 +122,7 @@ pub(crate) enum Act {
     Detach,
     Close,
     Slide,
+    Roll,
     Edge(u8),
     Grip,
 }
@@ -149,7 +154,8 @@ pub(crate) struct Page {
     pub window: HWND,
     pub told: Arc<Told>,
     pub guide: Guide,
-    pub manual: Manual,
+    pub manual: Booklet,
+    pub book: usize,
     pub menu: Vec<Item>,
     seen: Vec<Item>,
     looked: Instant,
@@ -188,7 +194,9 @@ pub(crate) struct Page {
     pub stale: bool,
     is_apart: bool,
     pub picks: bool,
+    pub is_turned: bool,
     pub listed: i32,
+    pub list: Option<Slider>,
     downs: [i32; Tab::NAMES.len()],
     pub tall: i32,
     pub column: i32,
@@ -286,14 +294,14 @@ impl Page {
     fn new(game: HWND, window: HWND, told: Arc<Told>, guide: Guide) -> Self {
         let text = std::fs::read_to_string(&guide.kept).unwrap_or_default();
         let mut kept: Kept = toml::from_str(&text).unwrap_or_default();
-        kept.page = kept.page.clamp(1, guide.manual.pages().max(1));
         kept.down = if kept.down.is_finite() { kept.down.clamp(0.0, 1.0) } else { 0.0 };
         let now = Instant::now();
         let mut page = Self {
             game,
             window,
             told,
-            manual: guide.manual.clone(),
+            manual: Booklet::default(),
+            book: 0,
             talk: Talk::open(guide.kept.with_file_name("ask")),
             is_full: false,
             is_between: false,
@@ -333,7 +341,9 @@ impl Page {
             stale: true,
             is_apart: false,
             picks: false,
+            is_turned: true,
             listed: 0,
+            list: None,
             downs: Default::default(),
             tall: 0,
             column: 0,
@@ -345,11 +355,10 @@ impl Page {
             held: None,
             notches: 0,
         };
-        if let Some(shape) = page.manual.shape() {
-            page.shape = shape;
-        } else if let Ok(picture) = page.open_whole() {
-            page.shape = (picture.width.max(1), picture.height.max(1));
-        }
+        let first = page.guide.manual.there().next().map(|(_, booklet)| booklet);
+        let shape = first.and_then(|booklet| booklet.shape().or_else(|| booklet.picture(0, 0).ok().map(|cover| (cover.width.max(1), cover.height.max(1)))));
+        page.shape = shape.unwrap_or(page.shape);
+        page.takes_booklet();
         page
     }
 
@@ -359,7 +368,7 @@ impl Page {
 
     pub(crate) fn tab(&self) -> Tab {
         let tabs = self.tabs();
-        let first = if self.manual.pages() > 0 || tabs.len() < 2 { Tab::Manual } else { tabs[1] };
+        let first = if self.guide.manual.has_pages() || tabs.len() < 2 { Tab::Manual } else { tabs[1] };
         self.kept.tab.filter(|tab| tabs.contains(tab)).unwrap_or(first)
     }
 
@@ -374,7 +383,9 @@ impl Page {
         loop {
             match asked.try_recv() {
                 Ok(Ask::Chapter(chapter)) => {
+                    let Some((book, chapter)) = self.guide.manual.chapter(chapter) else { continue };
                     self.turn_tab(Tab::Manual);
+                    self.opens(book);
                     self.act(Act::Chapter(chapter));
                 }
                 Ok(Ask::Question(text)) if self.tries_here() => self.tells(|answer| answer.said.push(text)),
@@ -393,7 +404,6 @@ impl Page {
 
     fn begins(&mut self, Round { guide, trial, why }: Round) {
         let kept = std::mem::take(&mut self.guide.kept);
-        self.manual = guide.manual.clone();
         self.guide = guide;
         self.guide.kept = kept;
         (self.is_between, self.is_leaving) = (true, false);
@@ -405,6 +415,7 @@ impl Page {
         if let Some(mine) = self.his_page.take_if(|_| self.trial.is_none()) {
             self.kept = Kept { width: self.kept.width, detached: self.kept.detached, own: self.kept.own, ..mine };
         }
+        self.takes_booklet();
         if is_new && self.trial.is_some() || self.refused.is_some() {
             self.turn_tab(Tab::Try);
             self.downs[Tab::Try as usize] = 0;
@@ -596,16 +607,19 @@ impl Page {
         let folder = self.talk.begin(&asked);
         self.stale = true;
         let now = &self.now;
-        let (there, open) = (now.spot.page, self.at());
-        let printed = |page: usize| self.manual.printed(page).filter(|_| self.manual.pages() > 0);
+        let (there, open) = (now.spot.page.map(|page| (now.spot.book, page)), (self.book, self.at()));
+        let called = |(book, page): (usize, usize)| self.guide.manual.called(book, page);
+        let mut pages: Vec<_> = there.into_iter().chain([open]).filter(|&page| called(page).is_some()).collect();
+        pages.dedup();
         let question = Question {
             asked,
             game: self.guide.name.clone(),
             place: self.trial.as_ref().map_or_else(|| now.here.clone(), |trial| format!("{}, in a small test called \"{}\", not in the player's own game", now.here, trial.title())),
             screen: now.spot.name.clone(),
             stands: now.stands,
-            screen_page: there.and_then(printed),
-            open_page: printed(open),
+            screen_page: there.and_then(called),
+            open_page: called(open),
+            pages: pages.iter().filter_map(|&page| called(page)).collect(),
             keys: now.keys.iter().map(|[key, pad, what]| format!("{key}{}{pad} : {what}", if pad.is_empty() { "" } else { " or pad " })).collect(),
             help: now.cards.iter().map(|card| format!("{}\n{}", card.title, card.lines.join("\n"))).collect(),
             menu: self.lines().iter().map(|line| listed(line, &line.path.strip_prefix("Changes > ").map_or_else(String::new, |name| self.why(name)))).collect(),
@@ -616,9 +630,9 @@ impl Page {
             if let Some(picture) = seen(self.game) {
                 game::keep_picture(&folder.join("picture.png"), &smaller(picture, SEEN))?;
             }
-            for page in [there, Some(open)].into_iter().flatten().filter(|&page| printed(page).is_some()) {
-                let picture = self.manual.picture(page, LEGIBLE)?;
-                game::keep_picture(&folder.join(format!("page-{}.png", printed(page).unwrap_or(0))), &smaller(picture, LEGIBLE))?;
+            for (at, &(book, page)) in pages.iter().enumerate() {
+                let picture = self.guide.manual.0[book].picture(page, LEGIBLE)?;
+                game::keep_picture(&folder.join(format!("page-{}.png", at + 1)), &smaller(picture, LEGIBLE))?;
             }
             let text = toml::to_string(&question).map_err(|why| why.to_string())?;
             game::write(&folder.join("question.toml"), text.as_bytes())
@@ -644,7 +658,7 @@ impl Page {
     }
 
     pub(crate) fn heads(&self) -> i32 {
-        let own = if self.tab() != Tab::Manual || self.manual.pages() == 0 { 0 } else if self.has_list() { 1 } else { 2 };
+        let own = if self.tab() == Tab::Manual { self.shelf_rows() + if self.manual.pages() == 0 { 0 } else if self.has_list() { 1 } else { 2 } } else { 0 };
         self.u(HEAD) * (self.above() + own) + if self.tab() == Tab::Ask { self.talk.high } else { 0 }
     }
 
@@ -751,6 +765,7 @@ impl Page {
                 self.kept.detached = !self.kept.detached;
                 println!("the plus page stands {}", if self.kept.detached { "on its own" } else { "at the game window" });
             }
+            Act::Book(which) => self.opens_by_hand(which),
             Act::Chapter(chapter) => {
                 self.turn_by_hand(self.manual.page_of(chapter) + 1);
                 self.picks = false;
@@ -760,7 +775,7 @@ impl Page {
                 self.kept.open = false;
                 println!("the plus page is closed");
             }
-            Act::Slide | Act::Edge(_) | Act::Grip => {}
+            Act::Slide | Act::Roll | Act::Edge(_) | Act::Grip => {}
         }
         self.touched();
     }
@@ -812,10 +827,10 @@ impl Page {
 
     fn drag(&mut self, held: Held, at: Size) {
         match held.act {
-            Act::Slide => {
-                let (view, lane) = (self.view(), size_of_room(&self.view()).1);
-                let whole = self.most() + lane;
-                self.slide(((at.1 - held.from.1 - view.top) as i64 * whole as i64 / lane.max(1) as i64) as i32);
+            Act::Slide => self.slide(self.slider().pulled(at.1, held.from.1)),
+            Act::Roll => {
+                self.listed = self.list.map_or(0, |list| list.pulled(at.1, held.from.1));
+                self.stale = true;
             }
             Act::Edge(_) | Act::Grip => self.pull(held, at),
             _ => {}
@@ -834,7 +849,7 @@ impl Page {
                 let over = self.held.map(|held| held.act).or_else(|| self.spot(at));
                 let shape = match over {
                     Some(Act::Edge(sides)) => loose::shape(sides),
-                    Some(Act::Slide | Act::Grip) | None => IDC_ARROW,
+                    Some(Act::Slide | Act::Roll | Act::Grip) | None => IDC_ARROW,
                     Some(_) => IDC_HAND,
                 };
                 unsafe {
@@ -849,16 +864,15 @@ impl Page {
                 let Some(act) = self.spot(at) else { return };
                 unsafe { SetCapture(self.window) };
                 match act {
-                    Act::Slide => {
-                        let thumb = self.thumb();
-                        let from = if (thumb.top..thumb.bottom).contains(&at.1) { at.1 - thumb.top } else { (thumb.bottom - thumb.top) / 2 };
-                        let held = Held { act, from: (0, from), before: None };
+                    Act::Slide | Act::Roll => {
+                        let slider = if act == Act::Roll { self.list } else { None }.unwrap_or_else(|| self.slider());
+                        let held = Held { act, from: (0, slider.grip(at.1)), before: None };
                         self.held = Some(held);
                         self.drag(held, at);
                     }
                     _ => self.holds(act, at),
                 }
-                if !matches!(act, Act::Slide | Act::Close | Act::Edge(_) | Act::Grip) {
+                if !matches!(act, Act::Slide | Act::Roll | Act::Close | Act::Edge(_) | Act::Grip) {
                     self.act(act);
                 }
             }
@@ -933,20 +947,23 @@ impl Page {
         }
     }
 
-    fn thumb(&self) -> RECT {
-        let (view, most) = (self.view(), self.most());
-        let lane = size_of_room(&view).1;
-        let whole = (most + lane).max(1) as i64;
-        let of = |part: i32| (part as i64 * lane as i64 / whole) as i32;
-        let (top, left) = (view.top + of(self.top()), view.right + self.u(2));
-        RECT { left, top, right: left + self.u(LANE - EDGE), bottom: top + of(lane) }
+    pub(crate) fn lane_at(&self, room: &RECT) -> RECT {
+        let left = room.right + self.u(2);
+        RECT { left, right: left + self.u(LANE - EDGE), ..*room }
+    }
+
+    fn slider(&self) -> Slider {
+        Slider { lane: self.lane_at(&self.view()), at: self.top(), most: self.most() }
+    }
+
+    pub(crate) fn draw_slider(&mut self, canvas: &Canvas, slider: &Slider, act: Act) {
+        canvas.fill(slider.thumb(), if self.over == Some(act) { INK } else { QUIET });
+        self.spots.push((slider.lane, act));
     }
 
     pub(crate) fn draw_thumb(&mut self, canvas: &Canvas) {
         if self.most() > 0 {
-            let (view, thumb) = (self.view(), self.thumb());
-            canvas.fill(thumb, if self.over == Some(Act::Slide) { INK } else { QUIET });
-            self.spots.push((RECT { top: view.top, bottom: view.bottom, ..thumb }, Act::Slide));
+            self.draw_slider(canvas, &self.slider(), Act::Slide);
         }
     }
 

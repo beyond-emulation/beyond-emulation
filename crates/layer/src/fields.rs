@@ -1,3 +1,4 @@
+use crate::band::Band;
 use crate::named::Names;
 use game::Game;
 use serde::Deserialize;
@@ -53,11 +54,27 @@ impl Field {
     }
 }
 
+#[derive(Clone, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct Sum {
+    of: BTreeMap<String, i64>,
+    #[serde(default)]
+    plus: i64,
+    #[serde(default = "one")]
+    over: i64,
+}
+
+fn one() -> i64 {
+    1
+}
+
 #[derive(Default)]
 pub struct Fields {
     values: BTreeMap<String, Field>,
+    sums: BTreeMap<String, Sum>,
     pub names: Names,
     pub words: BTreeMap<String, BTreeMap<u32, String>>,
+    pub bands: BTreeMap<String, Band>,
 }
 
 const MINUTES: u32 = 24 * 60;
@@ -127,6 +144,18 @@ impl Fields {
             }
             self.values.insert(name.clone(), Field::parse(s).map_err(|e| format!("{name}: {e}"))?);
         }
+        Ok(())
+    }
+
+    pub fn add_sum(&mut self, name: &str, sum: &Sum) -> Result<(), String> {
+        if self.require(name).is_ok() {
+            return Err(format!("the name {name} exists already"));
+        }
+        if sum.over < 1 {
+            return Err(format!("{name}: a sum is divided by at least one"));
+        }
+        sum.of.keys().try_for_each(|part| self.require(part)).map_err(|e| format!("{name}: {e}"))?;
+        self.sums.insert(name.to_string(), sum.clone());
         Ok(())
     }
 
@@ -204,7 +233,7 @@ impl Fields {
     }
 
     pub fn require(&self, key: &str) -> Result<(), String> {
-        if self.values.contains_key(key) {
+        if self.values.contains_key(key) || self.sums.contains_key(key) || self.bands.contains_key(key) {
             Ok(())
         } else {
             Err(format!("no field or named value {key}"))
@@ -227,6 +256,13 @@ impl Fields {
     }
 
     pub fn get(&self, w: &World, key: &str) -> Option<u32> {
+        if let Some(band) = self.bands.get(key) {
+            return Some(band.next(self, w).map_or(0, |next| next.number as u32 + 1));
+        }
+        if let Some(sum) = self.sums.get(key) {
+            let parts = sum.of.iter().map(|(part, times)| Some(i64::from(self.get(w, part)?) * times)).sum::<Option<i64>>()?;
+            return Some((parts + sum.plus).div_euclid(sum.over).clamp(0, i64::from(u32::MAX)) as u32);
+        }
         let field = self.values.get(key)?;
         if field.string { return None }
         let at = self.address(w, field)?;

@@ -2,6 +2,7 @@ use crate::canvas::{Canvas, LEFT, LINES, MIDDLE, RIGHT};
 use crate::loose::LEAST;
 use crate::page::{size_of_room, Act, Page, Size, Tab, DARK, DIM, EDGE, FOLLOWED, HEAD, INK, LANE, LIT, OVER, OWN, PAPER, QUIET};
 use crate::scale::scaled;
+use crate::slider::Slider;
 use session::Picture;
 use windows_sys::Win32::Foundation::*;
 use windows_sys::Win32::Graphics::Gdi::{FW_NORMAL, FW_SEMIBOLD};
@@ -15,6 +16,7 @@ const STATE: i32 = 290;
 
 pub(crate) struct Sheet {
     page: usize,
+    across: i32,
     size: Size,
     made: Result<Vec<u32>, String>,
 }
@@ -25,14 +27,59 @@ impl Page {
     }
 
     pub(crate) fn go_there(&mut self) {
-        if let Some(page) = self.now.spot.page.filter(|&page| page != self.at() && self.manual.pages() > 0) {
-            println!("the game is at: {}", self.now.spot.name);
+        let (book, name) = (self.now.spot.book, self.now.spot.name.clone());
+        if let Some(page) = self.now.spot.page.filter(|&page| (book, page) != (self.book, self.at())) {
+            println!("the game is at: {name}");
+            self.opens(book);
             self.turn_to(page + 1);
         }
     }
 
+    pub(crate) fn takes_booklet(&mut self) {
+        let was = std::mem::take(&mut self.manual.file);
+        self.book = self.guide.manual.opens_with(&self.kept.book);
+        self.manual = self.guide.manual.0.get(self.book).cloned().unwrap_or_default();
+        if !self.kept.book.is_empty() && self.kept.book != self.manual.file {
+            (self.kept.page, self.kept.down) = self.kept.places.remove(&self.manual.file).unwrap_or((1, 0.0));
+        }
+        self.kept.book.clone_from(&self.manual.file);
+        self.kept.page = self.kept.page.clamp(1, self.manual.pages().max(1));
+        if self.manual.file != was {
+            self.whole = None;
+            self.sheets.clear();
+            (self.picks, self.is_turned, self.listed) = (false, true, 0);
+        }
+    }
+
+    pub(crate) fn opens(&mut self, book: usize) {
+        let Some(file) = self.guide.manual.0.get(book).filter(|booklet| booklet.is_there() && book != self.book).map(|booklet| booklet.file.clone()) else { return };
+        self.kept.places.insert(std::mem::take(&mut self.kept.book), (self.kept.page, self.kept.down));
+        (self.kept.page, self.kept.down) = self.kept.places.remove(&file).unwrap_or((1, 0.0));
+        self.kept.book = file;
+        self.takes_booklet();
+        self.touched();
+        println!("the booklet {} is open", self.manual.label);
+    }
+
+    pub(crate) fn opens_by_hand(&mut self, book: usize) {
+        if book != self.book {
+            self.stays();
+            self.opens(book);
+        }
+    }
+
+    fn stays(&mut self) {
+        if self.guide.key().is_some() && std::mem::take(&mut self.kept.follows) {
+            println!("the manual stays where the player turns it");
+        }
+    }
+
     fn drawn_wide(&self) -> usize {
-        self.manual.drawn_for(self.fitted(self.shape).0)
+        self.manual.drawn_for(self.across())
+    }
+
+    fn across(&self) -> i32 {
+        size_of_room(&self.view()).0.max(1)
     }
 
     pub(crate) fn open_whole(&mut self) -> &Result<Picture, String> {
@@ -60,15 +107,21 @@ impl Page {
     }
 
     pub(crate) fn fitted(&self, (from_wide, from_high): (usize, usize)) -> Size {
-        let across = size_of_room(&self.view()).0.max(1);
-        (across, (across as usize * from_high / from_wide.max(1)).max(1) as i32)
+        let across = self.across() as usize;
+        let (high, most) = (across * from_high / from_wide.max(1), across * self.shape.1 / self.shape.0);
+        let (wide, high) = if high > most { (most * from_wide / from_high.max(1), most) } else { (across, high) };
+        (wide.max(1) as i32, high.max(1) as i32)
+    }
+
+    pub(crate) fn shelf_rows(&self) -> i32 {
+        i32::from(self.guide.manual.is_shelf())
     }
 
     pub(crate) fn natural(&self, high: i32) -> i32 {
-        if self.manual.pages() == 0 {
+        if !self.guide.manual.has_pages() {
             return self.u(PLAIN_WIDE);
         }
-        let page = |rows: i32| ((high - self.u(HEAD) * rows - self.u(EDGE) * 2).max(1) as usize * self.shape.0 / self.shape.1) as i32;
+        let page = |rows: i32| ((high - self.u(HEAD) * (rows + self.shelf_rows()) - self.u(EDGE) * 2).max(1) as usize * self.shape.0 / self.shape.1) as i32;
         let wide = if page(2) >= self.u(READABLE) { page(2) + self.u(LANE * 2 + LIST) } else { page(if self.is_loose { 4 } else { self.above() + 2 }) + self.u(LANE * 2) };
         wide.max(self.u(LEAST))
     }
@@ -85,6 +138,7 @@ impl Page {
         let page = page.clamp(1, self.manual.pages().max(1));
         let is_new = page != self.kept.page;
         (self.kept.page, self.kept.down) = (page, 0.0);
+        self.is_turned = true;
         self.touched();
         if is_new {
             println!("the manual shows printed page {:?}, picture {page} of {}", self.manual.printed(page - 1), self.manual.pages());
@@ -92,9 +146,7 @@ impl Page {
     }
 
     pub(crate) fn turn_by_hand(&mut self, page: usize) {
-        if self.guide.key().is_some() && std::mem::take(&mut self.kept.follows) {
-            println!("the manual stays where the player turns it");
-        }
+        self.stays();
         self.turn_to(page);
     }
 
@@ -109,12 +161,12 @@ impl Page {
         };
         let size = whole.as_ref().map_or((1, 1), |picture| self.fitted((picture.width, picture.height)));
         let made = whole.as_ref().map(|picture| scaled(picture, (size.0 as usize, size.1 as usize))).map_err(String::clone);
-        self.sheets.push(Sheet { page, size, made });
+        self.sheets.push(Sheet { page, across: self.across(), size, made });
     }
 
     fn has(&self, page: usize) -> bool {
-        let across = self.fitted(self.shape).0;
-        self.sheets.iter().any(|sheet| sheet.page == page && (sheet.size.0 == across || sheet.made.is_err()))
+        let across = self.across();
+        self.sheets.iter().any(|sheet| sheet.page == page && (sheet.across == across || sheet.made.is_err()))
     }
 
     pub(crate) fn looks_ahead(&mut self) -> bool {
@@ -133,12 +185,15 @@ impl Page {
 
     pub(crate) fn draw_manual(&mut self, canvas: &mut Canvas) {
         let (wide, high) = canvas.size;
-        if self.manual.pages() == 0 {
-            let room = RECT { left: self.u(LANE), top: self.u(HEAD + LANE), right: wide - self.u(LANE), bottom: high };
-            return canvas.write(&format!("{}.", self.manual.missing()), room, (self.u(16), FW_NORMAL), QUIET, LINES);
+        if self.shelf_rows() > 0 {
+            self.draw_shelf(canvas, wide);
         }
-        let (at, across) = (self.at(), self.fitted(self.shape).0);
-        self.sheets.retain(|sheet| sheet.page.abs_diff(at) <= 1 && (sheet.size.0 == across || sheet.made.is_err()));
+        if self.manual.pages() == 0 {
+            let room = RECT { left: self.u(LANE), top: self.heads() + self.u(LANE), right: wide - self.u(LANE), bottom: high };
+            return canvas.write(&format!("{}.", self.guide.manual.missing(self.book)), room, (self.u(16), FW_NORMAL), QUIET, LINES);
+        }
+        let (at, across) = (self.at(), self.across());
+        self.sheets.retain(|sheet| sheet.page.abs_diff(at) <= 1 && (sheet.across == across || sheet.made.is_err()));
         if !self.has(at) {
             self.make(at);
         }
@@ -153,9 +208,32 @@ impl Page {
         self.draw_turns(canvas, wide);
     }
 
+    fn draw_shelf(&mut self, canvas: &Canvas, wide: i32) {
+        let top = self.u(HEAD) * self.above();
+        let row = RECT { left: 0, top, right: wide, bottom: top + self.u(HEAD) };
+        let all: Vec<_> = self.guide.manual.there().map(|(which, booklet)| (which, booklet.label.clone())).collect();
+        let (mut letters, mut gap) = (self.u(15), self.u(24));
+        let across = |letters: i32, gap: i32| all.iter().map(|(_, name)| canvas.width(name, (letters, FW_NORMAL)) + gap).sum::<i32>();
+        while letters > self.u(9) && across(letters, gap) > wide - self.u(EDGE) {
+            (letters, gap) = (letters - 1, (gap - self.u(2)).max(self.u(6)));
+        }
+        canvas.fill(row, PAPER);
+        let mut left = self.u(EDGE) / 2;
+        for (which, name) in all {
+            let room = RECT { left, right: left + canvas.width(&name, (letters, FW_NORMAL)) + gap, ..row };
+            let act = Act::Book(which);
+            let (is_open, is_over) = (which == self.book, self.over == Some(act));
+            let face = RECT { left: room.left + self.u(2), top: room.top + self.u(4), right: room.right - self.u(2), bottom: room.bottom - self.u(4) };
+            canvas.fill(face, if is_open { LIT } else if is_over { OVER } else { PAPER });
+            canvas.write(&name, room, (letters, FW_NORMAL), if is_open || is_over { INK } else { QUIET }, MIDDLE);
+            self.spots.push((room, act));
+            left = room.right;
+        }
+    }
+
     fn draw_turns(&mut self, canvas: &Canvas, wide: i32) {
         let (head, edge, plain) = (self.u(HEAD), self.u(EDGE), (self.u(16), FW_NORMAL));
-        let above = self.above();
+        let above = self.above() + self.shelf_rows();
         let row = |number: i32| RECT { left: 0, top: head * number, right: wide, bottom: head * (number + 1) };
         canvas.fill(RECT { top: head * above, bottom: self.heads(), ..row(0) }, PAPER);
         let mut top = row(above);
@@ -198,12 +276,12 @@ impl Page {
         let Some(key) = self.guide.key().map(str::to_uppercase) else {
             return canvas.write(&self.manual.label, RECT { left: room.left + self.u(EDGE), ..room }, (self.u(16), FW_SEMIBOLD), INK, LEFT);
         };
-        let there = self.now.spot.page.and_then(|page| self.manual.printed(page));
+        let there = self.now.spot.page.and_then(|page| self.guide.manual.called(self.now.spot.book, page));
         let name = &self.now.spot.name;
         let texts = match (self.kept.follows, there) {
             (true, Some(_)) => [format!("Following the game: {name}"), format!("Following: {name}")],
             (true, None) => ["Following the game".into(), "Following the game".into()],
-            (false, Some(page)) => [format!("Press {key} to follow the game again (page {page}, {name})"), format!("Press {key} to follow the game again")],
+            (false, Some(page)) => [format!("Press {key} to follow the game again ({page}, {name})"), format!("Press {key} to follow the game again")],
             (false, None) => [format!("Press {key} to follow the game again"), format!("{key}: follow the game")],
         };
         let mut letters = self.u(15);
@@ -234,7 +312,7 @@ impl Page {
         self.picks = false;
         let (view, top, at) = (self.view(), self.top(), self.at());
         match self.sheets.iter().find(|sheet| sheet.page == at).map(|sheet| (&sheet.made, sheet.size)) {
-            Some((Ok(dots), size)) => canvas.lay(dots, size.0 as usize, top as usize, view),
+            Some((Ok(dots), size)) => canvas.lay(dots, size.0 as usize, top as usize, RECT { left: view.left + (view.right - view.left - size.0).max(0) / 2, ..view }),
             Some((Err(why), _)) => canvas.write(&format!("This page could not be opened: {why}"), view, (self.u(16), FW_NORMAL), INK, LINES),
             None => {}
         }
@@ -248,22 +326,32 @@ impl Page {
         let high = room.bottom - room.top - edge;
         let row = (high / many.max(1)).clamp(self.u(ROW), self.u(28));
         let letters = (row * 5 / 9).min(self.u(15));
-        self.listed = self.listed.clamp(0, (row * many - high).max(0));
         let now = self.manual.chapter_at(self.at());
+        if std::mem::take(&mut self.is_turned) {
+            self.listed = self.listed.max(row * (now as i32 + 1) - high).min(row * now as i32);
+        }
+        let most = (row * many - high).max(0);
+        self.listed = self.listed.clamp(0, most);
+        let end = room.right - if most > 0 { self.u(LANE) } else { 0 };
         let is_begun = self.manual.chapters.first().is_some_and(|_| self.at() >= self.manual.page_of(0));
         for chapter in 0..many as usize {
             let top = room.top + chapter as i32 * row - self.listed;
             if top < room.top || top + row > room.bottom {
                 continue;
             }
-            let line = RECT { left: room.left, top, right: room.right, bottom: top + row };
+            let line = RECT { left: room.left, top, right: end, bottom: top + row };
             canvas.fill(line, if is_begun && chapter == now { LIT } else if self.over == Some(Act::Chapter(chapter)) { OVER } else { PAPER });
             let (name, page) = &self.manual.chapters[chapter];
-            let number = RECT { left: room.right - self.u(34), right: room.right - edge, ..line };
+            let number = RECT { left: end - self.u(34), right: end - edge, ..line };
             canvas.write(&page.to_string(), number, (letters, FW_NORMAL), QUIET, RIGHT);
             canvas.write(name, RECT { left: room.left + edge * 2, right: number.left, ..line }, (letters, FW_NORMAL), INK, LEFT);
             self.spots.push((line, Act::Chapter(chapter)));
         }
         canvas.fill(RECT { left: room.right - 1, ..room }, DARK);
+        let lane = self.lane_at(&RECT { right: end, bottom: room.bottom - edge, ..room });
+        self.list = (most > 0).then_some(Slider { lane, at: self.listed, most });
+        if let Some(list) = self.list {
+            self.draw_slider(canvas, &list, Act::Roll);
+        }
     }
 }

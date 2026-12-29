@@ -603,7 +603,7 @@ impl<'a> Trial<'a> {
                 let p = self.picture(window, self.stage)?;
                 self.original = window.size();
                 let desktop = Window::desktop_size();
-                println!("physical desktop {}x{}, waveOut open and muted", desktop.0, desktop.1);
+                println!("physical desktop {}x{}, sound muted", desktop.0, desktop.1);
                 if let Some(data) = d {
                     window.check_first(self.cfg)?;
                     window.check_omitted(self.cfg)?;

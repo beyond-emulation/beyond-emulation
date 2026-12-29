@@ -22,6 +22,8 @@ struct Leaf {
     #[serde(default)]
     when: Vec<Test>,
     name: String,
+    #[serde(default)]
+    book: String,
     page: Number,
 }
 
@@ -29,6 +31,8 @@ struct Leaf {
 #[serde(deny_unknown_fields)]
 struct Table {
     key: String,
+    #[serde(default)]
+    fields: BTreeMap<String, String>,
     #[serde(default)]
     names: Vec<String>,
     #[serde(default)]
@@ -91,6 +95,8 @@ impl Leaves {
 
     fn join(&mut self, data: toml::Table) -> Result<(), String> {
         let table: Table = toml::Value::Table(data).try_into().map_err(|e| format!("{e}"))?;
+        self.fields.join(&table.fields)?;
+        self.fields.indexed()?;
         for name in &table.names {
             let words = match name.strip_prefix('{').and_then(|name| name.strip_suffix('}')) {
                 Some(field) => self.fields.words.get(field).ok_or_else(|| format!("names: there is no list for {field}"))?.values().cloned().collect(),
@@ -117,21 +123,23 @@ impl Leaves {
         self.books.iter().any(Book::has_pages)
     }
 
-    pub fn pages(&self) -> impl Iterator<Item = usize> + '_ {
-        let single = self.all.iter().filter_map(|leaf| match leaf.page {
-            Number::Page(page) => Some(page),
-            Number::Of(_) => None,
-        });
-        single.chain(self.of.values().flat_map(|pages| pages.values().copied()))
+    pub fn pages(&self) -> impl Iterator<Item = (&str, usize)> {
+        self.all.iter().flat_map(|leaf| {
+            let pages = match &leaf.page {
+                Number::Page(page) => vec![*page],
+                Number::Of(field) => self.of.get(field).into_iter().flat_map(|pages| pages.values().copied()).collect(),
+            };
+            pages.into_iter().map(|page| (leaf.book.as_str(), page))
+        })
     }
 
-    pub fn at(&self, world: &World) -> Option<(usize, String)> {
+    pub fn at(&self, world: &World) -> Option<(&str, usize, String)> {
         self.all.iter().filter(|leaf| self.fields.matches(world, &leaf.when)).find_map(|leaf| {
             let page = match &leaf.page {
                 Number::Page(page) => *page,
                 Number::Of(field) => *self.of.get(field)?.get(&self.fields.get(world, field)?)?,
             };
-            Some((page, self.spoken(&leaf.name, &self.fields.expand(world, &leaf.name))))
+            Some((leaf.book.as_str(), page, self.spoken(&leaf.name, &self.fields.expand(world, &leaf.name))))
         })
     }
 
@@ -149,8 +157,12 @@ impl Leaves {
         text.split(' ').enumerate().map(calm).collect::<Vec<_>>().join(" ")
     }
 
+    pub fn named(&self, here: &str) -> String {
+        self.spoken("", here)
+    }
+
     pub fn here(&self, world: &World) -> Option<String> {
-        self.books.iter().find_map(|book| whereabouts(&book.here, &self.fields, world)).map(|(here, _)| self.spoken("", &here))
+        self.books.iter().find_map(|book| whereabouts(&book.here, &self.fields, world)).map(|(here, _)| self.named(&here))
     }
 
     pub fn state(&self, world: &World) -> Vec<(String, String)> {
@@ -195,5 +207,9 @@ mod tests {
             assert_eq!(leaves.spoken(line, text), told);
         }
         assert!(leaves.join(table("key = 'f12'\nnames = ['{weapon}']")).is_err());
+        let own = "key = 'f12'\n[fields]\nmeeting = 'long:START+100'\n[[page]]\nwhen = ['meeting=1']\nname = 'Meeting'\npage = 16";
+        assert!(leaves.join(table(&own.replace("[fields]\nmeeting = 'long:START+100'\n", ""))).is_err());
+        leaves.join(table(own)).unwrap();
+        assert!(leaves.join(table(own)).is_err());
     }
 }
