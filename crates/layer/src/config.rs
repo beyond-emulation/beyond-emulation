@@ -430,6 +430,7 @@ impl Spec {
             Action::Pace { at, long, .. } => p.extend(std::iter::once(at).chain(long).map(|a| a.0.clone())),
             Action::Axes { at, .. } => p.push(at.0.clone()),
             Action::Notes { notes } => p.extend(notes.iter().flat_map(|note| note.at.iter().chain(&note.end)).map(|a| a.0.clone())),
+            Action::Marks(marks) => p.extend(marks.exact.iter().flat_map(|exact| std::iter::once(&exact.at).chain(exact.end.iter().map(|end| &end.at))).map(|a| a.0.clone())),
             _ => {}
         }
         p

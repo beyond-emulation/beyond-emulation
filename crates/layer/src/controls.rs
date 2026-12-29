@@ -759,6 +759,11 @@ impl Change for Control {
                 held.set(true);
                 self.state.pending = false;
             }
+            Action::Marks(_) => {
+                if let Some(chart) = self.shared.charts.iter().find(|chart| chart.change == self.spec.name) {
+                    if which == offset { chart.settle(fields, w, regs) } else { chart.finish(fields, w) }
+                }
+            }
             Action::Hold { rules, .. } if held.get() => {
                 let rule = &rules[which - offset];
                 if !fields.matches(w, &rule.when) || !rule.unless.is_empty() && fields.matches(w, &rule.unless) {

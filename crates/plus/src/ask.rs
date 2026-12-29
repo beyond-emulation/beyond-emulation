@@ -1,6 +1,7 @@
 use crate::caller::Caller;
 use crate::change::Change;
 use crate::doing::{Orders, Step};
+use crate::manual::Manual;
 use crate::menu::Line;
 use crate::mine::{One, State};
 use crate::page::Act;
@@ -31,6 +32,7 @@ pub(crate) struct Question {
     pub stands: bool,
     pub screen_page: Option<String>,
     pub open_page: Option<String>,
+    pub map_page: Option<String>,
     pub pages: Vec<String>,
     pub keys: Vec<String>,
     pub help: Vec<String>,
@@ -55,6 +57,7 @@ struct Said {
     seconds: u64,
     orders: Option<Orders>,
     change: Option<(Change, Stage)>,
+    page: Option<String>,
     done: Vec<String>,
     is_told: bool,
 }
@@ -118,7 +121,7 @@ impl Said {
     }
 
     fn new(folder: PathBuf) -> Self {
-        Self { folder, asked: String::new(), answer: String::new(), since: None, seconds: 0, orders: None, change: None, done: Vec::new(), is_told: false }
+        Self { folder, asked: String::new(), answer: String::new(), since: None, seconds: 0, orders: None, change: None, page: None, done: Vec::new(), is_told: false }
     }
 
     fn is_changing(&self) -> bool {
@@ -181,6 +184,7 @@ impl Said {
         if is_done {
             self.since = None;
             self.done = passed(read("passed.txt")).collect();
+            self.page = read("page.txt");
             self.change = Change::of(&self.folder).map(|change| (change, Stage::Found));
             self.orders = read("do.txt").map(|text| Orders::read(&text)).filter(|orders| !orders.is_done());
         }
@@ -216,6 +220,14 @@ impl Talk {
             self.is_unread |= is_done;
         }
         is_new
+    }
+
+    pub fn turns(&mut self, manual: &Manual) -> Option<(usize, usize)> {
+        let said = self.all.iter_mut().rfind(|said| said.page.is_some())?;
+        let (book, page) = manual.leaf_called(&said.page.take()?)?;
+        said.done.push(format!("+ The tab Manual is open at {}", manual.called(book, page)?));
+        said.keep();
+        Some((book, page))
     }
 
     pub fn close(&self) {

@@ -533,6 +533,10 @@ impl Page {
         }
         drop(typed);
         self.stale |= self.talk.look();
+        if let Some((book, page)) = self.talk.turns(&self.guide.manual) {
+            self.opens(book);
+            self.turn_by_hand(page + 1);
+        }
         let is_here = self.shown && self.tab() == Tab::Ask;
         self.stale |= is_here && std::mem::take(&mut self.talk.is_unread);
         if let Some(asked) = &self.asked {
@@ -611,14 +615,17 @@ impl Page {
         let called = |(book, page): (usize, usize)| self.guide.manual.called(book, page);
         let mut pages: Vec<_> = there.into_iter().chain([open]).filter(|&page| called(page).is_some()).collect();
         pages.dedup();
+        let map = now.map.page.map(|page| (now.map.book, page)).filter(|&page| called(page).is_some());
+        let here = if now.here.is_empty() { &now.map.name } else { &now.here };
         let question = Question {
             asked,
             game: self.guide.name.clone(),
-            place: self.trial.as_ref().map_or_else(|| now.here.clone(), |trial| format!("{}, in a small test called \"{}\", not in the player's own game", now.here, trial.title())),
+            place: self.trial.as_ref().map_or_else(|| here.clone(), |trial| format!("{here}, in a small test called \"{}\", not in the player's own game", trial.title())),
             screen: now.spot.name.clone(),
             stands: now.stands,
             screen_page: there.and_then(called),
             open_page: called(open),
+            map_page: map.and_then(called),
             pages: pages.iter().filter_map(|&page| called(page)).collect(),
             keys: now.keys.iter().map(|[key, pad, what]| format!("{key}{}{pad} : {what}", if pad.is_empty() { "" } else { " or pad " })).collect(),
             help: now.cards.iter().map(|card| format!("{}\n{}", card.title, card.lines.join("\n"))).collect(),
@@ -630,9 +637,10 @@ impl Page {
             if let Some(picture) = seen(self.game) {
                 game::keep_picture(&folder.join("picture.png"), &smaller(picture, SEEN))?;
             }
-            for (at, &(book, page)) in pages.iter().enumerate() {
+            let named = pages.iter().enumerate().map(|(at, &page)| (format!("page-{}.png", at + 1), page));
+            for (name, (book, page)) in named.chain(map.map(|page| ("map.png".into(), page))) {
                 let picture = self.guide.manual.0[book].picture(page, LEGIBLE)?;
-                game::keep_picture(&folder.join(format!("page-{}.png", at + 1)), &smaller(picture, LEGIBLE))?;
+                game::keep_picture(&folder.join(name), &smaller(picture, LEGIBLE))?;
             }
             let text = toml::to_string(&question).map_err(|why| why.to_string())?;
             game::write(&folder.join("question.toml"), text.as_bytes())

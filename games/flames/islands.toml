@@ -93,49 +93,66 @@ free39 = "byte:FLAMES+2F4BD"
 free40 = "byte:FLAMES+2F4BE"
 free41 = "byte:FLAMES+2F4BF"
 free42 = "byte:FLAMES+2F4C0"
-q19 = "FLAMES+2FE3A&80"
 k19 = "FLAMES+2FE3C&1FFF"
-q20 = "FLAMES+2FE6A&80"
 k20 = "FLAMES+2FE6C&1FFF"
-q0 = "FLAMES+2FAAA&80"
 k0 = "FLAMES+2FAAC&1FFF"
-q1 = "FLAMES+2FADA&80"
 k1 = "FLAMES+2FADC&1FFF"
-q2 = "FLAMES+2FB0A&80"
 k2 = "FLAMES+2FB0C&1FFF"
-q3 = "FLAMES+2FB3A&80"
 k3 = "FLAMES+2FB3C&1FFF"
-q4 = "FLAMES+2FB6A&80"
 k4 = "FLAMES+2FB6C&1FFF"
-q5 = "FLAMES+2FB9A&80"
 k5 = "FLAMES+2FB9C&1FFF"
-q6 = "FLAMES+2FBCA&80"
 k6 = "FLAMES+2FBCC&1FFF"
-q7 = "FLAMES+2FBFA&80"
 k7 = "FLAMES+2FBFC&1FFF"
-q9 = "FLAMES+2FC5A&80"
 k9 = "FLAMES+2FC5C&1FFF"
-q11 = "FLAMES+2FCBA&80"
 k11 = "FLAMES+2FCBC&1FFF"
-q33 = "FLAMES+300DA&80"
 k33 = "FLAMES+300DC&1FFF"
-q13 = "FLAMES+2FD1A&80"
 k13 = "FLAMES+2FD1C&1FFF"
-q14 = "FLAMES+2FD4A&80"
 k14 = "FLAMES+2FD4C&1FFF"
-q15 = "FLAMES+2FD7A&80"
 k15 = "FLAMES+2FD7C&1FFF"
-q16 = "FLAMES+2FDAA&80"
 k16 = "FLAMES+2FDAC&1FFF"
-q17 = "FLAMES+2FDDA&80"
 k17 = "FLAMES+2FDDC&1FFF"
-q18 = "FLAMES+2FE0A&80"
 k18 = "FLAMES+2FE0C&1FFF"
+x16 = "FLAMES+2FD9E"
+x17 = "FLAMES+2FDCE"
+x18 = "FLAMES+2FDFE"
+o8 = "FLAMES+2FC2A&80"
+o10 = "FLAMES+2FC8A&80"
+o12 = "FLAMES+2FCEA&80"
+o21 = "FLAMES+2FE9A&80"
+o22 = "FLAMES+2FECA&80"
+o23 = "FLAMES+2FEFA&80"
+o24 = "FLAMES+2FF2A&80"
+o25 = "FLAMES+2FF5A&80"
+o26 = "FLAMES+2FF8A&80"
+o27 = "FLAMES+2FFBA&80"
+o28 = "FLAMES+2FFEA&80"
+o29 = "FLAMES+3001A&80"
+o30 = "FLAMES+3004A&80"
+o31 = "FLAMES+3007A&80"
+o32 = "FLAMES+300AA&80"
+o34 = "FLAMES+3010A&80"
+o35 = "FLAMES+3013A&80"
+o36 = "FLAMES+3016A&80"
+o37 = "FLAMES+3019A&80"
+o38 = "FLAMES+301CA&80"
+o39 = "FLAMES+301FA&80"
+o40 = "FLAMES+3022A&80"
+o41 = "FLAMES+3025A&80"
+o42 = "FLAMES+3028A&80"
+o43 = "FLAMES+302BA&80"
+o44 = "FLAMES+302EA&80"
+o45 = "FLAMES+3031A&80"
+o46 = "FLAMES+3034A&80"
+o47 = "FLAMES+3037A&80"
+o48 = "FLAMES+303AA&80"
+o49 = "FLAMES+303DA&80"
+height = "FLAMES+28064"
+refill = "long:FLAMES+30458"
 all33 = "FLAMES+300D2"
 since = "FLAMES+2FDCC"
-x16 = "FLAMES+2FD9E"
 done = "long:FLAMES+2F46E"
 missiles = "byte:FLAMES+2FA7C"
+blue = "byte:FLAMES+2FA7E"
 east = "long:FLAMES+2FA46"
 north = "long:FLAMES+2FA4A"
 
@@ -845,6 +862,7 @@ CALLED TOO EARLY? F9 LOADS YOUR LAST SAVE"""
 [[way]]
 when = ["island=31", "sails!=65535", "sailed=0"]
 marks = [["1", 8022, 1986]]
+stands = { "1" = [8023, 1987] }
 
 [[page]]
 at = 1
@@ -1015,8 +1033,32 @@ over = 512
 of = { north = 1 }
 over = 512
 
+[sum.aq1]
+of = { q16 = 1, q17 = 1, q18 = 1 }
+over = 128
+
+[sum.aq2]
+of = { aq1 = -1 }
+plus = 1
+
+[sum.aq3]
+of = { aq2 = -128 }
+plus = 128
+
+[sum.az1]
+of = { x16 = 1, x18 = -1 }
+
+[sum.az2]
+of = { x16 = 1, az1 = -1 }
+
+[sum.az3]
+of = { az2 = 1, x17 = -1 }
+
+[sum.az4]
+of = { az2 = 1, az3 = -1 }
+
 [sum.gap]
-of = { x16 = -1 }
+of = { az4 = -1 }
 plus = 8020
 over = 240
 
@@ -1050,10 +1092,50 @@ of = { clock = -1, done = 1, since = 6, gap = -60, stay = -60 }
 plus = 100
 over = 5
 
+[sum.moves]
+of = { clock = -1, done = 1 }
+plus = 60
+
+[sum.again]
+of = { refill = 1, clock = -1 }
+plus = 60
+
+[sum.again5]
+of = { refill = 1, clock = -1 }
+plus = 64
+over = 5
+
+[sum.fewblue]
+of = { blue = -1 }
+plus = 4
+
+[sum.fill]
+of = { airleft = 1, fewblue = 1 }
+
+[sum.hisy]
+of = { place_y = 256, fine_y = 1 }
+plus = -25600
+over = 256
+
+[sum.s3gap]
+of = { s1n = 1, s1s = 1, s1e = 1, s1w = 1 }
+
+[sum.s3roll]
+of = { s1n = 80, s1s = 80, s1e = 80, s1w = 80 }
+plus = -500
+over = 175
+
+[sum.s3side]
+of = { s2n = 1, s2s = 2, s2e = 4, s2w = 8 }
+
 [sum.three]
-of = { hour = 128, past = -100000, q16 = 1000, q33 = -1000 }
+of = { hour = 128, past = -100000, aq3 = 1000, q33 = -1000 }
 plus = -133504
 over = 128
+
+[sum.trail]
+of = { az4 = 1, aq3 = -1000, q33 = 1000 }
+plus = 128000
 
 [sum.need]
 of = { all33 = 1, k33 = -1 }
@@ -1068,6 +1150,58 @@ over = 60
 of = { clock = -1, done = 1, since = 6, rest = -60 }
 plus = -356
 over = 5
+
+[sum.s1n]
+of = { place_y = -256, fine_y = -1 }
+plus = 432896
+over = 256
+
+[sum.s1s]
+of = { place_y = 256, fine_y = 1 }
+plus = -432896
+over = 256
+
+[sum.s1e]
+of = { place_x = -256, fine_x = -1 }
+plus = 1917696
+over = 256
+
+[sum.s1w]
+of = { place_x = 256, fine_x = 1 }
+plus = -1917696
+over = 256
+
+[sum.s2n]
+of = { s1n = 10, s1e = -4, s1w = -4 }
+plus = 99999
+over = 100000
+
+[sum.s2s]
+of = { s1s = 10, s1e = -4, s1w = -4 }
+plus = 99999
+over = 100000
+
+[sum.s2e]
+of = { s1e = 10, s1n = -4, s1s = -4 }
+plus = 99999
+over = 100000
+
+[sum.s2w]
+of = { s1w = 10, s1n = -4, s1s = -4 }
+plus = 99999
+over = 100000
+
+[sum.left]
+of = { q0 = 1, q1 = 1, q2 = 1, q3 = 1, q4 = 1, q5 = 1, q6 = 1, q7 = 1, q9 = 1, q11 = 1, q13 = 1, q14 = 1, q15 = 1, q16 = 1, q17 = 1, q18 = 1, q19 = 1, q20 = 1, q33 = 1 }
+over = 128
+
+[sum.airleft]
+of = { q5 = 1, q6 = 1, q11 = 1, q13 = 1, q15 = 1, q16 = 1, q17 = 1, q18 = 1, q19 = 1, q33 = 1 }
+over = 128
+
+[sum.others]
+of = { o8 = 1, o10 = 1, o12 = 1, o21 = 1, o22 = 1, o23 = 1, o24 = 1, o25 = 1, o26 = 1, o27 = 1, o28 = 1, o29 = 1, o30 = 1, o31 = 1, o32 = 1, o34 = 1, o35 = 1, o36 = 1, o37 = 1, o38 = 1, o39 = 1, o40 = 1, o41 = 1, o42 = 1, o43 = 1, o44 = 1, o45 = 1, o46 = 1, o47 = 1, o48 = 1, o49 = 1 }
+over = 128
 
 [names.stay]
 1 = "ONCE"
@@ -1086,6 +1220,22 @@ over = 5
 14 = "14 TIMES"
 
 [names.stay5]
+1 = "ONCE"
+2 = "TWICE"
+3 = "3 TIMES"
+4 = "4 TIMES"
+5 = "5 TIMES"
+6 = "6 TIMES"
+7 = "7 TIMES"
+8 = "8 TIMES"
+9 = "9 TIMES"
+10 = "10 TIMES"
+11 = "11 TIMES"
+12 = "12 TIMES"
+13 = "13 TIMES"
+14 = "14 TIMES"
+
+[names.again5]
 1 = "ONCE"
 2 = "TWICE"
 3 = "3 TIMES"
@@ -1133,6 +1283,16 @@ over = 5
 13 = "13 TIMES"
 14 = "14 TIMES"
 
+[names.s3side]
+1 = "AT N"
+2 = "AT S"
+4 = "AT E"
+8 = "AT W"
+5 = "BETWEEN N AND E"
+6 = "BETWEEN S AND E"
+9 = "BETWEEN W AND N"
+10 = "BETWEEN S AND W"
+
 [names.next]
 20 = "5 BIPLANES, FROM THE AIR"
 21 = "7 SUBMARINES, FROM BELOW"
@@ -1156,51 +1316,294 @@ over = 5
 
 [[page]]
 at = 0
+title = "MORE MISSILES: ROLL TO THE STORE"
+when = ["screen=1", "world=2", "sailed!=0", "x=7300..7480", "y=1500..1680", "auto=0", "mode=20", "again=0", "missiles=0..60", "left!=0"]
+unless = ["az4=7380..7460", "aq3!=0"]
+text = """
+>THE STORE IS NEAR: 30 MISSILES FOR YOU NOW
+1  LAND: PRESS X, HOLD F. SAVE (F8)
+2  [ FOUR TIMES. TURN (A: LEFT, D: RIGHT)
+   UNTIL THE COMPASS STANDS {s3side}
+?s3roll=6..99:3  TAP W ONCE, ROLL 5 SECONDS, PRESS X
+?s3roll=1..5:3  TAP W ONCE, ROLL {s3roll} SEC, PRESS X
+?s3roll=1..99:   PRESS F11 AGAIN: THE REST OF THE WAY.
+?s3roll=1..99:   A HOUSE IN YOUR WAY? X, PASS BESIDE IT
+?s3roll=0:3  A GRAY BLOCK, FLAT ROOF: TURN TO IT. TAP
+?s3gap=5..8:   W, COUNT TO ONE, PRESS X. IT FILLS A
+?s3gap=5..8:   QUARTER OF THE WINDOW? ONLY TAP W AND
+?s3gap=5..8:   PRESS X AT ONCE, UNTIL YOU READ RE-ARMED
+?s3gap=0..4:   W, PRESS X AT ONCE. AGAIN UNTIL YOU READ
+?s3gap=0..4:   RE-ARMED. DON'T TOUCH THE WALL
+4  DARK? PRESS I. ALL HOUSES LOOK GREEN THEN"""
+
+[[page]]
+at = 0
+title = "MORE MISSILES: ROLL TO THE STORE"
+when = ["screen=1", "world=2", "sailed!=0", "x=7300..7480", "y=1500..1680", "auto=0", "mode=20", "again=0", "missiles=0..12", "az4=7380..7460", "aq3!=0", "left!=0"]
+text = """
+>THE STORE IS NEAR: 30 MISSILES FOR YOU NOW
+1  LAND: PRESS X, HOLD F. SAVE (F8)
+2  [ FOUR TIMES. TURN (A: LEFT, D: RIGHT)
+   UNTIL THE COMPASS STANDS {s3side}
+?s3roll=6..99:3  TAP W ONCE, ROLL 5 SECONDS, PRESS X
+?s3roll=1..5:3  TAP W ONCE, ROLL {s3roll} SEC, PRESS X
+?s3roll=1..99:   PRESS F11 AGAIN: THE REST OF THE WAY.
+?s3roll=1..99:   A HOUSE IN YOUR WAY? X, PASS BESIDE IT
+?s3roll=0:3  A GRAY BLOCK, FLAT ROOF: TURN TO IT. TAP
+?s3gap=5..8:   W, COUNT TO ONE, PRESS X. IT FILLS A
+?s3gap=5..8:   QUARTER OF THE WINDOW? ONLY TAP W AND
+?s3gap=5..8:   PRESS X AT ONCE, UNTIL YOU READ RE-ARMED
+?s3gap=0..4:   W, PRESS X AT ONCE. AGAIN UNTIL YOU READ
+?s3gap=0..4:   RE-ARMED. DON'T TOUCH THE WALL
+4  DARK? PRESS I. ALL HOUSES LOOK GREEN THEN"""
+
+[[page]]
+at = 0
+title = "FEW MISSILES: STOP SHOOTING"
+when = ["screen=1", "world=2", "sailed!=0", "x=7300..7480", "y=1500..1680", "auto=0", "mode=20", "again=1..60", "missiles=0..5", "az4=7380..7460", "aq3!=0"]
+text = """
+>{missiles} MISSILES LEFT: STOP SHOOTING
+THE STORE HAS 30 MORE IN {again} MINUTES
+1  RADAR EMPTY? SAVE (F8), THEN REST RIGHT
+   HERE (F2): CLICK 5 MINUTES {again5},
+   THEN ACTION. THEY FLY ON WITHOUT YOU
+2  DOTS CLOSE TO YOU? NO SAVE, NOT TO THE
+   STORE: PRESS M, SET A ROUTE OUT TO THE
+   OPEN SEA, M, F4. SAVE AND REST THERE
+3  RESTED? ROUTE TO NUMBER 1, LAND, PRESS
+   F11: THE WAY TO THE STORE
+4  SHOT DOWN? PRESS F9"""
+
+[[page]]
+at = 0
+title = "THE LAST THREE: FIGHT AT THE WALL"
+when = ["screen=1", "world=2", "sailed!=0", "x=7300..7480", "y=1500..1680", "auto=0", "mode=20", "again=1..60", "missiles=6..90", "az4=7380..7460", "aq3!=0", "hisy=1582..1650"]
+text = """
+>SAVE (F8) NOW. YOU HAVE {missiles} MISSILES
+1  DOTS ON THE RADAR? FIGHT RIGHT HERE, ON
+   THE GROUND. HOLD D: YOU TURN ON THE SPOT
+2  A DOT STRAIGHT ABOVE YOURS ON THE RADAR?
+   RELEASE D. HALFWAY DOWN? PRESS SPACE. ONE
+   HIT IS ENOUGH. A HIT? SAVE (F8) AT ONCE
+3  NOBODY FOR A MINUTE? THEY STAY AWAY FROM
+   THE WALL: COMPASS TO S, TAP W, ROLL 5
+   SECONDS, PRESS X. HOUSES STAND ON THE
+   RIGHT, KEEP LEFT. THEN PRESS F11 AGAIN
+4  SHOT DOWN? PRESS F9"""
+
+[[page]]
+at = 0
+title = "THE FLYING SUB IS LOST"
+when = ["screen=4", "world=0", "sailed!=0", "left!=0", "mode=5|11|17|21"]
+unless = ["island=31"]
+text = """
+>PRESS F9: IT LOADS YOUR LAST SAVE
+NO ROUTE, NO F4, NO F8 NOW: WITHOUT THE SUB
+THE HOURS PASS AND THE ARMADA GETS THROUGH"""
+
+[[page]]
+at = 0
+title = "YOU HAVE WON THE CAMPAIGN"
+when = ["screen=1", "world=2", "sailed!=0", "left=0", "others=0"]
+text = """
+>THE WHOLE ARMADA IS DESTROYED. IT IS OVER
+THE COMMANDER TELLS YOU, THEN COME YOUR
+REWARDS. NOTHING IS LEFT TO DO, EVEN IF THE
+GAME STILL WRITES: ARMADA UNDERWAY
+
+F10  THE GAME MENU
+F9   LOAD YOUR LAST SAVE"""
+
+[[page]]
+at = 0
+title = "ALL 19 ARE GONE: STAY ALIVE AND REST"
+when = ["screen=1", "world=2", "sailed!=0", "left=0", "others!=0"]
+unless = ["mode=5"]
+text = """
+>YOU HAVE NEARLY WON. NO MORE FIGHTS
+OTHER SQUADRONS STILL COMING: {others}. THE
+ISLANDS YOU SET FREE SINK THEM FOR YOU, IN
+ABOUT TWO DAYS
+1  NOT OUT AT SEA YET? M, GOLD KEY, ROUTE
+   ICON, CLICK THE OPEN SEA, M, THEN F4
+   UNTIL THERE. UNDERWATER IS SAFE, TOO
+2  SAVE (F8). REST 12 HOURS: F2, CLICK HOURS
+   SLOWLY, 12 TIMES, THEN ACTION
+3  SAVE AND REST AGAIN, UNTIL THE COMMANDER
+   SAYS THAT YOU HAVE WON
+4  SHOT DOWN? PRESS F9"""
+
+[[page]]
+at = 0
+title = "ALL 19 ARE GONE: FLY OUT TO SEA"
+when = ["screen=4", "world=0", "sailed!=0", "left=0", "others!=0"]
+text = """
+>YOU HAVE NEARLY WON. NO MORE FIGHTS
+1  CLICK THE GOLD KEY, THEN THE ROUTE ICON
+2  CLICK A PLACE IN THE OPEN SEA, FAR FROM
+   LAND AND FROM ANY BLUE CIRCLE
+3  PRESS M, THEN F4 UNTIL YOU ARE THERE
+4  PRESS F11 AGAIN: HOW TO REST THERE
+OTHER SQUADRONS STILL COMING: {others}"""
+
+[[page]]
+at = 0
+title = "THE LAST OF THE 19 IS GONE"
+when = ["screen=0..1", "world=0", "sailed!=0", "left=0", "icons=0xD452"]
+text = """
+>YOU HAVE NEARLY WON. NOW STAY ALIVE
+1  CLICK THE RUNNING MAN, UPPER RIGHT
+2  ON LAND THEY STILL SHOOT AT YOU: PRESS M
+   AS SOON AS YOU SEE THE COCKPIT
+3  GOLD KEY, ROUTE ICON, CLICK THE OPEN SEA,
+   FAR FROM LAND. PRESS M, THEN F4
+4  OUT AT SEA PRESS F11 AGAIN"""
+
+[[page]]
+at = 0
+title = "ON FOOT: THE FLYING SUB IS LOST"
+when = ["screen=1", "world=2", "sailed!=0", "mode=5"]
+unless = ["island=31"]
+text = """
+>PRESS F9: IT LOADS YOUR LAST SAVE
+THE SAME FIGHT TURNS OUT DIFFERENTLY EVERY
+TIME
+
+>DOES EVERY LOAD KILL YOU?
+LOAD AN OLDER SAVE FROM THE WINDOW'S MENU"""
+
+[[page]]
+at = 0
+title = "THE LAST THREE: LET THEM GO, FILL UP"
+when = ["screen=1", "world=2", "sailed!=0", "aq3!=0", "q33=0", "az4=6600..7300"]
+text = """
+>HOUR {hour}. THEY FLY ON WEST, OVER THE SEA
+THERE THEY SHOOT YOU DOWN. IN THE HOURS 57,
+58 AND 59 THEY ARE OVER LAND AGAIN
+1  CLOSE TO THEM? M, ROUTE TO NUMBER 1, M,
+   THEN F4
+2  LAND AT NUMBER 1 (X, HOLD F), PRESS F11:
+   THE STORE, 30 MISSILES EVERY HOUR
+3  RE-ARMED? HALF A TURN, TAP W TWICE, X.
+   SAVE (F8), REST ONE HOUR (F2)
+4  BACK TO THE WALL FOR THE NEXT 30
+5  PRESS F11 AFTER EACH REST. AT HOUR 56 IT
+   SHOWS THE WAY TO THEM
+GONE: {k16} OF 20, {k17} OF 6, {k18} OF 10"""
+
+[[page]]
+at = 0
+title = "THE LAST THREE: AFTER THEM, OVER LAND"
+when = ["screen=1", "world=2", "sailed!=0", "aq3!=0", "q33=0", "az4=5750..6500"]
+unless = ["mode=20", "height=90..130"]
+text = """
+>HOUR {hour}. GO AFTER THEM NOW
+IN HOURS 57, 58 AND 59 THEY ARE OVER LAND
+1  M, GOLD KEY, ROUTE ICON. CLICK THE 2.
+   M, SAVE (F8), THEN F4
+2  AUTO ROUTE OFF? X AND HOLD F AT ONCE,
+   DOWN TO THE GROUND. WATER BELOW YOU? LET
+   GO OF F AT 400 AND FIGHT IN THE AIR
+3  NO DOT BESIDE YOU? SAVE (F8). PRESS F11
+4  NOBODY THERE? THEY MOVED ON: ROUTE TO THE
+   NUMBER 2 AGAIN
+GONE: {k16} OF 20, {k17} OF 6, {k18} OF 10"""
+
+[[page]]
+at = 0
 title = "THE LAST THREE: FIGHT FROM THE GROUND"
-when = ["screen=1", "world=2", "sailed!=0", "q16!=0", "q33=0", "x=7340..7450", "y=1540..1650", "auto=0", "x16=7380..7460"]
+when = ["screen=1", "world=2", "sailed!=0", "aq3!=0", "q33=0", "az4=5750..6500", "mode=20", "height=90..130"]
+unless = ["x=7300..7480", "y=1500..1680"]
+text = """
+>YOU ARE ON THE GROUND: SHOOT FROM HERE
+THEY FLY ON IN {moves} MINUTES
+1  [ FOUR TIMES: HALF SPEED. HOLD D: YOU
+   TURN ON THE SPOT
+2  A DOT STRAIGHT ABOVE YOURS ON THE RADAR?
+   RELEASE D
+3  IT IS HALFWAY DOWN: PRESS SPACE. ONE HIT
+   IS ENOUGH. THEN TURN ON
+4  A HIT? SAVE (F8) AT ONCE, UNLESS A GRAY
+   DOT (A MISSILE) IS NEAR. SHOT DOWN? F9
+5  NO LIGHT BLUE DOT LEFT? M, ROUTE TO THE
+   NUMBER 2, M, F4, LAND AGAIN. BRIGHT GREEN
+   DOT: A TANK SHOOTS AT YOU. DON'T WAIT
+SHOOT ALL. GONE: {k16} OF 20, {k17} OF 6, {k18} OF 10"""
+
+[[page]]
+at = 0
+title = "THE LAST THREE: AFTER THEM, OVER LAND"
+when = ["screen=1", "world=2", "sailed!=0", "aq3!=0", "q33=0", "az4=5750..6500", "mode=20", "height=90..130", "x=7300..7480", "y=1500..1680"]
+text = """
+>HOUR {hour}. GO AFTER THEM NOW
+IN HOURS 57, 58 AND 59 THEY ARE OVER LAND
+1  M, GOLD KEY, ROUTE ICON. CLICK THE 2.
+   M, SAVE (F8), THEN F4
+2  AUTO ROUTE OFF? X AND HOLD F AT ONCE,
+   DOWN TO THE GROUND. WATER BELOW YOU? LET
+   GO OF F AT 400 AND FIGHT IN THE AIR
+3  NO DOT BESIDE YOU? SAVE (F8). PRESS F11
+4  NOBODY THERE? THEY MOVED ON: ROUTE TO THE
+   NUMBER 2 AGAIN
+YOU HAVE {missiles} MISSILES. FEWER THAN 50?
+FILL UP AT THE STORE FIRST
+GONE: {k16} OF 20, {k17} OF 6, {k18} OF 10"""
+
+[[page]]
+at = 0
+title = "THE LAST THREE: FIGHT FROM THE GROUND"
+when = ["screen=1", "world=2", "sailed!=0", "aq3!=0", "q33=0", "x=7340..7450", "y=1540..1650", "auto=0", "az4=7380..7460"]
+unless = ["hisy=1582..1650", "again=1..60", "missiles=6..90"]
 text = """
 >THEY ARE HERE. STAY ON THE GROUND
 IN THE AIR THEY SHOOT YOU DOWN AT ONCE
-1  PRESS [ FOUR TIMES: HALF SPEED
-2  HOLD D: YOU TURN ON THE SPOT
-3  A DOT STRAIGHT ABOVE YOURS ON THE RADAR?
+1  [ FOUR TIMES: HALF SPEED. HOLD D: YOU
+   TURN ON THE SPOT
+2  A DOT STRAIGHT ABOVE YOURS ON THE RADAR?
    RELEASE D
-4  IT IS HALFWAY DOWN: PRESS SPACE. ONE HIT
+3  IT IS HALFWAY DOWN: PRESS SPACE. ONE HIT
    IS ENOUGH. THEN TURN ON
-5  RADAR EMPTY, OR ONLY DOTS AT ITS EDGE?
-   SAVE (F8)
-6  SHOT DOWN? F9. FEW MISSILES? THE STORE
+4  A HIT? SAVE (F8) AT ONCE, UNLESS A GRAY
+   DOT (A MISSILE) IS NEAR. SHOT DOWN? F9
+?again=0:5  30 MISSILES WAIT FOR YOU AT THE STORE:
+?again=0:   COMPASS {s3side}, W, {s3roll} SEC
+?again=1..60:5  ONLY 5 MISSILES LEFT? STOP. PRESS F11
+?again=1..60:   AGAIN: THE WAY BACK TO THE STORE
 SHOOT ALL. GONE: {k16} OF 20, {k17} OF 6, {k18} OF 10"""
 
 [[page]]
 at = 0
 title = "THE LAST THREE: FIGHT FROM THE GROUND"
-when = ["screen=4", "world=0", "sailed!=0", "q16!=0", "q33=0", "x=7340..7450", "y=1540..1650", "auto=0", "x16=7380..7460"]
+when = ["screen=4", "world=0", "sailed!=0", "aq3!=0", "q33=0", "x=7340..7450", "y=1540..1650", "auto=0", "az4=7380..7460"]
+unless = ["hisy=1582..1650", "again=1..60", "missiles=6..90"]
 text = """
 >THEY ARE HERE. STAY ON THE GROUND
-IN THE AIR THEY SHOOT YOU DOWN AT ONCE
 >PRESS M: BACK TO THE GAME
-1  PRESS [ FOUR TIMES: HALF SPEED
-2  HOLD D: YOU TURN ON THE SPOT
-3  A DOT STRAIGHT ABOVE YOURS ON THE RADAR?
+1  [ FOUR TIMES: HALF SPEED. HOLD D: YOU
+   TURN ON THE SPOT
+2  A DOT STRAIGHT ABOVE YOURS ON THE RADAR?
    RELEASE D
-4  IT IS HALFWAY DOWN: PRESS SPACE. ONE HIT
+3  IT IS HALFWAY DOWN: PRESS SPACE. ONE HIT
    IS ENOUGH. THEN TURN ON
-5  RADAR EMPTY, OR ONLY DOTS AT ITS EDGE?
-   SAVE (F8)
-6  SHOT DOWN? F9. FEW MISSILES? THE STORE
+4  A HIT? SAVE (F8) AT ONCE, UNLESS A GRAY
+   DOT (A MISSILE) IS NEAR. SHOT DOWN? F9
+?again=0:5  30 MISSILES WAIT FOR YOU AT THE STORE:
+?again=0:   COMPASS {s3side}, W, {s3roll} SEC
+?again=1..60:5  ONLY 5 MISSILES LEFT? STOP. PRESS F11
+?again=1..60:   AGAIN: THE WAY BACK TO THE STORE
 SHOOT ALL. GONE: {k16} OF 20, {k17} OF 6, {k18} OF 10"""
 
 [[page]]
 at = 0
 title = "THE LAST THREE: THEY COME NOW"
-when = ["screen=1", "world=2", "sailed!=0", "q16!=0", "q33=0", "x=7340..7450", "y=1540..1650", "auto=0", "x16=7600..7760", "stay=0", "stay5=0"]
+when = ["screen=1", "world=2", "sailed!=0", "aq3!=0", "q33=0", "x=7340..7450", "y=1540..1650", "auto=0", "az4=7600..7760", "stay=0", "stay5=0"]
 text = """
 >IT IS HOUR {hour}. THEY COME VERY SOON
 1  STAY ON THE GROUND. IN THE AIR THEY SHOOT
    YOU DOWN AT ONCE
-2  RIGHT AT THE STORE'S WALL? HOLD D HALF A
-   TURN, TAP W TWICE, X
+?hisy=1582..1650:2  LEAVE THE STORE, THEY DON'T COME THERE:
+?hisy=1582..1650:   COMPASS TO S, TAP W, ROLL 10 SECONDS, X
+?hisy=0..1581:2  THIS PLACE IS GOOD: THEY COME TO YOU
 3  SAVE (F8)
 4  PRESS [ FOUR TIMES: HALF SPEED
 5  WAIT, DO NOT REST. DOTS ON THE RADAR?
@@ -1209,14 +1612,15 @@ text = """
 [[page]]
 at = 0
 title = "THE LAST THREE: THEY COME NOW"
-when = ["screen=4", "world=0", "sailed!=0", "q16!=0", "q33=0", "x=7340..7450", "y=1540..1650", "auto=0", "x16=7600..7760", "stay=0", "stay5=0"]
+when = ["screen=4", "world=0", "sailed!=0", "aq3!=0", "q33=0", "x=7340..7450", "y=1540..1650", "auto=0", "az4=7600..7760", "stay=0", "stay5=0"]
 text = """
 >IT IS HOUR {hour}. THEY COME VERY SOON
 >PRESS M: BACK TO THE GAME
 1  STAY ON THE GROUND. IN THE AIR THEY SHOOT
    YOU DOWN AT ONCE
-2  RIGHT AT THE STORE'S WALL? HOLD D HALF A
-   TURN, TAP W TWICE, X
+?hisy=1582..1650:2  LEAVE THE STORE, THEY DON'T COME THERE:
+?hisy=1582..1650:   COMPASS TO S, TAP W, ROLL 10 SECONDS, X
+?hisy=0..1581:2  THIS PLACE IS GOOD: THEY COME TO YOU
 3  SAVE (F8)
 4  PRESS [ FOUR TIMES: HALF SPEED
 5  WAIT, DO NOT REST. DOTS ON THE RADAR?
@@ -1225,50 +1629,51 @@ text = """
 [[page]]
 at = 0
 title = "THE LAST THREE: WAIT FOR THEM HERE"
-when = ["screen=1", "world=2", "sailed!=0", "q16!=0", "q33=0", "x=7340..7450", "y=1540..1650", "auto=0", "hour=44..75", "x16=7600..7920"]
-unless = ["x16=7600..7760", "stay=0", "stay5=0"]
+when = ["screen=1", "world=2", "sailed!=0", "aq3!=0", "q33=0", "x=7340..7450", "y=1540..1650", "auto=0", "hour=44..75", "az4=7600..7920"]
+unless = ["az4=7600..7760", "stay=0", "stay5=0"]
 text = """
->IT IS HOUR {hour}. YOU ARE IN THE RIGHT PLACE
-20 ZEPPELINS, 6 HELICOPTERS AND 10 BIPLANES
-COME HERE AT HOUR 52, FOR ONE HOUR
-1  GET 30 MISSILES AT THE STORE NOW (PAGE
-   MORE MISSILES), 30 MORE AN HOUR LATER
-2  AWAY FROM THE WALL: HOLD D HALF A TURN,
-   TAP W TWICE, X. STAY ON THE GROUND
+>IT IS HOUR {hour}. WAIT HERE ON THE GROUND:
+THE LAST THREE COME AT HOUR 52, FOR AN HOUR
+?again=0:1  FIRST GET 30 MISSILES AT THE STORE
+?again=1..60:1  {missiles} MISSILES ARE ENOUGH TO BEGIN. THE
+?again=1..60:   NEXT 30 ARE HERE IN {again} MINUTES
+?hisy=1582..1650:2  LEAVE THE STORE, THEY DON'T COME THERE:
+?hisy=1582..1650:   COMPASS TO S, TAP W, ROLL 10 SECONDS, X
+?hisy=0..1581:2  THIS PLACE IS GOOD. DO NOT TAKE OFF
 3  SAVE (F8), PRESS F2 TO REST
 ?stay:   CLICK HOURS {stay}
 ?stay5:   CLICK 5 MINUTES {stay5}
    CLICK ACTION. THE SCREEN GOES BLACK
 4  YOU WAKE 20 MINUTES BEFORE THEY COME.
-   SAVE (F8) AND WAIT. DO NOT TAKE OFF
+   SAVE (F8) AND WAIT
 5  DOTS ON THE RADAR? PRESS F11 AGAIN"""
 
 [[page]]
 at = 0
 title = "THE LAST THREE: WAIT FOR THEM HERE"
-when = ["screen=4", "world=0", "sailed!=0", "q16!=0", "q33=0", "x=7340..7450", "y=1540..1650", "auto=0", "hour=44..75", "x16=7600..7920"]
-unless = ["x16=7600..7760", "stay=0", "stay5=0"]
+when = ["screen=4", "world=0", "sailed!=0", "aq3!=0", "q33=0", "x=7340..7450", "y=1540..1650", "auto=0", "hour=44..75", "az4=7600..7920"]
+unless = ["az4=7600..7760", "stay=0", "stay5=0"]
 text = """
->IT IS HOUR {hour}. YOU ARE IN THE RIGHT PLACE
-20 ZEPPELINS, 6 HELICOPTERS AND 10 BIPLANES
-COME HERE AT HOUR 52, FOR ONE HOUR
+>HOUR {hour}. THE LAST THREE COME HERE AT 52
 >PRESS M: BACK TO THE GAME
-1  GET 30 MISSILES AT THE STORE NOW (PAGE
-   MORE MISSILES), 30 MORE AN HOUR LATER
-2  AWAY FROM THE WALL: HOLD D HALF A TURN,
-   TAP W TWICE, X. STAY ON THE GROUND
+?again=0:1  FIRST GET 30 MISSILES AT THE STORE
+?again=1..60:1  {missiles} MISSILES ARE ENOUGH TO BEGIN. THE
+?again=1..60:   NEXT 30 ARE HERE IN {again} MINUTES
+?hisy=1582..1650:2  LEAVE THE STORE, THEY DON'T COME THERE:
+?hisy=1582..1650:   COMPASS TO S, TAP W, ROLL 10 SECONDS, X
+?hisy=0..1581:2  THIS PLACE IS GOOD. DO NOT TAKE OFF
 3  SAVE (F8), PRESS F2 TO REST
 ?stay:   CLICK HOURS {stay}
 ?stay5:   CLICK 5 MINUTES {stay5}
    CLICK ACTION. THE SCREEN GOES BLACK
 4  YOU WAKE 20 MINUTES BEFORE THEY COME.
-   SAVE (F8) AND WAIT. DO NOT TAKE OFF
+   SAVE (F8) AND WAIT
 5  DOTS ON THE RADAR? PRESS F11 AGAIN"""
 
 [[page]]
 at = 0
 title = "THE LAST THREE: GO TO NUMBER 1 NOW"
-when = ["screen=1", "world=2", "sailed!=0", "q16!=0", "q33=0", "hour=44..75", "x16=7600..7920"]
+when = ["screen=1", "world=2", "sailed!=0", "aq3!=0", "q33=0", "hour=44..75", "az4=7600..7920"]
 unless = ["x=7340..7450", "y=1540..1650", "auto=0"]
 text = """
 >IT IS HOUR {hour}. NOW THE LAST THREE COME:
@@ -1287,7 +1692,7 @@ AIR THEY SHOOT YOU DOWN AT ONCE
 [[page]]
 at = 0
 title = "THE LAST THREE: GO TO NUMBER 1 NOW"
-when = ["screen=4", "world=0", "sailed!=0", "q16!=0", "q33=0", "hour=44..75", "x16=7600..7920"]
+when = ["screen=4", "world=0", "sailed!=0", "aq3!=0", "q33=0", "hour=44..75", "az4=7600..7920"]
 unless = ["x=7340..7450", "y=1540..1650", "auto=0"]
 text = """
 >IT IS HOUR {hour}. NOW THE LAST THREE COME:
@@ -1376,7 +1781,7 @@ COME 15 SECONDS AFTER YOUR REST
 [[page]]
 at = 0
 title = "MORE MISSILES: A STORE ON GHAZAL"
-when = ["screen=1", "world=2", "sailed!=0", "weapon=16|18", "rounds=0..15", "mode=20"]
+when = ["screen=1", "world=2", "sailed!=0", "weapon=16|18", "rounds=0..15", "mode=20", "left!=0", "fill!=0"]
 text = """
 EVERY STORE REFILLS YOU ONCE AN HOUR: 30
 MISSILES AND 25 BLUE ONES (FULL: 90 AND 75).
@@ -1419,7 +1824,7 @@ COSTS HOURS, AND THEY GET THROUGH"""
 [[page]]
 at = 0
 title = "MORE MISSILES: A STORE ON GHAZAL"
-when = ["screen=1", "world=2", "sailed!=0", "q33!=0", "hour=30..45", "missiles=0..19", "rounds=16..255"]
+when = ["screen=1", "world=2", "sailed!=0", "q33!=0", "hour=30..45", "missiles=0..19", "rounds=16..255", "left!=0", "fill!=0"]
 unless = ["x=2054..2134", "y=4755..4835", "auto=0", "hour=30..44"]
 text = """
 EVERY STORE REFILLS YOU ONCE AN HOUR: 30
@@ -1463,7 +1868,7 @@ COSTS HOURS, AND THEY GET THROUGH"""
 [[page]]
 at = 0
 title = "MORE MISSILES: A STORE ON GHAZAL"
-when = ["screen=4", "world=0", "sailed!=0", "q33!=0", "hour=30..45", "missiles=0..19", "rounds=16..255"]
+when = ["screen=4", "world=0", "sailed!=0", "q33!=0", "hour=30..45", "missiles=0..19", "rounds=16..255", "left!=0", "fill!=0"]
 unless = ["x=2054..2134", "y=4755..4835", "auto=0", "hour=30..44"]
 text = """
 EVERY STORE REFILLS YOU ONCE AN HOUR: 30
@@ -1529,7 +1934,7 @@ THE SEA, FAR FROM ANY BLUE CIRCLE. THEY MOVE
 [[page]]
 at = 2
 title = "THE PLAN: ATTACK THESE"
-when = ["screen=4", "world=0", "sailed!=0", "q19=0", "q20=0", "q0=0", "q1=0", "q2=0", "q3=0", "q4=0", "q5=0", "q6=0"]
+when = ["screen=4", "world=0", "sailed!=0", "left!=0", "q19=0", "q20=0", "q0=0", "q1=0", "q2=0", "q3=0", "q4=0", "q5=0", "q6=0"]
 text = """
 >SQUADRON         HIT FROM  HOURS   DESTROYED
 ?q7:20 SHIPS         BELOW     16-155  {k7}
@@ -1544,13 +1949,13 @@ text = """
 ?q18:10 BIPLANES      AIR       51-105  {k18}
 HOURS: WHEN IT IS ALONE, AND WHEN IT REACHES
 AGORA. REST AT SEA (F2) UNTIL IT IS ALONE,
-FAR FROM ANY BLUE CIRCLE. THE LAST THREE
-PASS NUMBER 1 AT HOUR 52: WAIT FOR THEM"""
+FAR FROM ANY BLUE CIRCLE
+?az4=7400..9999:THE LAST THREE: AT NUMBER 1 IN HOUR 52"""
 
 [[page]]
 at = 2
 title = "MORE MISSILES: A STORE ON GHAZAL"
-when = ["screen=1", "world=2", "sailed!=0", "rounds=16..255"]
+when = ["screen=1", "world=2", "sailed!=0", "rounds=16..255", "left!=0", "fill!=0"]
 text = """
 EVERY STORE REFILLS YOU ONCE AN HOUR: 30
 MISSILES AND 25 BLUE ONES (FULL: 90 AND 75).
@@ -1571,7 +1976,7 @@ THE SAFEST IS NUMBER 1 ON THE MAP, ON GHAZAL
 [[page]]
 at = 2
 title = "MORE MISSILES: A STORE ON GHAZAL"
-when = ["screen=4", "world=0", "sailed!=0"]
+when = ["screen=4", "world=0", "sailed!=0", "left!=0", "fill!=0"]
 text = """
 EVERY STORE REFILLS YOU ONCE AN HOUR: 30
 MISSILES AND 25 BLUE ONES (FULL: 90 AND 75).
@@ -1608,8 +2013,8 @@ text = """
   TURN (D) TO CENTER THE HOUSE, PRESS SPACE
 2 ADMIRAL: HOLD W+R 2 SEC, X. ROUTE TO 2, F4
   DROP TO 70. TURN TO THE WHITE DOT: SPACE
-3 WILSON: GET OUT (E). ROUTE TO 3, F4. GO TO
-  THE NEAREST DOT. TALK, PISTOL, THUMBS UP
+3 WILSON: GET OUT (E), ROUTE TO 3, F4, E:
+  TALK, PISTOL, THUMBS UP
 4 BASE: EXIT, ROUTE TO 4, F4. SWIMMING, TURN
   (D) UNTIL THE COMPASS HAS S LEFT, W RIGHT.
   HOLD KEY W 1 SEC, SPACE (YOU WON'T SEE IT)
@@ -1617,7 +2022,8 @@ text = """
 
 [[way]]
 when = ["island=2", "free2!=4", "sails!=65535", "sailed=0"]
-marks = [["1", 1185, 3297], ["2", 836, 3140], ["3", 760, 3250], ["4", 912, 3264]]
+marks = [["1", 1185, 3297], ["2", 836, 3140], ["3", 758, 3250], ["4", 912, 3264]]
+stands = { "3" = [759, 3251] }
 
 [[page]]
 at = 2
@@ -1651,6 +2057,7 @@ OR A MISSILE FIRED STRAIGHT AT IT"""
 [[way]]
 when = ["island=3", "free3!=4", "sails!=65535", "sailed=0"]
 marks = [["1", 5207, 4414], ["2", 5460, 4187], ["3", 5415, 4076], ["4", 5610, 4502], ["5", 5845, 4353], ["6", 6101, 4205], ["7", 6267, 4294]]
+stands = { "1" = [5210, 4413], "3" = [5418, 4075], "6" = [6104, 4204], "7" = [6270, 4293] }
 
 [[page]]
 at = 2
@@ -1676,6 +2083,7 @@ IT IS NEARLY DARK AFTER 18:45
 [[way]]
 when = ["island=4", "free4!=4", "sails!=65535", "sailed=0"]
 marks = [["1", 4312, 360], ["2", 4176, 424], ["3", 5888, 568], ["4", 6064, 368], ["5", 4800, 632]]
+stands = { "1" = [4313, 361], "2" = [4177, 425], "3" = [5888.5, 568.5], "4" = [6065, 369], "5" = [4801, 633] }
 
 [[page]]
 at = 2
@@ -1701,6 +2109,7 @@ AVOID BIANCA SAGAN: SHE WILL BETRAY YOU
 [[way]]
 when = ["island=5", "free5!=4", "sails!=65535", "sailed=0"]
 marks = [["1", 542, 4559], ["2", 436, 4454], ["3", 582, 4812], ["4", 654, 5024], ["5", 235, 4833]]
+stands = { "1" = [543, 4560], "2" = [437, 4455], "3" = [583, 4813], "4" = [655, 5025], "5" = [236, 4834] }
 
 [[page]]
 at = 2
@@ -1726,6 +2135,7 @@ BOX: STAND ON IT, PRESS E WHEN A HAND SHOWS
 [[way]]
 when = ["island=6", "free6!=4", "sails!=65535", "sailed=0"]
 marks = [["1", 1328, 3690], ["2", 1094, 3664], ["3", 1010, 3838]]
+stands = { "1" = [1329, 3691], "2" = [1094.5, 3664.5], "3" = [1011, 3839] }
 
 [[page]]
 at = 2
@@ -1751,6 +2161,7 @@ AVOID JEFFREY AUSTIN: HE WILL BETRAY YOU
 [[way]]
 when = ["island=7", "free7!=4", "sails!=65535", "sailed=0"]
 marks = [["1", 2160, 3307], ["2", 2236, 3424], ["3", 2352, 3450], ["4", 2532, 3471], ["5", 1915, 3460]]
+stands = { "1" = [2161, 3308], "2" = [2237, 3425], "3" = [2352.5, 3450.5], "4" = [2533, 3472], "5" = [1916, 3461] }
 
 [[page]]
 at = 2
@@ -1784,6 +2195,7 @@ OR A MISSILE FIRED STRAIGHT AT IT"""
 [[way]]
 when = ["island=8", "free8!=4", "sails!=65535", "sailed=0"]
 marks = [["1", 2826, 3324], ["2", 2874, 3190], ["3", 2950, 3261], ["4", 2883, 3350]]
+stands = { "2" = [2877, 3189], "3" = [2953, 3260], "4" = [2884, 3351] }
 
 [[page]]
 at = 2
@@ -1808,6 +2220,7 @@ BOX: STAND ON IT, PRESS E WHEN A HAND SHOWS
 [[way]]
 when = ["island=9", "free9!=4", "sails!=65535", "sailed=0"]
 marks = [["1", 4340, 3755], ["2", 3832, 3204], ["3", 3618, 3418]]
+stands = { "1" = [4340.5, 3755.5], "2" = [3833, 3205], "3" = [3619, 3419] }
 
 [[page]]
 at = 2
@@ -1833,6 +2246,7 @@ AVOID HENRY BAXTER: HE WILL BETRAY YOU
 [[way]]
 when = ["island=10", "free10!=4", "sails!=65535", "sailed=0"]
 marks = [["1", 4827, 4290], ["2", 4710, 4096], ["3", 4787, 3873], ["4", 4846, 3892], ["5", 4725, 4286], ["6", 4345, 4095]]
+stands = { "1" = [4828, 4291], "2" = [4711, 4097], "3" = [4787.5, 3873.5], "5" = [4726, 4287], "6" = [4346, 4096] }
 
 [[page]]
 at = 2
@@ -1893,6 +2307,7 @@ BETRAYED? GET OUT OF PRISON AND CONTINUE"""
 [[way]]
 when = ["island=12", "free12!=4", "sails!=65535", "sailed=0"]
 marks = [["1", 4482, 5773], ["2", 4590, 5958], ["3", 4500, 6100], ["4", 4097, 6019], ["5", 4208, 5876], ["6", 4572, 5830], ["7", 4712, 5712]]
+stands = { "6" = [4573, 5831], "7" = [4713, 5713] }
 
 [[page]]
 at = 2
@@ -1918,6 +2333,7 @@ text = """
 [[way]]
 when = ["island=13", "free13!=4", "sails!=65535", "sailed=0"]
 marks = [["1", 5524, 6048], ["2", 5472, 5996], ["3", 5966, 5494], ["4", 6132, 5568], ["5", 5848, 5732], ["6", 5652, 5876]]
+stands = { "1" = [5527, 6047], "2" = [5473, 5997], "3" = [5969, 5493], "4" = [6133, 5569], "5" = [5849, 5733], "6" = [5655, 5875] }
 
 [[page]]
 at = 2
@@ -1951,6 +2367,7 @@ OR A MISSILE FIRED STRAIGHT AT IT"""
 [[way]]
 when = ["island=14", "free14!=4", "sails!=65535", "sailed=0"]
 marks = [["1", 6596, 5970], ["2", 6370, 5992], ["3", 6824, 5894], ["4,5", 6884, 6054], ["6", 7260, 5787], ["7", 7062, 5964], ["8", 7160, 6092]]
+stands = { "1" = [6599, 5969], "2" = [6373, 5991], "3" = [6825, 5895], "4,5" = [6885, 6055], "6" = [7263, 5786], "7" = [7063, 5965] }
 
 [[page]]
 at = 2
@@ -1984,7 +2401,7 @@ text = """
   M, GOLD KEY, ROUTE ICON, CLICK THE 1, M
   PRESS F4 AGAIN AND AGAIN UNTIL YOU STOP
   SAVE (F8), THEN PRESS E AT ONCE: PARACHUTE
-  SHE STANDS EAST OF YOU, DRESSED IN RED
+  LANDED, HANDSHAKE ICON: E. SHE WEARS RED
   SHAKE HANDS, CLICK THE SCALES (REASON)
   CLICK THE EXPLODING HOUSE ONCE, THUMBS UP
 SHOT DOWN THERE? FINE, SHE IS CLOSE (EAST)
@@ -1996,6 +2413,7 @@ TALKING TO BENSON (SE OF HER)? JUST EXIT
 [[way]]
 when = ["island=16", "free16!=4", "sails!=65535", "sailed=0"]
 marks = [["1", 8438, 4744]]
+stands = { "1" = [8439, 4745] }
 
 [[page]]
 at = 2
@@ -2021,6 +2439,7 @@ HELICOPTER BETWEEN YOU TWO? WALK AROUND IT
 [[way]]
 when = ["island=17", "free17!=4", "sails!=65535", "sailed=0"]
 marks = [["1", 8712, 5222], ["2", 8521, 5066]]
+stands = { "1" = [8713, 5223], "2" = [8522, 5067] }
 
 [[page]]
 at = 2
@@ -2029,8 +2448,9 @@ when = ["island=18", "free18!=4", "sails!=65535", "sailed=0"]
 text = """
 >COMPLETE ALL OF THIS. NUMBERS ARE ON THE MAP
 {goal1} ENLIST CAPTAIN BERNARD ELLIS
-{goal2} SEIZE DOCUMENTS {goal4} ENLIST HUGH EVANS
+{goal2} SEIZE DOCUMENTS
 {goal3} RESCUE ELIZABETH SHAW
+{goal4} ENLIST HUGH EVANS
 1 M, GOLD KEY, ROUTE ICON, 1, M, F4: EVANS
   HANDSHAKE, SMILE, BLINDFOLD, THUMBS UP
 2 YOU MEET MAVIS BANKS: HANDSHAKE, MONEY,
@@ -2040,12 +2460,12 @@ text = """
   UP, GOLD KEY, EXIT. CLICK THE RUNNING MAN
 4 LAWRENCE: THUMBS UP, EXIT. NO BLINDFOLD
 5 ELLIS: THUMBS UP, WAIT 20 SEC, EXIT TWICE
-NO HANDSHAKE? ELLIS IS BEHIND YOU: TURN (D)
 >CLICK THE RUNNING MAN UNTIL YOU SEE A BEACH"""
 
 [[way]]
 when = ["island=18", "free18!=4", "sails!=65535", "sailed=0"]
 marks = [["1", 6988, 3688], ["2", 7140, 3604], ["3", 7228, 3924], ["4", 7144, 4064], ["5", 7096, 3846]]
+stands = { "1" = [6989, 3689], "2" = [7141, 3605], "3" = [7229, 3925], "4" = [7145, 4065], "5" = [7097, 3847] }
 
 [[page]]
 at = 2
@@ -2070,6 +2490,7 @@ YOU START WITH THE KNIFE: PRESS TAB ONCE
 [[way]]
 when = ["island=19", "free19!=4", "sails!=65535", "sailed=0"]
 marks = [["1", 6064, 3572], ["2", 5952, 3675]]
+stands = { "2" = [5952.5, 3675.5] }
 
 [[page]]
 at = 2
@@ -2105,6 +2526,7 @@ SHOOT: WALK TOWARD HIM, HOLDING W AND SPACE"""
 [[way]]
 when = ["island=20", "free20!=4", "sails!=65535", "sailed=0"]
 marks = [["1", 8014, 3650], ["2", 8080, 3464], ["3", 7994, 3842], ["4", 7994, 3814], ["5", 7592, 3760]]
+stands = { "2" = [8081, 3465], "4" = [7997, 3813] }
 
 [[page]]
 at = 2
@@ -2118,11 +2540,11 @@ text = """
 1 TALK TO CADI TOZER AT GBOKO LOWLANDS
   M, GOLD KEY, ROUTE ICON, CLICK THE 1, M
   F4 UNTIL YOU STOP, THEN E: PARACHUTE
-  BEHIND A HOUSE. SMILE, 2ND ICON, THUMBS UP
+  E AGAIN: TALK. SMILE, 2ND ICON, THUMBS UP
 2 ROUTE TO 2, ON FOOT. BAIKIE, 3 STEPS WEST:
   HANDSHAKE ICON: TURN TO FACE HIM, SPACE
 3 ROUTE TO 3 (F4 12 TIMES): SORAYA GABIROL
-  STANDS NE. SMILE, 3RD ICON, THUMBS UP
+  E: TALK. SMILE, 3RD ICON, THUMBS UP
 NOBODY THERE? WALK TOWARD THE WHITE DOT
 CLICK ONLY ON OPEN PAGES, OR YOU WILL SHOOT
 >CLICK THE RUNNING MAN UNTIL YOU SEE A BEACH"""
@@ -2130,6 +2552,7 @@ CLICK ONLY ON OPEN PAGES, OR YOU WILL SHOOT
 [[way]]
 when = ["island=21", "free21!=4", "sails!=65535", "sailed=0"]
 marks = [["1", 9364, 5914], ["2", 9300, 5908], ["3", 9150, 5754]]
+stands = { "1" = [9365, 5915], "3" = [9151, 5755] }
 
 [[page]]
 at = 2
@@ -2154,6 +2577,7 @@ SHOOT: WALK TOWARD HIM, HOLDING W AND SPACE
 [[way]]
 when = ["island=22", "free22!=4", "sails!=65535", "sailed=0"]
 marks = [["1", 8936, 4844], ["2", 9300, 4756], ["3", 9176, 5036], ["4", 9280, 4412]]
+stands = { "1" = [8937, 4845], "2" = [9303, 4755], "3" = [9179, 5035] }
 
 [[page]]
 at = 2
@@ -2189,6 +2613,7 @@ BOX: STAND ON IT, PRESS E WHEN A HAND SHOWS"""
 [[way]]
 when = ["island=23", "free23!=4", "sails!=65535", "sailed=0"]
 marks = [["1", 8865, 3693], ["2", 9020, 3472], ["3", 8843, 3376], ["4", 8734, 3396], ["5", 8977, 3594], ["6", 9266, 3709]]
+stands = { "2" = [9021, 3473], "4" = [8734.5, 3396.5] }
 
 [[page]]
 at = 2
@@ -2203,9 +2628,9 @@ text = """
   F8, ROUTE TO 1, F4 UNTIL AUTO ROUTE IS OFF
   DROP (F) TO 70, E. TALK, THUMBS UP, HAT,
   THUMBS UP, GOLD KEY, EXIT TWICE
-2 ROUTE TO 2, THEN TURN NORTH: ZAGHLUL
-3 ROUTE TO 3, THEN TURN EAST: ABBAS TABARI
-4 ROUTE TO 4, TURN EAST: HOUSHANG BISKRA
+2 ROUTE TO 2, E UNTIL YOU TALK: ZAGHLUL
+3 ROUTE TO 3, E: ABBAS TABARI
+4 ROUTE TO 4, E: HOUSHANG BISKRA
   TALK TO EACH OF THEM, THUMBS UP, EXIT
 NO HELICOPTER? DO THE SAME ON FOOT, YOU SWIM
 BLACK SCREEN? WAIT TO SEE LAND, THEN PRESS M
@@ -2214,6 +2639,7 @@ BLACK SCREEN? WAIT TO SEE LAND, THEN PRESS M
 [[way]]
 when = ["island=24", "free24!=4", "sails!=65535", "sailed=0"]
 marks = [["1", 6553, 2907], ["2", 5508, 3204], ["3", 5524, 2608], ["4", 5160, 2192]]
+stands = { "1" = [6556, 2906], "2" = [5509, 3205], "3" = [5527, 2607], "4" = [5163, 2191] }
 
 [[page]]
 at = 2
@@ -2246,6 +2672,7 @@ SHOOT: WALK TOWARD HIM, HOLDING W AND SPACE"""
 [[way]]
 when = ["island=25", "free25!=4", "sails!=65535", "sailed=0"]
 marks = [["1", 4250, 2172], ["2,3", 4288, 2285]]
+stands = { "2,3" = [4291, 2284] }
 
 [[page]]
 at = 2
@@ -2278,6 +2705,7 @@ SHOOT: WALK TOWARD HIM, HOLDING W AND SPACE"""
 [[way]]
 when = ["island=26", "free26!=4", "sails!=65535", "sailed=0"]
 marks = [["1", 4813, 1770], ["2", 4669, 1840], ["3", 4650, 1922], ["4", 4485, 1921]]
+stands = { "3" = [4651, 1923] }
 
 [[page]]
 at = 2
@@ -2311,6 +2739,7 @@ BOX: STAND ON IT, PRESS E WHEN A HAND SHOWS"""
 [[way]]
 when = ["island=27", "free27!=4", "sails!=65535", "sailed=0"]
 marks = [["1", 3811, 1972], ["2", 3775, 2031], ["3", 3763, 1999], ["4", 3774, 1968], ["5", 3661, 1998], ["6", 3651, 1897], ["7", 3614, 1974], ["8", 3722, 1870]]
+stands = { "1" = [3813.5, 1972.5], "2" = [3776, 2032], "3" = [3764, 2000], "5" = [3664, 1997], "6" = [3652, 1898], "7" = [3615, 1975], "8" = [3723, 1871] }
 
 [[page]]
 at = 2
@@ -2344,6 +2773,7 @@ HIT A BASE: TORPEDO, LIMPET MINE OR MISSILE"""
 [[way]]
 when = ["island=28", "free28!=4", "sails!=65535", "sailed=0"]
 marks = [["1", 6452, 2462], ["2", 6397, 2188], ["3", 6176, 2024], ["4", 6044, 2396]]
+stands = { "2" = [6398, 2189] }
 
 [[page]]
 at = 2
@@ -2369,6 +2799,7 @@ text = """
 [[way]]
 when = ["island=29", "free29!=4", "sails!=65535", "sailed=0"]
 marks = [["1", 7124, 1769], ["2", 7126, 1741], ["3", 7195, 1630], ["4", 7278, 1648], ["5,8", 7284, 1683], ["7", 7309, 1695]]
+stands = { "2" = [7127, 1742], "4" = [7279, 1649], "5,8" = [7287, 1682], "7" = [7312, 1694] }
 
 [[page]]
 at = 2
@@ -2403,6 +2834,7 @@ SHOOT: WALK TOWARD HIM, HOLDING W AND SPACE"""
 [[way]]
 when = ["island=30", "free30!=4", "sails!=65535", "sailed=0"]
 marks = [["1", 8542, 2804], ["2", 8859, 2976], ["3", 9008, 2817], ["4", 9097, 2711], ["5", 8842, 2990], ["6", 8601, 2653], ["7", 8511, 2653], ["8", 8693, 2401]]
+stands = { "1" = [8543, 2805], "2" = [8862, 2975], "3" = [9011, 2816], "5" = [8843, 2991], "6" = [8604, 2652], "7" = [8512, 2654], "8" = [8694, 2402] }
 
 [[page]]
 at = 2
@@ -2436,6 +2868,7 @@ OR A MISSILE FIRED STRAIGHT AT IT"""
 [[way]]
 when = ["island=32", "free32!=4", "sails!=65535", "sailed=0"]
 marks = [["1", 6195, 1310], ["2", 6362, 1406], ["3", 6432, 1430], ["4", 6421, 1357], ["5", 6634, 1344]]
+stands = { "1" = [6196, 1311], "3" = [6433, 1431], "4" = [6422, 1358] }
 
 [[page]]
 at = 2
@@ -2469,6 +2902,7 @@ OR A MISSILE FIRED STRAIGHT AT IT"""
 [[way]]
 when = ["island=33", "free33!=4", "sails!=65535", "sailed=0"]
 marks = [["1", 5858, 1326], ["2", 5868, 1300], ["3", 5549, 1353], ["4", 5568, 1164], ["5", 5572, 1163], ["6", 5538, 1214], ["7", 5415, 1221]]
+stands = { "3" = [5550, 1354], "4" = [5569, 1165], "5" = [5573, 1164], "6" = [5541, 1213], "7" = [5418, 1220] }
 
 [[page]]
 at = 2
@@ -2482,7 +2916,7 @@ text = """
   TO GO AROUND THE SEA, CLICK ON THE MAP:
   LAND RIGHT OF YOU, THEN RIGHT OF THE 1,
   THEN THE 1. M, THEN F4 UNTIL YOU STOP
-  PRESS E. SHE STANDS EAST OF YOU, IN RED
+  PRESS E TO GET OUT, E AGAIN TO TALK
   SHAKE HANDS, CLICK THE SCALES (REASON)
   CLICK THE 1ST ICON, THE EXPLOSION: SHE
   KILLS THE ADMIRAL
@@ -2494,31 +2928,33 @@ MONEY OR THE KNIFE MAKES HER REFUSE FOR GOOD
 [[way]]
 when = ["island=34", "free34!=4", "sails!=65535", "sailed=0"]
 marks = [["1", 4770, 1272]]
+stands = { "1" = [4773, 1271] }
 
 [[page]]
 at = 2
 title = "CAJAMARCA: HOW TO FREE IT"
 when = ["island=35", "free35!=4", "sails!=65535", "sailed=0"]
 text = """
->COMPLETE ALL OF THIS. NUMBERS ARE ON THE MAP
+>COMPLETE ALL OBJECTIVES ([X]: DONE)
 {goal1} ENLIST CAPTAIN LUTFI AL-HAMID
 {goal2} ENLIST BISHOP DONALD WILLIAMSON
+>THE STEPS (THE NUMBERS ARE ON THE MAP)
 1 BAKIS HILLS: A SMALL WHITE BOX, RED LID
   F8. M, GOLD KEY, ROUTE ICON, CLICK 1, M
   KEEP PRESSING F4: BY SHIP, THEN ON FOOT
-  TURN (A): IT IS BETWEEN THE TWO HOUSES.
-  TAP W UNTIL A HAND SHOWS, THEN PRESS E
-2 MURBARQUAS: FATHER YENULEVITCH, THE MAN ON
-  THE LEFT. SHAKE HANDS, NO THUMBS UP, EXIT
+  YOU STOP ON IT, A HAND SHOWS: PRESS E
+2 MURBARQUAS, E: FATHER YENULEVITCH. SHAKE
+  HANDS, NO THUMBS UP, EXIT
 3 NE: TALK TO WILLIAMSON, THUMBS UP, WAIT
 4 E: TALK TO CAPTAIN AL-HAMID, DO THE SAME
+>WATCH OUT
 CONDITION 1 PAGE: WAIT 15 SEC, EXIT TWICE
-MET SIRHAN? EXIT. PRESS I, TURN LEFT (A)
 >CLICK THE RUNNING MAN UNTIL YOU SEE A BEACH"""
 
 [[way]]
 when = ["island=35", "free35!=4", "sails!=65535", "sailed=0"]
 marks = [["1", 4000, 1454], ["2", 4314, 1260], ["3", 4415, 1511], ["4", 4439, 1521]]
+stands = { "1" = [4000.5, 1454.5], "2" = [4315, 1261], "3" = [4416, 1512], "4" = [4440, 1522] }
 
 [[page]]
 at = 2
@@ -2544,6 +2980,7 @@ text = """
 [[way]]
 when = ["island=36", "free36!=4", "sails!=65535", "sailed=0"]
 marks = [["1", 3172, 2808], ["2", 3928, 2548], ["3", 3768, 2542], ["4", 3224, 2494]]
+stands = { "2" = [3929, 2549], "3" = [3769, 2543], "4" = [3225, 2495] }
 
 [[page]]
 at = 2
@@ -2579,6 +3016,7 @@ BOX: STAND ON IT, PRESS E WHEN A HAND SHOWS"""
 [[way]]
 when = ["island=37", "free37!=4", "sails!=65535", "sailed=0"]
 marks = [["1", 896, 2160], ["2", 1288, 2280], ["3", 1428, 2036], ["4", 2064, 2892], ["5", 2153, 2955], ["6", 2150, 2954], ["7", 1535, 2928]]
+stands = { "1" = [899, 2159], "2" = [1288.5, 2280.5], "4" = [2067, 2891], "6" = [2151, 2955], "7" = [1536, 2929] }
 
 [[page]]
 at = 2
@@ -2612,6 +3050,7 @@ SHOOT: WALK TOWARD HIM, HOLDING W AND SPACE"""
 [[way]]
 when = ["island=38", "free38!=4", "sails!=65535", "sailed=0"]
 marks = [["1", 2204, 1856], ["2", 2156, 1912], ["3", 2670, 1888], ["4", 2084, 1466], ["5", 2112, 1232], ["6", 1027, 1141]]
+stands = { "3" = [2671, 1889], "4" = [2085, 1467], "5" = [2113, 1233] }
 
 [[page]]
 at = 2
@@ -2645,6 +3084,7 @@ OR A MISSILE FIRED STRAIGHT AT IT"""
 [[way]]
 when = ["island=39", "free39!=4", "sails!=65535", "sailed=0"]
 marks = [["1", 2756, 1424], ["2", 3036, 1440], ["3", 3104, 1662], ["4", 3244, 1580], ["5", 3220, 1532], ["6", 3112, 1420], ["7", 2732, 1368], ["8", 2672, 1408]]
+stands = { "1" = [2757, 1425], "2" = [3037, 1441], "4" = [3245, 1581], "5" = [3221, 1533], "6" = [3113, 1421], "7" = [2733, 1369] }
 
 [[page]]
 at = 2
@@ -2670,6 +3110,7 @@ TIRED FROM WALKING OR SWIMMING? F2, 8 HOURS
 [[way]]
 when = ["island=40", "free40!=4", "sails!=65535", "sailed=0"]
 marks = [["1", 972, 784], ["2", 570, 863], ["3,5", 642, 543]]
+stands = { "1" = [973, 785], "2" = [573, 862], "3,5" = [645, 542] }
 
 [[page]]
 at = 2
@@ -2702,6 +3143,7 @@ HIT A BASE: TORPEDO, LIMPET MINE OR MISSILE"""
 [[way]]
 when = ["island=41", "free41!=4", "sails!=65535", "sailed=0"]
 marks = [["1", 1432, 628], ["2", 1302, 512], ["3", 1804, 440], ["4", 1492, 508], ["5", 1604, 748], ["6", 2116, 808]]
+stands = { "1" = [1433, 629], "2" = [1302.5, 512.5], "3" = [1805, 441], "4" = [1493, 509], "5" = [1605, 749], "6" = [2117, 809] }
 
 [[page]]
 at = 2
@@ -2736,3 +3178,4 @@ SHOOT: WALK TOWARD HIM, HOLDING W AND SPACE"""
 [[way]]
 when = ["island=42", "free42!=4", "sails!=65535", "sailed=0"]
 marks = [["1", 2732, 832], ["2", 2668, 1040], ["3", 2772, 1000], ["4", 3160, 920], ["5", 2776, 1136]]
+stands = { "4" = [3161, 921], "5" = [2777, 1137] }

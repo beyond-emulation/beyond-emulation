@@ -6,6 +6,7 @@ KIT = Path(__file__).resolve().parents[2]
 FOUND, HELD, STARTING, LOG = 'answerer.txt', 'answerer.lock', 'answerer.starting', 'answerer.log'
 NO_WINDOW = 0x08000000
 NEVER = {'game.toml', 'cheats.toml'}
+TEAM = Path(__file__).with_name('team.py')
 ABOUT = """Answers what a player types into the "Ask" tab beside a running game. PLACE is a folder with Play.exe, or a
 folder that holds several such folders. It rests while none of these games runs. Stop it with Ctrl+C.
 It needs Claude Code, signed in with a subscription; it never uses an API key.
@@ -13,7 +14,8 @@ With each question the picture of the game's window, the page of the manual, the
 A wish that needs a new program is written into Player/ask/wishes.md, a change to the game's text files into Player/ask/changes.md.
 It runs once for each PLACE and leaves there, in answerer.txt, the command with which a game starts it again by itself:
 that command (--start) runs it without a window. Then answerer.log holds what it says, and it ends ten minutes after the last game was closed.
-To take the link away, stop it and delete answerer.txt."""
+To take the link away, stop it and delete answerer.txt.
+Where a file team.py stands beside this one, its join(answer) may put functions of its own in place of these."""
 KEPT = {'CLAUDE_CONFIG_DIR', 'CLAUDE_CODE_GIT_BASH_PATH'}
 BLOCK = re.compile(r'^<<<(\w+) ?([^\n]*)\n(.*?)^>>>[ \t]*$\n?', re.M | re.S)
 NOT_PASSED = ('CLAUDE', 'ANTHROPIC')
@@ -32,6 +34,19 @@ key or click | what happens
 - The menu of the program stands in the tabs of this same window: Play (starting, kept places, saving, loading, full screen), Changes (what can be switched or set, cheats), Controls (the keys now), What now? (the help), Manual. Name the tab when you send them to something. There is no menu bar above the game while this window is open.
 - "What do I do next" means: the next one or two steps from exactly this screen and place, towards the player's goal.
 
+When they want advice: what is best to do now, what first, whom to take, how to get past or beat something
+- Fit it to this moment: where they are, what is done already, their strength, ammunition and time.
+- Take it from these, in this order, and look the passage up: "What was seen to win" at the end of these rules, where it stands there, the help for this moment and the help pages of our program, then the booklets: the clue book on this place, the rule book, the manual. Never advise from memory: what you know of this game from elsewhere is a guess.
+- The first sentence says what to do, the second why. Then the steps, one per line: key, click, hero or place | what to do. One way, the best one; a second only where the first can fail, in one line.
+- What was seen to win needs no remark. Everything else, out of a booklet, out of a help page that says it was not tried, or worked out by you, ends with a line of its own: Not tried by us. Where only a part is untried, that line names the part.
+- Where all of these say nothing, say so in one sentence, and then what the manual says that comes nearest.
+- If a page of a booklet or of the manual carries the advice, end with this block, and the tab Manual turns to that page:
+<<<PAGE
+Clue book, page 5
+>>>
+One page, with its printed number, called as the pages in the question are called. The help pages of our program are no such pages. The player does not see the block; the program writes under your answer which page is open.
+- All this is for advice only. Any other question is answered as before, without this block.
+
 When they want something switched, set or saved
 The menu of the program is yours for that. Say in one short sentence what you do, and end with a block of exactly this form, one line for each thing:
 <<<DO
@@ -49,7 +64,7 @@ the old lines exactly as they stand there now, enough of them to occur only once
 ===
 the new lines
 >>>
-- Read the place in the file right before you change it, and look up in {kit}/crates/layer/README.md and {kit}/docs/TOOL.md what its words mean and which there are. Never guess a word or a number.
+- Read the place in the file right before you change it, and look up in {kit}/crates/layer/README.md and {words} what its words mean and which there are. Never guess a word or a number.
 - Change only what they asked for, as little as possible, and the help line that speaks of it with it. Never rename a [[change]] and never take one out: their setting would be lost.
 - Looks, sound, controls, conveniences and help are yours to change. Rules and numbers of the game itself only when they ask for exactly that, and then say that it changes the game. game.toml and cheats.toml are closed to you.
 - The program checks it, stops the game for a second and goes on at the same spot, waiting for a key. It writes under your answer whether the game took it. So say in one short sentence what they will have, with the key or word to use, and nothing about files.
@@ -107,10 +122,11 @@ def refusal():
 
 class Voice:
     def __init__(self, copy, game, model, effort):
-        own = copy / 'games' / game / 'ask.md'
-        more = '\nAbout this game\n' + own.read_text(encoding='utf-8') if own.is_file() else ''
+        own = (('About this game', 'ask.md'), ('What was seen to win', 'advice.md'))
+        more = ''.join(f'\n{head}\n{text}' for head, name in own if (text := known(copy / 'games' / game / name)))
+        words = next((KIT / name for name in ('docs/TOOL.md', 'README.md') if (KIT / name).is_file()), KIT)
         rules = copy / 'Player' / 'ask' / 'rules.txt'
-        rules.write_text(RULES.format(files=files(copy, game), more=more, game=game, kit=KIT.as_posix()), encoding='utf-8')
+        rules.write_text(RULES.format(files=files(copy, game), more=more, game=game, kit=KIT.as_posix(), words=words.as_posix()), encoding='utf-8')
         args = [shutil.which('claude') or 'claude', '-p', '--safe-mode', '--no-session-persistence', '--strict-mcp-config', '--tools', 'Read,Grep,Glob', '--permission-prompts', 'none',
                 '--input-format', 'stream-json', '--output-format', 'stream-json', '--include-partial-messages', '--verbose',
                 '--model', model, '--effort', effort, '--system-prompt-file', str(rules), '--add-dir', str(KIT)]
@@ -176,6 +192,9 @@ def content(folder, question):
             parts += [{'type': 'text', 'text': name}, picture(path)]
     known = [('Where the player is', question.get('place')), ('The screen', question.get('screen')), ('Manual page for this screen', question.get('screen_page')), ('Manual page the player has open', question.get('open_page'))]
     text = [f'{name}: {value}' for name, value in known if value]
+    if (folder / 'map.png').is_file():
+        text.append(f"The map of this place: {question.get('map_page')}, as a picture in {(folder / 'map.png').as_posix()}. Open it when it matters where something lies, not for other questions. "
+                    "Say the spot and the direction from the player, never a way step by step: its walls are easily misread, and a wrong way costs the player more than none. Turn the tab Manual to it instead.")
     if question.get('stands'):
         text.append('The game stands still at this moment: it does nothing until a key is pressed or the picture is clicked. Any key does, and it is used up by that.')
     for name, key in (('Keys that work now', 'keys'), ('Help for this moment', 'help'), ('The menu of the program', 'menu'), ('What the program did after your last answers', 'done')):
@@ -241,6 +260,7 @@ def known(path):
 
 
 def note_changes(copy):
+    noted = []
     for own in sorted((copy / 'Player' / 'ask').glob('[0-9]*/try-*')):
         now, told = 'taken' if (own / 'done').exists() else 'taken back' if (own / 'failed.txt').exists() else '', known(own / 'told')
         if not now or now == told or now == 'taken back' and not told:
@@ -250,6 +270,8 @@ def note_changes(copy):
         with open(copy / 'Player' / 'ask' / 'changes.md', 'a', encoding='utf-8', newline='\n') as book:
             book.write(f'## {text}\n')
         put(own / 'told', now)
+        noted.append((question['game'], now, text))
+    return noted
 
 
 def speak(copy, folder, question, why, told, voices, args):
@@ -276,7 +298,7 @@ def answer(copy, folder, voices, args):
         if time.time() - said['at'] > 0.2:
             said['at'] = time.time()
             put(folder / 'writing.md', shown(text))
-    for old in ('do.txt', 'passed.txt'):
+    for old in ('do.txt', 'passed.txt', 'page.txt'):
         (folder / old).unlink(missing_ok=True)
     while True:
         tries = sorted(folder.glob('try-*'))
@@ -288,14 +310,16 @@ def answer(copy, folder, voices, args):
         files = [(name.strip(), body) for kind, name, body in blocks if kind == 'FILE']
         if is_last or not files or hand_in(copy / 'games' / question['game'], folder / f'try-{len(tries) + 1}', question['asked'], files):
             break
-    wishes = [line.strip() for kind, _, body in blocks if kind == 'DO' for line in body.splitlines() if line.strip()]
+    wishes, pages = ([line.strip() for kind, _, body in blocks if kind == which for line in body.splitlines() if line.strip()] for which in ('DO', 'PAGE'))
     if wishes:
         put(folder / 'do.txt', '\n'.join(wishes))
+    if pages:
+        put(folder / 'page.txt', pages[0])
     passed = ' '.join(body for kind, _, body in blocks if kind == 'PASS').strip() or is_last and bool(files) and question['asked']
     if passed:
         write_down(copy, folder, question, passed)
     put(folder / 'answer.md', text or 'As you asked:')
-    print(f"{time.strftime('%H:%M:%S')} {copy.name} {folder.name} {time.time() - since:.1f} s: {question['asked'][:90]}{' -> ' + ', '.join(wishes) if wishes else ''}{' -> ' + ', '.join(name for name, _ in files) if files else ''}{' -> written down' if passed else ''}", flush=True)
+    print(f"{time.strftime('%H:%M:%S')} {copy.name} {folder.name} {time.time() - since:.1f} s: {question['asked'][:90]}{' -> ' + ', '.join(wishes + pages[:1]) if wishes or pages else ''}{' -> ' + ', '.join(name for name, _ in files) if files else ''}{' -> written down' if passed else ''}", flush=True)
 
 
 def games(places):
@@ -387,7 +411,8 @@ def main():
     places, stop, served, last = [place.resolve() for place in args.places], threading.Event(), {}, time.time()
     if away := [str(place) for place in places if not place.is_dir()]:
         sys.exit(f"{', '.join(away)} is not there. Build a game first: python make.py")
-    renewed = lambda own=Path(__file__), born=Path(__file__).stat().st_mtime: own.is_file() and own.stat().st_mtime != born
+    born = {file: file.stat().st_mtime for file in (Path(__file__), TEAM) if file.is_file()}
+    renewed = lambda: any(file.is_file() and file.stat().st_mtime != when for file, when in born.items())
     if args.start:
         why = start(args, places)
         print(why or 'it answers')
@@ -418,4 +443,8 @@ def main():
 
 
 if __name__ == '__main__':
+    if TEAM.is_file():
+        sys.dont_write_bytecode = True
+        import team
+        team.join(sys.modules[__name__])
     main()

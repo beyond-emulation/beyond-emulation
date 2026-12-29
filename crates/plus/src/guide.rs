@@ -1,7 +1,7 @@
 use crate::keys::{self, Cells};
 use crate::manual::Manual;
 use game::Game;
-use layer::{Card, Leaves};
+use layer::{Card, Leaves, Place};
 use session::Session;
 use std::path::PathBuf;
 use std::sync::atomic::{AtomicU32, Ordering};
@@ -21,6 +21,7 @@ pub(crate) struct Spot {
 #[derive(Clone, Default, PartialEq)]
 pub(crate) struct Now {
     pub spot: Spot,
+    pub map: Spot,
     pub here: String,
     pub cards: Vec<Card>,
     pub keys: Vec<Cells>,
@@ -83,23 +84,26 @@ impl Guide {
         let Some(leaves) = &self.leaves else { return };
         let (on, stands) = (s.switches(), s.stands());
         let world = s.world();
-        let spot = leaves.at(&world).map_or_else(Spot::default, |(book, page, name)| {
-            let book = self.manual.named(book);
-            let page = book.and_then(|book| self.manual.0.get(book)).filter(|booklet| booklet.pages() > 0).map(|booklet| booklet.leaf_of(page));
-            Spot { book: book.unwrap_or(0), page, name }
-        });
+        let spot = self.spot(leaves.now(&world));
         let cards = leaves.cards(&world);
         *self.state.lock().unwrap() = leaves.state(&world);
         let fresh = Look { at: Some(Instant::now()), spot: spot.clone(), titles: cards.iter().map(|card| card.title.clone()).collect() };
         if fresh.spot == look.spot && fresh.titles == look.titles {
             let here = leaves.here(&world).unwrap_or_default();
-            let seen = Now { spot, here, cards, keys: leaves.keys(&world, &on).iter().flat_map(|line| keys::rows(line)).collect(), stands };
+            let seen = Now { spot, map: self.spot(leaves.map(&world)), here, cards, keys: leaves.keys(&world, &on).iter().flat_map(|line| keys::rows(line)).collect(), stands };
             let mut now = self.now.lock().unwrap();
             if *now != seen {
                 *now = seen;
             }
         }
         *look = fresh;
+    }
+
+    fn spot(&self, place: Option<Place>) -> Spot {
+        let Some(Place { book, page, name }) = place else { return Spot::default() };
+        let book = self.manual.named(book);
+        let page = book.and_then(|book| self.manual.0.get(book)).filter(|booklet| booklet.pages() > 0).map(|booklet| booklet.leaf_of(page));
+        Spot { book: book.unwrap_or(0), page, name }
     }
 
     pub(crate) fn runs(&self) -> bool {

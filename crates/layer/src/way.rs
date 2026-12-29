@@ -1,7 +1,7 @@
-use crate::fields::{Fields, Test};
+use crate::fields::{At, Fields, Test};
 use crate::paint::{upright, Font};
 use serde::Deserialize;
-use session::{Canvas, World};
+use session::{Canvas, Regs, World, EAX, EBX};
 use std::collections::BTreeMap;
 
 const RING: i32 = 2;
@@ -23,13 +23,30 @@ pub struct Way {
     marks: Vec<(String, i32, i32)>,
     #[serde(default)]
     moving: Vec<(String, String)>,
+    #[serde(default)]
+    stands: BTreeMap<String, [f64; 2]>,
 }
 
 impl Way {
     pub fn check(&self, fields: &Fields) -> Result<(), String> {
         self.when.iter().try_for_each(|test| fields.require(&test.name))?;
-        let missing = self.moving.iter().find(|(_, name)| !fields.bands.contains_key(name));
-        missing.map_or(Ok(()), |(_, name)| Err(format!("no band {name}")))
+        if let Some((_, name)) = self.moving.iter().find(|(_, name)| !fields.bands.contains_key(name)) {
+            return Err(format!("no band {name}"));
+        }
+        let missing = self.stands.keys().find(|stands| !self.marks.iter().any(|(label, ..)| label == *stands));
+        missing.map_or(Ok(()), |label| Err(format!("no number {label}")))
+    }
+
+    fn exact(&self, (left, low, unit): (i32, i32, i32), set: (u16, u16), [east, north]: [i32; 2]) -> Option<(u16, u16)> {
+        let on_dot = |at: i32, edge: i32| ((at - edge).div_euclid(unit) * unit + edge) as u16;
+        let mut here = self.marks.iter().filter(|(_, x, y)| (on_dot(*x, left), on_dot(*y, low)) == set);
+        let [x, y] = here.find_map(|(label, ..)| self.stands.get(label))?;
+        Some(((x.floor() as i32 + east) as u16, (y.floor() as i32 + north) as u16))
+    }
+
+    fn beyond(&self, goal: (i32, i32), beside: &[[i32; 2]]) -> Option<[f64; 2]> {
+        let leads = |at: &[f64; 2]| beside.iter().any(|[east, north]| (at[0].floor() as i32 + east, at[1].floor() as i32 + north) == goal);
+        self.stands.values().find(|at| leads(at)).map(|at| at.map(|at| at - at.floor()))
     }
 }
 
@@ -45,6 +62,35 @@ pub struct Marks {
     keep: Vec<Keep>,
     cover: Option<Cover>,
     arrow: Option<Arrow>,
+    pub exact: Option<Exact>,
+}
+
+#[derive(Clone, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct Exact {
+    pub at: At,
+    #[serde(default)]
+    beside: Vec<Beside>,
+    pub end: Option<End>,
+}
+
+#[derive(Clone, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct End {
+    pub at: At,
+    goal: [String; 2],
+    whole: [String; 2],
+    fine: [String; 2],
+    zero: i32,
+    unit: i32,
+}
+
+#[derive(Clone, Deserialize)]
+#[serde(deny_unknown_fields)]
+struct Beside {
+    #[serde(default)]
+    when: Vec<Test>,
+    by: [i32; 2],
 }
 
 #[derive(Clone, Deserialize)]
@@ -193,7 +239,10 @@ fn dot_of<'a>(c: &Canvas<'a>) -> impl Fn(Dot) -> Option<u32> + 'a {
 impl Marks {
     pub fn validate(&self, fields: &Fields) -> Result<(), String> {
         [&self.left, &self.low, &self.unit].into_iter().try_for_each(|name| fields.require(name))?;
-        self.keep.iter().flat_map(|keep| &keep.when).try_for_each(|test| fields.require(&test.name))?;
+        let beside = self.exact.iter().flat_map(|exact| &exact.beside).flat_map(|beside| &beside.when);
+        self.keep.iter().flat_map(|keep| &keep.when).chain(beside).try_for_each(|test| fields.require(&test.name))?;
+        let end = self.exact.iter().flat_map(|exact| &exact.end);
+        end.flat_map(|end| [&end.goal, &end.whole, &end.fine]).flatten().try_for_each(|name| fields.require(name))?;
         let inks = |arrow: &Arrow| arrow.shape.iter().flat_map(|row| row.chars()).all(|ch| ch == ' ' || arrow.inks.contains_key(&ch));
         if self.arrow.as_ref().is_some_and(|arrow| arrow.shape.is_empty() || !inks(arrow)) || self.cover.as_ref().is_some_and(|cover| cover.run < 1) {
             return Err("supply an ink for every letter of the arrow, and a run of at least one dot".into());
@@ -243,6 +292,29 @@ impl Chart {
     pub fn meant(&self, fields: &Fields, w: &World, at: Dot) -> Option<Dot> {
         let is_on = |plate: &&Plate| plate.whole().holds(at) || Rect::around(plate.at, RING).holds(at);
         self.plates(fields, w).iter().find(is_on).map(|plate| plate.at)
+    }
+
+    pub fn settle(&self, fields: &Fields, w: &World, regs: &mut Regs) {
+        let Some((view, exact)) = self.view(fields, w).zip(self.marks.exact.as_ref()) else { return };
+        let Some(way) = self.ways.iter().find(|way| fields.matches(w, &way.when)) else { return };
+        let by = exact.beside.iter().find(|beside| fields.matches(w, &beside.when)).map_or([0, 0], |beside| beside.by);
+        if let Some((x, y)) = way.exact(view, (regs[EAX] as u16, regs[EBX] as u16), by) {
+            regs[EAX] = regs[EAX] & 0xffff0000 | u32::from(x);
+            regs[EBX] = regs[EBX] & 0xffff0000 | u32::from(y);
+        }
+    }
+
+    pub fn finish(&self, fields: &Fields, w: &mut World) {
+        let Some((exact, end)) = self.marks.exact.as_ref().and_then(|exact| Some((exact, exact.end.as_ref()?))) else { return };
+        let Some(way) = self.ways.iter().find(|way| fields.matches(w, &way.when)) else { return };
+        let read = |[east, north]: &[String; 2]| Some((fields.get(w, east)? as i32, fields.get(w, north)? as i32));
+        let Some((goal, whole)) = read(&end.goal).zip(read(&end.whole)) else { return };
+        let beside: Vec<_> = std::iter::once([0, 0]).chain(exact.beside.iter().map(|beside| beside.by)).collect();
+        if let Some([east, north]) = way.beyond(goal, &beside) {
+            for (name, units) in end.fine.iter().zip([f64::from(goal.0 - whole.0) + east, f64::from(goal.1 - whole.1) + north]) {
+                fields.set(w, name, (end.zero + (f64::from(end.unit) * units) as i32) as u32);
+            }
+        }
     }
 
     fn is_covered(&self, dot: &impl Fn(Dot) -> Option<u32>, plate: &Plate) -> bool {
@@ -307,5 +379,25 @@ impl Chart {
                 lay(c, scale, spot(at), ink);
             }
         }
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn a_way_to_a_number_ends_where_the_person_stands() {
+        let way: Way = toml::from_str("marks = [[\"1\", 6951, 1013], [\"2\", 6990, 1020], [\"3\", 6951, 1014]]\nstands = { 1 = [6952, 1014], 3 = [6954.5, 1013.25] }").unwrap();
+        let view = (6800, 900, 8);
+        assert_eq!(way.exact(view, (6944, 1012), [0, 0]), Some((6952, 1014)));
+        assert_eq!(way.exact(view, (6944, 1012), [-1, 0]), Some((6951, 1014)));
+        assert_eq!(way.exact((6800, 900, 1), (6951, 1014), [0, 0]), Some((6954, 1013)));
+        assert_eq!(way.exact(view, (6952, 1012), [0, 0]), None);
+        assert_eq!(way.exact(view, (6984, 1020), [0, 0]), None);
+        let beside = [[0, 0], [-1, 0]];
+        assert_eq!([6952, 6951, 6950].map(|x| way.beyond((x, 1014), &beside)), [Some([0., 0.]), Some([0., 0.]), None]);
+        assert_eq!(way.beyond((6954, 1013), &beside), Some([0.5, 0.25]));
+        assert_eq!(way.beyond((6951, 1014), &beside[..1]), None);
     }
 }

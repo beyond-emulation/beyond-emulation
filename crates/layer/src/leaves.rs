@@ -39,6 +39,15 @@ struct Table {
     of: BTreeMap<String, BTreeMap<String, usize>>,
     #[serde(default)]
     page: Vec<Leaf>,
+    #[serde(default)]
+    map: Vec<Leaf>,
+}
+
+#[derive(Debug, PartialEq)]
+pub struct Place<'a> {
+    pub book: &'a str,
+    pub page: usize,
+    pub name: String,
 }
 
 #[derive(Clone, Default, PartialEq)]
@@ -59,6 +68,7 @@ pub struct Leaves {
     names: BTreeSet<String>,
     of: BTreeMap<String, BTreeMap<u32, usize>>,
     all: Vec<Leaf>,
+    maps: Vec<Leaf>,
     books: Vec<Book>,
     keys: Vec<Line>,
 }
@@ -86,7 +96,7 @@ impl Leaves {
         }
         let line = |spec: &crate::config::Spec| spec.help_lines().into_iter().map(|(when, text)| Line { change: spec.name.clone(), when, text }).collect::<Vec<_>>();
         let keys = cfg.change.iter().flat_map(line).collect();
-        let mut leaves = Self { key: None, fields, names: always(), of: BTreeMap::new(), all: Vec::new(), books, keys };
+        let mut leaves = Self { key: None, fields, names: always(), of: BTreeMap::new(), all: Vec::new(), maps: Vec::new(), books, keys };
         if let Some(data) = game.data(FILE)? {
             leaves.join(data).map_err(|why| format!("{FILE}: {why}"))?;
         }
@@ -109,13 +119,13 @@ impl Leaves {
             let pages = pages.into_iter().map(|(number, page)| Ok((number.parse().map_err(|_| format!("{number} is no number"))?, page)));
             self.of.insert(field, pages.collect::<Result<_, String>>()?);
         }
-        for leaf in &table.page {
+        for leaf in table.page.iter().chain(&table.map) {
             leaf.when.iter().try_for_each(|test| self.fields.require(&test.name)).map_err(|why| format!("{}: {why}", leaf.name))?;
             if let Number::Of(field) = &leaf.page {
                 self.of.get(field).ok_or_else(|| format!("{}: there is no table of.{field}", leaf.name))?;
             }
         }
-        (self.key, self.all) = (Some(table.key), table.page);
+        (self.key, self.all, self.maps) = (Some(table.key), table.page, table.map);
         Ok(())
     }
 
@@ -124,7 +134,7 @@ impl Leaves {
     }
 
     pub fn pages(&self) -> impl Iterator<Item = (&str, usize)> {
-        self.all.iter().flat_map(|leaf| {
+        self.all.iter().chain(&self.maps).flat_map(|leaf| {
             let pages = match &leaf.page {
                 Number::Page(page) => vec![*page],
                 Number::Of(field) => self.of.get(field).into_iter().flat_map(|pages| pages.values().copied()).collect(),
@@ -133,13 +143,22 @@ impl Leaves {
         })
     }
 
-    pub fn at(&self, world: &World) -> Option<(&str, usize, String)> {
-        self.all.iter().filter(|leaf| self.fields.matches(world, &leaf.when)).find_map(|leaf| {
+    pub fn now(&self, world: &World) -> Option<Place<'_>> {
+        self.first(&self.all, world)
+    }
+
+    pub fn map(&self, world: &World) -> Option<Place<'_>> {
+        self.first(&self.maps, world)
+    }
+
+    fn first<'a>(&'a self, leaves: &'a [Leaf], world: &World) -> Option<Place<'a>> {
+        leaves.iter().filter(|leaf| self.fields.matches(world, &leaf.when)).find_map(|leaf| {
             let page = match &leaf.page {
                 Number::Page(page) => *page,
                 Number::Of(field) => *self.of.get(field)?.get(&self.fields.get(world, field)?)?,
             };
-            Some((leaf.book.as_str(), page, self.spoken(&leaf.name, &self.fields.expand(world, &leaf.name))))
+            let name = self.spoken(&leaf.name, &self.fields.expand(world, &leaf.name));
+            Some(Place { book: &leaf.book, page, name })
         })
     }
 
@@ -189,7 +208,7 @@ mod tests {
         let mut fields = Fields::default();
         let islands = [(1, "AGORA"), (24, "GRAN PARADISO")].map(|(number, name)| (number, name.to_string()));
         fields.words.insert("island".into(), BTreeMap::from(islands));
-        let mut leaves = Leaves { key: None, fields, names: always(), of: BTreeMap::new(), all: Vec::new(), books: Vec::new(), keys: Vec::new() };
+        let mut leaves = Leaves { key: None, fields, names: always(), of: BTreeMap::new(), all: Vec::new(), maps: Vec::new(), books: Vec::new(), keys: Vec::new() };
         let table = |text: &str| text.parse::<toml::Table>().unwrap();
         leaves.join(table("key = 'f12'\nnames = ['{island}', 'Armada']")).unwrap();
         for (line, text, told) in [

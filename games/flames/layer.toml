@@ -36,6 +36,31 @@ map_places = "FLAMES+2F48C"
 near = "FLAMES+280CA"
 near_shows = "FLAMES+34634"
 talks = "byte:FLAMES+08500"
+place_x = "FLAMES+28048"
+place_y = "FLAMES+2804A"
+fine_x = "long:FLAMES+28082"
+fine_y = "long:FLAMES+28086"
+goal_x = "FLAMES+33B8A"
+goal_y = "FLAMES+33B8C"
+q0 = "FLAMES+2FAAA&80"
+q1 = "FLAMES+2FADA&80"
+q2 = "FLAMES+2FB0A&80"
+q3 = "FLAMES+2FB3A&80"
+q4 = "FLAMES+2FB6A&80"
+q5 = "FLAMES+2FB9A&80"
+q6 = "FLAMES+2FBCA&80"
+q7 = "FLAMES+2FBFA&80"
+q9 = "FLAMES+2FC5A&80"
+q11 = "FLAMES+2FCBA&80"
+q13 = "FLAMES+2FD1A&80"
+q14 = "FLAMES+2FD4A&80"
+q15 = "FLAMES+2FD7A&80"
+q16 = "FLAMES+2FDAA&80"
+q17 = "FLAMES+2FDDA&80"
+q18 = "FLAMES+2FE0A&80"
+q19 = "FLAMES+2FE3A&80"
+q20 = "FLAMES+2FE6A&80"
+q33 = "FLAMES+300DA&80"
 
 [typing]
 from = "FLAMES+03106"
@@ -53,7 +78,8 @@ notes = [
   { at="FLAMES+0E303", end="FLAMES+0E3EF", when=["mode=0..4|7|19", "island!=1", "sailed=0"], while=["screen=1", "world=2"], ms=3000, say="{mode} lost. Walk, or get another one." },
   { at="FLAMES+0E303", end="FLAMES+0E3EF", when=["mode=6|8..10|12..16|18|20", "island!=1", "icons!=0x805A", "sailed=0"], while=["screen=1", "world=2"], ms=3000, say="{mode} lost. Keep going or get another." },
   { at="FLAMES+0E303", end="FLAMES+0E3EF", when=["mode=0..4|6..10|12..16|18..20", "island!=1", "icons!=0x805A", "sailed!=0"], while=["screen=1", "world=2"], ms=5000, say="{mode} lost. F9 loads your last save." },
-  { when=["screen=4", "world=0", "route!=0"], say="Setting a route. Click where you want to go." }]
+  { when=["screen=4", "world=0", "route!=0"], say="Setting a route. Click where you want to go." },
+  { when=["screen=0..1", "icons=0xD452", "sailed!=0", "q0=0", "q1=0", "q2=0", "q3=0", "q4=0", "q5=0", "q6=0", "q7=0", "q9=0", "q11=0", "q13=0", "q14=0", "q15=0", "q16=0", "q17=0", "q18=0", "q19=0", "q20=0", "q33=0"], say="All 19 squadrons are gone. Press F11." }]
 
 [[change]]
 name = "Numbers of the way on the map"
@@ -70,6 +96,7 @@ keep = [
   { when=["panel!=0"], within=[[2, 276], [158, 199]] },
   { when=["icons=0x7FBE"], within=[[2, 120], [158, 199]] },
   { when=["icons=0x7FBE"], within=[[90, 230], [0, 14]] }]
+exact = { at="FLAMES+20E41", beside=[{ when=["mode=0..3|7|12..16|18..20"], by=[-1, 0] }], end={ at="FLAMES+1619F", goal=["goal_x", "goal_y"], whole=["place_x", "place_y"], fine=["fine_x", "fine_y"], zero=25600, unit=256 } }
 cover = { ink=0x0061C3, run=30 }
 arrow = { inks={ b=0x0061C3, r=0xE34100 }, shape=["bbbbbb", "brrrrb", "brrrb", "brrrrb", "brbrrrb", "bb brrrb", "    brrrb", "     brrrb", "      brb", "       b"] }
 help = "Numbers         steps in the help pages (D)"

@@ -133,6 +133,14 @@ impl Manual {
         let page = booklet.printed(page)?;
         Some(if self.is_shelf() { format!("{}, page {page}", booklet.label) } else { format!("page {page}") })
     }
+
+    pub(crate) fn leaf_called(&self, name: &str) -> Option<(usize, usize)> {
+        let (label, number) = name.rsplit_once("page ")?;
+        let (label, number) = (label.trim_end_matches([',', ' ']), number.trim_end_matches(['.', ' ']).parse().ok()?);
+        let mut there = self.there();
+        let (which, booklet) = if self.is_shelf() { there.find(|(_, booklet)| booklet.label.eq_ignore_ascii_case(label))? } else { there.next()? };
+        (number > 0 && booklet.has(number)).then(|| (which, booklet.leaf_of(number)))
+    }
 }
 
 impl Booklet {
@@ -211,5 +219,31 @@ impl Booklet {
             unsafe { GdipDisposeImage(bitmap.cast()) };
         }
         made.map_err(|code| format!("{} cannot be opened ({code})", path.display()))
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn a_page_is_found_by_the_name_it_is_called() {
+        let booklet = |label: &str, before, pages| Booklet { label: label.into(), before, pictures: vec![PathBuf::new(); pages], ..Booklet::default() };
+        let shelf = Manual(vec![booklet("Rule book", 3, 30), booklet("Clue book", 3, 60)]);
+        let alone = Manual(vec![booklet("The 1991 manual", 1, 20)]);
+        assert_eq!(shelf.called(1, 7).as_deref(), Some("Clue book, page 5"));
+        for (manual, name, leaf) in [
+            (&shelf, "Clue book, page 5", Some((1, 7))),
+            (&shelf, "clue book, page 5.", Some((1, 7))),
+            (&shelf, "Clue book, page 58", None),
+            (&shelf, "Clue book, page 0", None),
+            (&shelf, "Journal, page 5", None),
+            (&shelf, "page 5", None),
+            (&alone, "page 5", Some((0, 5))),
+            (&alone, "The 1991 manual, page 19", Some((0, 19))),
+            (&alone, "the last page", None),
+        ] {
+            assert_eq!(manual.leaf_called(name), leaf, "{name}");
+        }
     }
 }

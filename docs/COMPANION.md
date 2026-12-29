@@ -45,13 +45,16 @@ It asks Claude Opus 5.6. For another model add its name in step 2, `--model clau
 What you can type:
 
 - **A question**: what is this screen for, what do I do next, how do I get out of here.
+- **Advice**: what is best to do now, how do I get past this. The first sentence says what to do, the second why. Where a page of your manual carries it, the tab Manual opens there.
 - **Something the menu can do**: switch the high-resolution graphics off.
 - **A change to the game**: let T pause the game as well. Claude hands in new lines for the text files in `games/GAME`. The program checks them, takes them in at the same spot, and takes them back by itself if the game stops over them. "Put it back" in the tab Changes undoes it. Such a change stays when `make.py` renews the game.
 - **More than that**: a wish that needs a new program is written into `Player/ask/wishes.md`, and every change into `Player/ask/changes.md`. That is your list for the next session with your coding agent.
 
 **What leaves your PC.** With each question the picture of the game's window, the page of your manual, the state of the game, its keys and its menu go to Claude, through your own account. Claude can read the files in the game's folder and in this repository; it cannot write there. Nothing of the game is sent before you ask.
 
-`games/GAME/ask.md` holds what the AI should know about one game. `python crates/plus/manual_text.py made/flames` writes the words of your manual beside it as `Manual.txt`, and those of every further booklet beside that one, so that the AI can search them. That needs PyMuPDF, Pillow and Tesseract.
+`games/GAME/ask.md` holds what the AI should know about one game, and `games/GAME/advice.md` is for advice: what you saw win and what you saw fail, with the numbers that decide it. What you only worked out says so in its own line. The box takes advice from there first, then from the help pages and the manual; whatever was not seen to work ends with "Not tried by us." *Flames of Freedom* has one to copy from. Keep it short: it is read with every question.
+
+`python crates/plus/manual_text.py made/flames` writes the words of your manual beside it as `Manual.txt`, and those of every further booklet beside that one, so that the AI can search them. That needs PyMuPDF, Pillow and Tesseract.
 
 To take the link away, delete `made/answerer.txt`.
 
@@ -65,7 +68,9 @@ The link is a folder, `made/GAME/Player/ask`, and anything that can read and wri
 | `linked` | you | the name that the tab shows. Write it anew every few seconds: older than ten seconds means nobody is there |
 | `0001/question.toml` | the game | the question, the place, the screen, the keys, the menu, the state of the game |
 | `0001/picture.png`, `0001/page-1.png`, `0001/page-2.png` | the game | the game's window, the page of the manual for this screen, and the page that is open if it is another one; `pages` in `question.toml` names them |
+| `0001/map.png` | the game | the page with the map of the place, named by `map_page`; only where `manual.toml` has a `[[map]]` for it, and no game here has one yet |
 | `0001/writing.md` | you | the answer as far as it is written |
+| `0001/page.txt` | you | a page that the tab Manual shall open with your answer, written the way `pages` writes it, `page 69` for example |
 | `0001/answer.md` | you | the finished answer, written last. A line `key \| what happens` becomes a line of the key list |
 | `0001/do.txt` | you | lines of the menu to be done, such as `Changes > High-resolution graphics = off` |
 | `0001/done.txt` | the game | what came of them |

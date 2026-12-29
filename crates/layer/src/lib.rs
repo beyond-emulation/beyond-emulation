@@ -20,7 +20,7 @@ use controls::{Control, Flags, Line, Shared};
 use fields::{decimal, Fields};
 use game::{read, write, Game, Offered};
 use session::{Session, World};
-pub use leaves::{Card, Leaves};
+pub use leaves::{Card, Leaves, Place};
 pub use named::{describe, read_name};
 use paint::{Art, Font};
 pub use paint::read_art;
