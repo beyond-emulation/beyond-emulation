@@ -5,6 +5,7 @@ pub mod cheats;
 mod config;
 mod controls;
 mod fields;
+mod leaves;
 mod named;
 mod notes;
 mod pace;
@@ -18,6 +19,7 @@ use controls::{Control, Flags, Line, Shared};
 use fields::{decimal, Fields};
 use game::{read, write, Game, Offered};
 use session::{Session, World};
+pub use leaves::{Card, Leaves};
 pub use named::{describe, read_name};
 use paint::{Art, Font};
 pub use paint::read_art;
@@ -106,7 +108,11 @@ fn build(game: &Game, mut cfg: Config) -> Result<Offered, String> {
             Action::Keys { also, .. } => Some(also.iter().filter_map(|more| Some((&spec.name, &more.hold.as_ref()?.say)))),
             _ => None,
         });
-        for (name, text) in titles.chain(says.flatten()).chain(holds.flatten()).chain(help.iter().map(|line| (&line.change, &line.text))) {
+        let acts = cfg.change.iter().filter_map(|spec| match &spec.action {
+            Action::Point { acts, .. } => Some(acts.iter().filter_map(|act| Some((&spec.name, act.say.as_ref()?)))),
+            _ => None,
+        });
+        for (name, text) in titles.chain(says.flatten()).chain(acts.flatten()).chain(holds.flatten()).chain(help.iter().map(|line| (&line.change, &line.text))) {
             text.lines().try_for_each(|line| font.fits(line)).map_err(|e| format!("{name}: {e}"))?;
         }
         for spec in &cfg.change {
@@ -122,7 +128,8 @@ fn build(game: &Game, mut cfg: Config) -> Result<Offered, String> {
         Some(Chart { change: spec.name.clone(), when: spec.when.clone(), unless: spec.unless.clone(), marks: marks.clone(), ways: ways.clone(), cell })
     });
     let charts = charts.collect();
-    let shared = Rc::new(Shared { fields, here, charts, flags, down: Default::default(), help, pages, font, typing: cfg.typing, typed: Default::default() });
+    let menus = cfg.change.iter().filter(|spec| matches!(&spec.action, Action::Point { click: Some(_), .. })).map(|spec| (spec.name.clone(), spec.when.clone())).collect();
+    let shared = Rc::new(Shared { fields, here, charts, flags, down: Default::default(), help, pages, font, typing: cfg.typing, typed: Default::default(), menus, aside: Default::default(), said: Default::default() });
     cfg.change.sort_by_key(|s| matches!(s.action, Action::Help { .. }));
     let mut changes = Offered::new();
     for spec in cfg.change {
@@ -134,6 +141,9 @@ fn build(game: &Game, mut cfg: Config) -> Result<Offered, String> {
                 return Err("supply [theme] to draw text".into())
             }
             Action::Pace { say, .. } if shared.font.is_none() && !say.is_empty() => {
+                return Err("supply [theme] to draw text".into())
+            }
+            Action::Point { acts, .. } if shared.font.is_none() && acts.iter().any(|act| act.say.is_some()) => {
                 return Err("supply [theme] to draw text".into())
             }
             Action::Keys { also, .. } if shared.font.is_none() && also.iter().any(|more| more.hold.is_some()) => {
@@ -178,7 +188,9 @@ pub fn changes(game: &Game) -> Result<Offered, String> {
 pub struct Held {
     pub pause: bool,
     pub note: bool,
+    pub menu: bool,
     pub steps: Vec<Option<String>>,
+    pub words: Option<String>,
 }
 
 pub fn held(s: &Session) -> Held {
@@ -186,11 +198,18 @@ pub fn held(s: &Session) -> Held {
     for (name, on) in s.switches() {
         if let Some(control) = s.change::<Control>(&name) {
             control.tell(on, &mut held);
+            if held.words.is_none() {
+                held.words = control.shared.words();
+            }
         } else if let Some(pace) = s.change::<pace::Pace>(&name) {
             held.steps.push(pace.step());
         }
     }
     held
+}
+
+pub fn aside(s: &Session) {
+    s.switches().iter().filter_map(|(name, _)| s.change::<Control>(name)).for_each(|control| control.shared.aside.set(true));
 }
 
 fn times(by: f64) -> String {

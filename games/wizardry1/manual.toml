@@ -1,0 +1,459 @@
+key = "f12"
+
+[of.typed]
+1229734216 = 64
+1380405069 = 64
+1230258507 = 64
+1095587140 = 64
+1414285636 = 64
+1229999955 = 64
+1095254349 = 65
+1229737805 = 65
+1280462669 = 65
+1414283588 = 65
+1095254348 = 65
+1330463053 = 66
+1095450957 = 66
+1094992205 = 66
+1095450956 = 66
+1464617306 = 66
+1330856269 = 66
+1095582024 = 66
+1330397517 = 67
+1414285652 = 67
+1263288651 = 68
+1397705028 = 68
+1464617293 = 68
+1179799376 = 68
+1431585101 = 69
+1179402563 = 69
+1229865293 = 69
+1414418253 = 69
+1229803340 = 70
+1279347012 = 70
+1431585100 = 70
+1095582018 = 70
+1330659661 = 70
+1330923852 = 71
+1145979211 = 71
+1229209922 = 71
+1414680396 = 72
+1229209933 = 72
+1094861133 = 72
+1414221644 = 72
+1229734221 = 72
+1329873227 = 72
+
+[of.fought]
+1229734216 = 64
+1380405069 = 64
+1230258507 = 64
+1095587140 = 64
+1414285636 = 64
+1229999955 = 64
+1095254349 = 65
+1229737805 = 65
+1280462669 = 65
+1414283588 = 65
+1095254348 = 65
+1330463053 = 66
+1095450957 = 66
+1094992205 = 66
+1095450956 = 66
+1464617306 = 66
+1330856269 = 66
+1095582024 = 66
+1330397517 = 67
+1414285652 = 67
+1263288651 = 68
+1397705028 = 68
+1464617293 = 68
+1179799376 = 68
+1431585101 = 69
+1179402563 = 69
+1229865293 = 69
+1414418253 = 69
+1229803340 = 70
+1279347012 = 70
+1431585100 = 70
+1095582018 = 70
+1330659661 = 70
+1330923852 = 71
+1145979211 = 71
+1229209922 = 71
+1414680396 = 72
+1229209933 = 72
+1094861133 = 72
+1414221644 = 72
+1229734221 = 72
+1329873227 = 72
+
+[[page]]
+when = ["state=24", "job=2"]
+name = "KANDI, finding a companion"
+page = 71
+
+[[page]]
+when = ["state=24", "job=3"]
+name = "DUMAPIC, where the party stands"
+page = 64
+
+[[page]]
+when = ["state=24", "job=4"]
+name = "MALOR, choosing where to go"
+page = 67
+
+[[page]]
+when = ["state=24", "job=1"]
+name = "A bishop identifies an item"
+page = 32
+
+[[page]]
+when = ["state=24", "job=0"]
+name = "Reading the spell books"
+page = 28
+
+[[page]]
+when = ["state=4|12|17|18|27", "box=0x051A080D", "heading=0x00410043", "cursor=13..24", "typed=0x444E414B"]
+name = "The spell KANDI"
+page = 71
+
+[[page]]
+when = ["state=4|12|17|18|27", "box=0x051A080D", "heading=0x00410043", "cursor=14..24", "typed=0x4148414D", "fifth=0x4D"]
+name = "The spell MAHAMAN"
+page = 67
+
+[[page]]
+when = ["state=4|12|17|18|27", "box=0x051A080D", "heading=0x00410043", "cursor=13..24", "typed=0x4148414D"]
+name = "The spell MAHALITO"
+page = 65
+
+[[page]]
+when = ["state=4|12|17|18|27", "box=0x051A080D", "heading=0x00410043", "cursor=14..24", "typed=0x49444142", "fifth=0x4F"]
+name = "The spell BADIOS"
+page = 68
+
+[[page]]
+when = ["state=4|12|17|18|27", "box=0x051A080D", "heading=0x00410043", "cursor=16..24", "typed=0x49444142", "fifth=0x41", "seventh=0x4D"]
+name = "The spell BADIALMA"
+page = 71
+
+[[page]]
+when = ["state=4|12|17|18|27", "box=0x051A080D", "heading=0x00410043", "cursor=14..24", "typed=0x49444142", "fifth=0x41"]
+name = "The spell BADIAL"
+page = 70
+
+[[page]]
+when = ["state=4|12|17|18|27", "box=0x051A080D", "heading=0x00410043", "cursor=14..24", "typed=0x4C414944", "fifth=0x4D"]
+name = "The spell DIALMA"
+page = 71
+
+[[page]]
+when = ["state=4|12|17|18|27", "box=0x051A080D", "heading=0x00410043", "cursor=13..24"]
+name = "The spell you are casting"
+page = "typed"
+
+[[page]]
+when = ["state=4|12|17|18|27", "box=0x051A080D", "letters=4..15", "typed=0x444E414B"]
+name = "The spell KANDI"
+page = 71
+
+[[page]]
+when = ["state=4|12|17|18|27", "box=0x051A080D", "letters=5..15", "typed=0x4148414D", "fifth=0x4D"]
+name = "The spell MAHAMAN"
+page = 67
+
+[[page]]
+when = ["state=4|12|17|18|27", "box=0x051A080D", "letters=4..15", "typed=0x4148414D"]
+name = "The spell MAHALITO"
+page = 65
+
+[[page]]
+when = ["state=4|12|17|18|27", "box=0x051A080D", "letters=5..15", "typed=0x49444142", "fifth=0x4F"]
+name = "The spell BADIOS"
+page = 68
+
+[[page]]
+when = ["state=4|12|17|18|27", "box=0x051A080D", "letters=7..15", "typed=0x49444142", "fifth=0x41", "seventh=0x4D"]
+name = "The spell BADIALMA"
+page = 71
+
+[[page]]
+when = ["state=4|12|17|18|27", "box=0x051A080D", "letters=5..15", "typed=0x49444142", "fifth=0x41"]
+name = "The spell BADIAL"
+page = 70
+
+[[page]]
+when = ["state=4|12|17|18|27", "box=0x051A080D", "letters=5..15", "typed=0x4C414944", "fifth=0x4D"]
+name = "The spell DIALMA"
+page = 71
+
+[[page]]
+when = ["state=4|12|17|18|27", "box=0x051A080D", "letters=4..15"]
+name = "The spell you are casting"
+page = "typed"
+
+[[page]]
+when = ["state=4|12|17|18|27", "box=0x051A080D", "heading=0x00410043", "cursor=11", "start=0x4944"]
+name = "The spell DI"
+page = 71
+
+[[page]]
+when = ["state=4|12|17|18|27", "box=0x051A080D", "letters=2", "start=0x4944"]
+name = "The spell DI"
+page = 71
+
+[[page]]
+when = ["state=4|12|17|18|27", "box=0x051A080D", "heading=0x00410043"]
+name = "Casting a spell in camp"
+page = 63
+
+[[page]]
+when = ["state=4|12|17|18|27", "under=0x11280400", "box!=0x04281500"]
+name = "What a character can do"
+page = 28
+
+[[page]]
+when = ["state=4|12|17|18|27", "box=0x04281500"]
+name = "Inspecting a character"
+page = 25
+
+[[page]]
+when = ["state=4|17"]
+name = "Inspecting a character"
+page = 25
+
+[[page]]
+when = ["state=13|14|20"]
+name = "Equipping the party"
+page = 28
+
+[[page]]
+when = ["state=12|15|18|27"]
+name = "Camp"
+page = 41
+
+[[page]]
+when = ["state=11", "box=0x06280500", "asked=0x00500053", "cursor=23..34", "fought=0x444E414B"]
+name = "The spell KANDI"
+page = 71
+
+[[page]]
+when = ["state=11", "box=0x06280500", "asked=0x00500053", "cursor=24..34", "fought=0x4148414D", "fought_fifth=0x4D"]
+name = "The spell MAHAMAN"
+page = 67
+
+[[page]]
+when = ["state=11", "box=0x06280500", "asked=0x00500053", "cursor=23..34", "fought=0x4148414D"]
+name = "The spell MAHALITO"
+page = 65
+
+[[page]]
+when = ["state=11", "box=0x06280500", "asked=0x00500053", "cursor=24..34", "fought=0x49444142", "fought_fifth=0x4F"]
+name = "The spell BADIOS"
+page = 68
+
+[[page]]
+when = ["state=11", "box=0x06280500", "asked=0x00500053", "cursor=26..34", "fought=0x49444142", "fought_fifth=0x41", "fought_seventh=0x4D"]
+name = "The spell BADIALMA"
+page = 71
+
+[[page]]
+when = ["state=11", "box=0x06280500", "asked=0x00500053", "cursor=24..34", "fought=0x49444142", "fought_fifth=0x41"]
+name = "The spell BADIAL"
+page = 70
+
+[[page]]
+when = ["state=11", "box=0x06280500", "asked=0x00500053", "cursor=24..34", "fought=0x4C414944", "fought_fifth=0x4D"]
+name = "The spell DIALMA"
+page = 71
+
+[[page]]
+when = ["state=11", "box=0x06280500", "asked=0x00500053", "cursor=23..34"]
+name = "The spell you are casting"
+page = "fought"
+
+[[page]]
+when = ["state=11", "box=0x06280500", "asked=0x00500053", "fought_letters=4..15", "fought=0x444E414B"]
+name = "The spell KANDI"
+page = 71
+
+[[page]]
+when = ["state=11", "box=0x06280500", "asked=0x00500053", "fought_letters=5..15", "fought=0x4148414D", "fought_fifth=0x4D"]
+name = "The spell MAHAMAN"
+page = 67
+
+[[page]]
+when = ["state=11", "box=0x06280500", "asked=0x00500053", "fought_letters=4..15", "fought=0x4148414D"]
+name = "The spell MAHALITO"
+page = 65
+
+[[page]]
+when = ["state=11", "box=0x06280500", "asked=0x00500053", "fought_letters=5..15", "fought=0x49444142", "fought_fifth=0x4F"]
+name = "The spell BADIOS"
+page = 68
+
+[[page]]
+when = ["state=11", "box=0x06280500", "asked=0x00500053", "fought_letters=7..15", "fought=0x49444142", "fought_fifth=0x41", "fought_seventh=0x4D"]
+name = "The spell BADIALMA"
+page = 71
+
+[[page]]
+when = ["state=11", "box=0x06280500", "asked=0x00500053", "fought_letters=5..15", "fought=0x49444142", "fought_fifth=0x41"]
+name = "The spell BADIAL"
+page = 70
+
+[[page]]
+when = ["state=11", "box=0x06280500", "asked=0x00500053", "fought_letters=5..15", "fought=0x4C414944", "fought_fifth=0x4D"]
+name = "The spell DIALMA"
+page = 71
+
+[[page]]
+when = ["state=11", "box=0x06280500", "asked=0x00500053", "fought_letters=4..15"]
+name = "The spell you are casting"
+page = "fought"
+
+[[page]]
+when = ["state=11", "box=0x06280500", "asked=0x00500053", "cursor=21", "fought_start=0x4944"]
+name = "The spell DI"
+page = 71
+
+[[page]]
+when = ["state=11", "box=0x06280500", "asked=0x00500053", "fought_letters=2", "fought_start=0x4944"]
+name = "The spell DI"
+page = 71
+
+[[page]]
+when = ["state=11", "box=0x06280500", "asked=0x00500053"]
+name = "Casting a spell in a fight"
+page = 63
+
+[[page]]
+when = ["state=7|11|22|23", "box=0x06280200"]
+name = "Treasure chests"
+page = 49
+
+[[page]]
+when = ["state=7|11|22|23", "box=0x03280200"]
+name = "After the fight"
+page = 48
+
+[[page]]
+when = ["state=11", "box=0x06280500"]
+name = "A fight"
+page = 47
+
+[[page]]
+when = ["state=8|11|21"]
+name = "Meeting monsters"
+page = 46
+
+[[page]]
+when = ["state=7|9"]
+name = "The maze"
+page = 42
+
+[[page]]
+when = ["state=2|3", "box=0x0D280200"]
+name = "The inn"
+page = 34
+
+[[page]]
+when = ["state=2|3", "box=0x0E280200"]
+name = "Boltac's trading post"
+page = 30
+
+[[page]]
+when = ["state=2|3", "box=0x08240402"]
+name = "The temple of Cant"
+page = 33
+
+[[page]]
+when = ["state=2|3", "under=0x08240402"]
+name = "The temple of Cant"
+page = 33
+
+[[page]]
+when = ["state=2|3", "under=0x09160409|0x04240602"]
+name = "Gilgamesh's tavern"
+page = 24
+
+[[page]]
+when = ["state=2|3", "under=0x030E000D"]
+name = "Changing a name"
+page = 38
+
+[[page]]
+when = ["state=2|3", "under=0x0312000B"]
+name = "Restarting a party"
+page = 38
+
+[[page]]
+when = ["state=2|3", "box=0x0314000A|0x0312000B"]
+name = "The utilities"
+page = 37
+
+[[page]]
+when = ["state=2|3", "box=0x03080010"]
+name = "The castle"
+page = 18
+
+[[page]]
+when = ["state=25"]
+name = "The edge of town"
+page = 36
+
+[[page]]
+when = ["state=28|29"]
+name = "The utilities"
+page = 37
+
+[[page]]
+when = ["state=1|19", "box=0x03280A00"]
+name = "A new character: name"
+page = 19
+
+[[page]]
+when = ["state=1|19", "box=0x070E080D"]
+name = "A new character: race"
+page = 20
+
+[[page]]
+when = ["state=1|19", "box=0x050E080D"]
+name = "A new character: alignment"
+page = 20
+
+[[page]]
+when = ["state=1|19", "box=0x0A0D0614|0x0A0D0607|0x04281400"]
+name = "A new character: statistics"
+page = 20
+
+[[page]]
+when = ["state=1|19", "under=0x03280400", "beneath=0x04280A00|0x0A0E0B0D"]
+name = "Changing class"
+page = 23
+
+[[page]]
+when = ["state=1|19", "box=0x0A0E0B0D"]
+name = "Changing class"
+page = 23
+
+[[page]]
+when = ["state=1|19", "box=0x0C280900"]
+name = "Training grounds: inspecting"
+page = 22
+
+[[page]]
+when = ["state=1|19", "under=0x03280400"]
+name = "Training grounds: inspecting"
+page = 22
+
+[[page]]
+when = ["state=1|19", "box=0x030A150F"]
+name = "Training grounds: the roster"
+page = 22
+
+[[page]]
+when = ["state=1|19", "box=0x06180808"]
+name = "The training grounds"
+page = 19

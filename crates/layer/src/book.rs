@@ -7,7 +7,7 @@ use session::World;
 use std::collections::BTreeMap;
 
 const MOST: usize = 15;
-const TURNS: &str = "D OR CLICK: NEXT  A: BACK  ESC: TO THE GAME";
+const TURNS: &str = "D OR CLICK: NEXT PAGE  A: BACK  ESC: CLOSE";
 
 #[derive(Deserialize)]
 #[serde(deny_unknown_fields)]
@@ -102,6 +102,15 @@ impl Book {
 
     fn open(&self, fields: &Fields, w: &World) -> Vec<&Page> {
         self.pages.iter().filter(|page| fields.matches(w, &page.when)).collect()
+    }
+
+    pub fn has_pages(&self) -> bool {
+        !self.pages.is_empty()
+    }
+
+    pub fn now(&self, fields: &Fields, w: &World) -> Vec<(String, Vec<String>)> {
+        let shown = |line: &str| Some(fields.expand(w, line)).filter(|text| !text.is_empty() || Fields::guard(line).is_none());
+        self.open(fields, w).into_iter().map(|page| (page.title.clone(), page.text.trim_end().lines().filter_map(shown).collect())).collect()
     }
 
     pub fn leaves(&self, fields: &Fields, w: &World) -> usize {

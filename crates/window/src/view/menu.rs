@@ -60,17 +60,14 @@ impl Window {
             add(help, MF_STRING, 0, "Alt+Enter    Toggle full screen")?;
             add(help, MF_STRING, 0, "Close the window to save and continue next time")?;
             for (i, (name, on)) in list.iter().enumerate() {
-                add(changes, if *on { MF_CHECKED } else { MF_STRING }, CHANGE + i, name)?;
-                let line = cfg
-                    .help
-                    .get(name)
-                    .map_or_else(|| name.clone(), |text| format!("{name}    {text}"));
+                add(changes, if *on { MF_CHECKED } else { MF_STRING }, CHANGE + i, cfg.called(name))?;
+                let line = cfg.help.get(name).map_or_else(|| cfg.called(name).to_string(), |text| cfg.explained(name, text));
                 add(help, MF_STRING, 0, &line)?;
             }
             for line in &cfg.about {
                 add(help, MF_STRING, 0, line)?;
             }
-            if !self.fullscreen && SetMenu(self.hwnd, menu) == 0 {
+            if !self.fullscreen && self.bar.is_none() && SetMenu(self.hwnd, menu) == 0 {
                 DestroyMenu(menu);
                 return Err("cannot attach the game menu".into());
             }
@@ -91,7 +88,7 @@ impl Window {
         Ok(())
     }
 
-    pub fn set_choices(&mut self, list: &[Choice], shown: &mut Shown) -> Result<(), String> {
+    pub fn set_choices(&mut self, list: &[Choice], cfg: &Config, shown: &mut Shown) -> Result<(), String> {
         if list.len() > (MENU_END - CHOICE) / CHOICES {
             return Err("too many choice menus".into());
         }
@@ -102,7 +99,7 @@ impl Window {
         unsafe {
             if shown.bar == Some(bar) {
                 for (name, ..) in &shown.list {
-                    let at = (0..GetMenuItemCount(self.menu)).find(|&at| label(self.menu, at as usize) == *name);
+                    let at = (0..GetMenuItemCount(self.menu)).rev().find(|&at| label(self.menu, at as usize) == cfg.called(name));
                     at.map(|at| DeleteMenu(self.menu, at as u32, MF_BYPOSITION));
                 }
             }
@@ -111,7 +108,7 @@ impl Window {
                 for (which, one) in all.iter().take(CHOICES).enumerate() {
                     add(sub, if which == *now { MF_CHECKED } else { MF_STRING }, CHOICE + number * CHOICES + which, one)?;
                 }
-                add(self.menu, MF_POPUP, sub as usize, name)?;
+                add(self.menu, MF_POPUP, sub as usize, cfg.called(name))?;
             }
             DrawMenuBar(self.hwnd);
         }
@@ -143,7 +140,7 @@ impl Window {
         for name in &cfg.without {
             unsafe {
                 for menu in [self.menu, GetSubMenu(self.menu, 0), GetSubMenu(self.menu, 2)] {
-                    if (0..GetMenuItemCount(menu)).any(|i| label(menu, i as usize).split("    ").next() == Some(name.as_str())) {
+                    if (0..GetMenuItemCount(menu)).any(|i| label(menu, i as usize).split("    ").next() == Some(cfg.called(name))) {
                         return Err(format!("omitted switch in menu or help: {name}"));
                     }
                 }
@@ -153,7 +150,7 @@ impl Window {
         Ok(())
     }
 
-    pub fn menu_count(&self, switches: &[(String, bool)]) -> (usize, usize) {
+    pub fn menu_count(&self, switches: &[(String, bool)], cfg: &Config) -> (usize, usize) {
         let mut counts = (0, 0);
         unsafe {
             let menu = GetMenu(self.hwnd);
@@ -164,8 +161,8 @@ impl Window {
                 let enabled = flags & (MF_GRAYED | MF_DISABLED) == 0;
                 let checked = flags & MF_CHECKED != 0;
                 let id = GetMenuItemID(changes, i as i32);
-                counts.0 += usize::from(enabled && checked == *on && label(changes, i) == *name && id == (CHANGE + i) as u32);
-                counts.1 += usize::from(label(help, i + 2 + self.first).split("    ").next() == Some(name.as_str()));
+                counts.0 += usize::from(enabled && checked == *on && label(changes, i) == cfg.called(name) && id == (CHANGE + i) as u32);
+                counts.1 += usize::from(label(help, i + 2 + self.first).split("    ").next() == Some(cfg.called(name)));
             }
         }
         counts

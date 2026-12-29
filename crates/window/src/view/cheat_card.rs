@@ -202,7 +202,7 @@ impl<'a> Trial<'a> {
         let (mut s, mut script, show) = card.prepare(self.game)?;
         self.review(&s, false, false)?;
         let clean = s.save()?;
-        self.window.plant_setting(&card.name)?;
+        self.window.plant_setting(self.cfg.called(&card.name))?;
         {
             let state = self.cfg.cheats.state.lock().unwrap();
             caught("cheat among settings", self.window.check_cheats(self.cfg, &state, None, false))?;

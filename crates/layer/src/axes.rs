@@ -1,5 +1,5 @@
 use crate::config::{Action, Axis, Key, Levers, Spec, Stick};
-use crate::controls::{Shared, SHOWN_MS};
+use crate::controls::{Said, Shared, SHOWN_MS};
 use session::{Canvas, Change, Place, Put, Regs, Take, World};
 use std::collections::{BTreeMap, BTreeSet};
 use std::rc::Rc;
@@ -142,6 +142,11 @@ impl Axis {
 }
 
 impl Axes {
+    fn said(&self, w: &World) -> Option<Said> {
+        let say = self.state.set.and_then(|set| self.sets[set].say.clone()).filter(|_| w.clock < self.state.shown)?;
+        Some((3, say))
+    }
+
     pub fn new(mut spec: Spec, shared: Rc<Shared>) -> Self {
         let Action::Axes { axis, sets, stop, .. } = &mut spec.action else { unreachable!() };
         let (axis, mut sets, stop) = (std::mem::take(axis), std::mem::take(sets), std::mem::take(stop));
@@ -339,6 +344,7 @@ impl Change for Axes {
         self.shared.flags[self.name()].on.set(on);
         self.take(w, None);
         self.blur();
+        self.shared.say(self.name(), None);
     }
 
     fn blur(&mut self) {
@@ -393,6 +399,7 @@ impl Change for Axes {
             self.take(w, None);
             self.state.fresh.clear();
         }
+        self.shared.say(self.name(), self.said(w));
     }
 
     fn at(&mut self, which: usize, w: &mut World, _regs: &mut Regs) {
@@ -434,9 +441,7 @@ impl Change for Axes {
     }
 
     fn paint(&self, w: &World, canvas: &mut Canvas) {
-        if let Some(say) = self.state.set.and_then(|set| self.sets[set].say.as_ref()) {
-            self.shared.note(w, canvas, self.state.shown, say);
-        }
+        self.shared.note(canvas, self.said(w));
     }
 
     fn told(&self) -> String {

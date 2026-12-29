@@ -20,22 +20,25 @@ protected your PC": click More info, then Run anyway. The first start can take
 half a minute: Windows checks every new program. Then it asks for your copy,
 this one time: choose FLAMES.EXE in the folder of your copy, or the zip file it
 came in. Your files are checked and copied, never changed.
-After a few seconds you sit in a Jeep. The keys are on one page: open
-"Start card". You begin in the training, where nothing counts. The real game,
-the campaign: menu Play, first line.
+After a few seconds the game begins with its own opening of 1991: SPACE skips
+the credits, then press M, J or K. The window beside the game says on every
+screen what to do next: its tab "What now?". Its tab Play starts a campaign with
+one click, or the training, where you sit in a Jeep and nothing counts.
+The keys are on one page: open "Start card".
 
 Does your copy ask you first to identify a member of the Secret Police? The
 answer stands in the manual of the game; click the right name. You then stand
 in the headquarters: F11, then D, says what to click.
 
 TURN THINGS OFF
-The menu Changes at the top of the window: a click turns a line off or on.
-The menu Help says what each line does.
+The tab Changes in the window beside the game: a click turns a line off or on,
+and each line says what it does. The cross closes that window; then the same
+things stand in the menu at the top of the game's window.
 In full screen the menu is hidden; Alt+Enter goes back to the window.
 
 YOUR SAVED GAMES
 F8 saves, F9 goes back to it. Closing the window saves too: next time you go on
-there. The menu Play lists every place that was kept: each F8, each arrival, one
+there. The tab Play lists every place that was kept: each F8, each arrival, one
 every five minutes. Saves and settings lie in Game\Player.
 
 A NEW VERSION
@@ -43,14 +46,19 @@ Unpack it over this folder and let Windows replace the files. In a new folder
 the game begins anew and asks for your copy again.
 
 YOUR MANUAL
-If you have it as a PDF, put it into the folder Game as Manual.pdf: the menu
-Help then opens it by chapter.
+If you have it as a PDF, put it into the folder Game as Manual.pdf. The tab
+Manual then shows the page that belongs to what is on your screen.
+
+THE TAB ASK
+It needs an AI session of your own on this PC; the public source says how to
+link one (docs/COMPANION.md). Without it the tab says so, and all else works.
 
 REMOVE IT
 Delete the folder. Nothing else is left.
 
 WHAT IT DOES NOT NEED AND DOES NOT DO
-No internet, no account, no administrator rights. It sends nothing anywhere.
+No internet, no account, no administrator rights. It sends nothing anywhere,
+unless you link an AI session yourself.
 It writes only into its own folder.
 
 NEEDS

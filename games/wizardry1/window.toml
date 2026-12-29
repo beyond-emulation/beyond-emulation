@@ -28,3 +28,34 @@ stick_up = "up"
 stick_down = "down"
 stick_left = "left"
 stick_right = "right"
+
+[manual]
+file = "Manual.pdf"
+label = "The Wizardry manual"
+before = 6
+chapters = [
+  ["Characters, classes", 3],
+  ["The castle and the maze", 10],
+  ["The mission", 12],
+  ["Using the program", 13],
+  ["Getting started", 14],
+  ["Moving about the castle", 18],
+  ["Training grounds, a new character", 19],
+  ["Gilgamesh's tavern", 24],
+  ["Inspecting a character", 25],
+  ["Boltac's trading post", 30],
+  ["The temple of Cant", 33],
+  ["The inn, making a level", 34],
+  ["The edge of town", 36],
+  ["The utilities", 37],
+  ["Preparing a party", 39],
+  ["Camping out", 41],
+  ["Touring the maze, mapping", 42],
+  ["Combat", 46],
+  ["Treasure chests", 49],
+  ["A first adventure, step by step", 51],
+  ["Magic", 62],
+  ["Mage spells, one by one", 64],
+  ["Priest spells, one by one", 68],
+  ["Words explained", 73],
+]

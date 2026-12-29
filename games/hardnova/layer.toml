@@ -61,14 +61,14 @@ accent = 0xf6c767
 name = "freeze"
 kind = "pause"
 key = "pause"
-help = "Stop or resume everything"
+help = "Pause or resume"
 
 [[change]]
 name = "pace"
 kind = "speed"
 key = "f11"
 rates = [2.0, 0.5, 1.0]
-help = "Double / half / normal speed"
+help = "Game speed: double, half, normal"
 
 [[change]]
 name = "quick"
@@ -76,7 +76,7 @@ kind = "slots"
 save = "f8"
 load = "f9"
 slot = "quick"
-help = "Save / load quick slot"
+help = "Quick save, quick load"
 
 [[change]]
 name = "foot"
@@ -84,7 +84,7 @@ kind = "hold"
 key = "tab"
 when = ["mode=0"]
 available = ["busy=0"]
-help = "On foot - hold or release time"
+help = "On foot: stop or resume time"
 rules = [
   { at="INDOOR:2A6:03C6", jump="INDOOR:2A6:03E2" },
   { at="INDOOR:2A6:044D", jump="INDOOR:2A6:0450" },
@@ -105,7 +105,7 @@ kind = "hold"
 key = "p"
 when = ["mode=1"]
 available = ["busy=0"]
-help = "Hover - stop or restore speed"
+help = "Hovercraft: stop or resume speed"
 block = ["enter"]
 throttle = { value="speed", words=[0x29,0x21,0x40,0x23], delay=125, ready=["lock=0..9"] }
 rules = [
@@ -122,7 +122,7 @@ key = "p"
 when = ["mode=3"]
 available = ["busy=0"]
 suspend = ["mode=7"]
-help = "Space - hold or release time"
+help = "In space: stop or resume time"
 rules = [
   { at="SPACE:192:0221", set=["passes",1], jump="SPACE:192:0239" },
   { at="SPACE:192:026D", jump="SPACE:192:0270" },
@@ -159,7 +159,7 @@ bindings = [
   { key="escape", when=["page=10"], words=[0x3B00] },
   { key="escape", when=["page!=0|9|10"], words=[0x4000] },
 ]
-help = "Profiles / back"
+help = "Profiles, or go back"
 
 [[change]]
 name = "instruments"
@@ -168,22 +168,22 @@ width = 108
 title = "HARD NOVA"
 lines = [
   ">NAVIGATION",
-  "X     {x}",
-  "Y     {y}",
-  "FACE  {facing}",
-  "CASH  {cash}",
+  "X      {x}",
+  "Y      {y}",
+  "FACING {facing}",
+  "CASH   {cash}",
   "",
   ">CONTROLS",
-  "ARROWS   WALK",
-  "TAB      HOLD",
-  "P        SHIP",
-  "PAUSE    FREEZE",
+  "ARROWS WALK",
+  "TAB    STOP TIME",
+  "P      STOP SHIP",
+  "PAUSE  PAUSE ALL",
   "",
-  ">QUICK SLOT",
-  "F8       SAVE",
-  "F9       LOAD",
+  ">QUICK SAVE",
+  "F8     SAVE",
+  "F9     LOAD",
   "",
-  "F12      HELP",
+  "F12    HELP",
 ]
 
 [[change]]
@@ -191,7 +191,7 @@ name = "help"
 kind = "help"
 key = "f12"
 title = "CONTROLS"
-help = "Close help"
+help = "Show or hide the keys"
 
 [[change]]
 name = "Readout"

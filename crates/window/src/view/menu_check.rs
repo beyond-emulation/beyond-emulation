@@ -20,13 +20,13 @@ impl Trial<'_> {
 pub(crate) fn menus(game: &Game, cfg: &Config) -> ResultCode {
     let since = std::time::Instant::now();
     let cheat = cfg.cheats.entries.first().ok_or("no cheat to select")?;
-    let entry = format!("{}    {}", cheat.name, cheat.sentence);
+    let entry = cfg.explained(&cheat.name, &cheat.sentence);
     let index = cfg.cheats.state.lock().unwrap().saves.iter()
         .position(|(name, _)| name == CONTINUE).ok_or("missing continue save")?;
     let mut trial = Trial::new(game, cfg, 0)?;
     let mut s = start(game, cfg, false, &trial.shared, None, &cfg.intro)?;
     trial.review(&s, false, false)?;
-    trial.window.set_choices(&cfg.choices(&s), &mut crate::choices::Shown::default())?;
+    trial.window.set_choices(&cfg.choices(&s), cfg, &mut crate::choices::Shown::default())?;
     let clock = s.clock();
     s.advance()?;
     if s.clock() == clock { return Err("could not advance beyond the save".into()); }

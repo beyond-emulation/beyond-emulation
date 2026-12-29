@@ -1,5 +1,5 @@
 use crate::config::{Action, Spec};
-use crate::controls::{Shared, SHOWN_MS};
+use crate::controls::{Said, Shared, SHOWN_MS};
 use crate::times;
 use session::{Ask, Canvas, Change, Place, Put, Regs, Take, World, CS, EIP, FRAME_MS};
 use std::rc::Rc;
@@ -59,6 +59,10 @@ fn fine(w: &World, cycles: u32) -> u64 {
 }
 
 impl Pace {
+    fn said(&self, w: &World) -> Option<Said> {
+        (self.step().is_none() && w.clock < self.state.shown).then(|| (4, self.label()))
+    }
+
     pub fn new(spec: Spec, shared: Rc<Shared>) -> Self {
         let Action::Pace { first, .. } = &spec.action else { unreachable!() };
         let state = State { which: *first, ..State::default() };
@@ -166,6 +170,7 @@ impl Change for Pace {
             self.release(w);
         }
         self.state.shown = 0;
+        self.shared.say(self.name(), None);
     }
 
     fn key(&mut self, w: &mut World, name: &str, down: bool, repeat: bool) -> bool {
@@ -185,7 +190,7 @@ impl Change for Pace {
         let Action::Pace { each, first, .. } = &self.spec.action else { unreachable!() };
         let label = |(which, rate): (usize, &f64)| {
             let text = each.as_deref().unwrap_or("{}").replace("{}", &format!("{rate:.1}"));
-            if which == *first { format!("{text}  (at first)") } else { text }
+            if which == *first { format!("{text}  (default)") } else { text }
         };
         (self.rates().iter().enumerate().map(label).collect(), self.state.which)
     }
@@ -197,6 +202,7 @@ impl Change for Pace {
     }
 
     fn tick(&mut self, w: &mut World) {
+        self.shared.say(self.name(), self.said(w));
         let Some((slow, cycles)) = self.state.cycles.zip(w.cycles) else { return };
         self.state.ends = fine(w, cycles) + FRAME;
         if self.state.wait == Wait::Idle {
@@ -271,9 +277,7 @@ impl Change for Pace {
     }
 
     fn paint(&self, w: &World, canvas: &mut Canvas) {
-        if self.step().is_none() {
-            self.shared.note(w, canvas, self.state.shown, &self.label());
-        }
+        self.shared.note(canvas, self.said(w));
     }
 
     fn told(&self) -> String {

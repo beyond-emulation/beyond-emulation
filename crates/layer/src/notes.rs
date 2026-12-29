@@ -79,6 +79,7 @@ impl Change for Notes {
     fn switched(&mut self, _: &mut World, on: bool) {
         self.shared.flags[self.name()].on.set(on);
         self.shown = None;
+        self.shared.say(self.name(), None);
     }
 
     fn at(&mut self, which: usize, w: &mut World, _: &mut Regs) {
@@ -97,11 +98,11 @@ impl Change for Notes {
         if self.shown.as_ref().is_some_and(|shown| w.clock >= shown.until) {
             self.shown = None;
         }
+        self.shared.say(self.name(), self.said(w).map(|text| (2, text)));
     }
 
     fn paint(&self, w: &World, canvas: &mut Canvas) {
-        let Some((font, text)) = self.shared.font.as_ref().zip(self.said(w)) else { return };
-        let Some(place) = font.note(canvas, &text) else { return };
+        let Some(place) = self.shared.note(canvas, self.said(w).map(|text| (2, text))) else { return };
         self.shared.charts.iter().for_each(|chart| chart.lift_arrow(canvas, place));
     }
 

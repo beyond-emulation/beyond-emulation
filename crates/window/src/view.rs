@@ -14,13 +14,15 @@ use windows_sys::Win32::Graphics::Gdi::*;
 use windows_sys::Win32::System::LibraryLoader::GetModuleHandleW;
 use windows_sys::Win32::System::StationsAndDesktops::*;
 use windows_sys::Win32::System::SystemInformation::GetTickCount;
-use windows_sys::Win32::System::Threading::{GetCurrentThread, GetCurrentThreadId, SetThreadPriority, THREAD_PRIORITY_ABOVE_NORMAL};
+use windows_sys::Win32::System::Threading::{GetCurrentProcessId, GetCurrentThread, GetCurrentThreadId, SetThreadPriority, THREAD_PRIORITY_ABOVE_NORMAL};
 use windows_sys::Win32::UI::Input::KeyboardAndMouse::*;
 use windows_sys::Win32::UI::WindowsAndMessaging::*;
 
+pub(crate) mod again;
 mod menu;
 mod placement;
 mod sign;
+mod strip;
 pub(crate) use placement::Placement;
 pub use sign::Signs;
 
@@ -198,9 +200,20 @@ static STALE: AtomicBool = AtomicBool::new(true);
 static MENU: AtomicBool = AtomicBool::new(false);
 static BEHIND: AtomicBool = AtomicBool::new(false);
 static WOKE: AtomicU32 = AtomicU32::new(0);
+static WAKES: AtomicBool = AtomicBool::new(false);
+
+const PATIENCE: u32 = 300;
+
+fn is_ours(hwnd: HWND) -> bool {
+    let mut process = 0;
+    unsafe { GetWindowThreadProcessId(hwnd, &mut process) != 0 && process == GetCurrentProcessId() }
+}
 
 pub fn is_away() -> bool {
-    MENU.load(Ordering::Acquire) || BEHIND.load(Ordering::Acquire)
+    MENU.load(Ordering::Acquire) || BEHIND.load(Ordering::Acquire) && unsafe {
+        let front = GetForegroundWindow();
+        if front.is_null() { GetTickCount().wrapping_sub(WOKE.load(Ordering::Acquire)) > PATIENCE } else { !is_ours(front) }
+    }
 }
 
 const HEAL: Duration = Duration::from_secs(1);
@@ -291,12 +304,17 @@ unsafe extern "system" fn procedure(hwnd: HWND, message: u32, w: WPARAM, l: LPAR
             DefWindowProcW(hwnd, message, w, l)
         }
         WM_ACTIVATE => {
-            BEHIND.store(w & 0xffff == WA_INACTIVE as usize, Ordering::Release);
-            WOKE.store(GetTickCount(), Ordering::Release);
+            let goes = w & 0xffff == WA_INACTIVE as usize;
+            BEHIND.store(goes, Ordering::Release);
+            if goes || !is_ours(l as HWND) {
+                WAKES.store(true, Ordering::Release);
+                WOKE.store(GetTickCount(), Ordering::Release);
+            }
             DefWindowProcW(hwnd, message, w, l)
         }
         WM_ENTERMENULOOP | WM_EXITMENULOOP => {
             MENU.store(message == WM_ENTERMENULOOP, Ordering::Release);
+            WAKES.store(false, Ordering::Release);
             WOKE.store(GetTickCount(), Ordering::Release);
             DefWindowProcW(hwnd, message, w, l)
         }
@@ -342,6 +360,7 @@ pub struct Window {
     layout: Layout,
     previous: Option<(i32, i32)>,
     menu: HMENU,
+    bar: Option<i32>,
     bounds: RECT,
     restore: Option<Placement>,
     opening: bool,
@@ -363,9 +382,10 @@ pub struct Window {
     turned: i32,
     places: Vec<String>,
     first: usize,
-    manual: Option<crate::manual::Manual>,
+    beside: Option<plus::Companion>,
     rests: bool,
     plate: sign::Plate,
+    strip: Option<strip::Strip>,
 }
 
 impl Window {
@@ -428,6 +448,7 @@ impl Window {
                 layout: Layout::default(),
                 previous: None,
                 menu: null_mut(),
+                bar: None,
                 bounds: RECT::default(),
                 restore: None,
                 first_layout: None,
@@ -449,9 +470,10 @@ impl Window {
                 turned: 0,
                 places: Vec::new(),
                 first: 0,
-                manual: cfg.manual.clone(),
+                beside: (play && cfg.stage.is_none()).then(|| plus::Companion::beside(hwnd, &cfg.guide)).flatten(),
                 rests: cfg.away.is_some(),
                 plate: Default::default(),
+                strip: cfg.line.then(Default::default),
             };
             if play {
                 window.set_menu(&[], cfg)?;
@@ -467,9 +489,8 @@ impl Window {
     }
 
     pub fn size(&self) -> Size {
-        let mut r = RECT::default();
-        unsafe { GetClientRect(self.hwnd, &mut r) };
-        (r.right as usize, r.bottom as usize)
+        let (width, high) = self.whole();
+        (width, high - self.strip_high(high))
     }
 
     pub fn focused(&self) -> bool {
@@ -516,7 +537,7 @@ impl Window {
             return;
         }
         self.previous = None;
-        let title = format!("{}{}", self.title, if held { "   (Alt gives the mouse back)" } else { "" });
+        let title = format!("{}{}", self.title, if held { "   (Press Alt to release the mouse)" } else { "" });
         unsafe { SetWindowTextW(self.hwnd, wide(&title).as_ptr()) };
         if self.hidden {
             return;
@@ -609,11 +630,18 @@ impl Window {
             _ => 2,
         };
         if down && self.rests && WOKE.load(Ordering::Acquire).wrapping_sub(msg.time) as i32 >= 0 {
+            let is_back = WAKES.load(Ordering::Acquire);
+            let _ = ctl.send.send(if is_back { Input::Wake(x, y, button) } else { Input::Here });
             self.given = true;
+            return;
+        }
+        if down && self.size().1 as i32 <= cy {
+            let _ = ctl.send.send(Input::Here);
             return;
         }
         let own = self.buttons.iter().any(|b| b.under(x, y));
         if down && !own && !std::mem::replace(&mut self.given, true) && self.aims {
+            let _ = ctl.send.send(Input::Here);
             return;
         }
         unsafe {
@@ -627,6 +655,10 @@ impl Window {
     }
 
     pub fn pump(&mut self, ctl: &mut Controls, test: bool) -> bool {
+        if self.beside.iter().any(|beside| beside.beat(self.menu as isize)) {
+            return false;
+        }
+        self.bar_follows();
         let mut msg = MSG::default();
         unsafe {
             for _ in 0..128 {
@@ -635,6 +667,9 @@ impl Window {
                 }
                 if self.drop_next && matches!(msg.message, WM_LBUTTONDOWN | WM_KEYDOWN | WM_SYSKEYDOWN) {
                     self.drop_next = false;
+                    continue;
+                }
+                if self.beside.as_ref().is_some_and(|beside| beside.types(&msg)) {
                     continue;
                 }
                 match msg.message {
@@ -667,6 +702,9 @@ impl Window {
                         };
                         if let Some(key) = key {
                             let down = matches!(msg.message, WM_KEYDOWN | WM_SYSKEYDOWN);
+                            if self.beside.as_ref().is_some_and(|beside| beside.takes(key, down && msg.lParam & (1 << 30) == 0)) {
+                                continue;
+                            }
                             ctl.keyboard(key, down, down && msg.lParam & (1 << 30) != 0);
                         }
                     }
@@ -735,7 +773,11 @@ impl Window {
     pub fn show(&mut self, frame: &Frame, size: Size, cfg: &Config, busy: &mut Busy) -> Result<(), String> {
         let image = &frame.picture;
         let (w, h) = (size.0 as i32, size.1 as i32);
-        let (r, _) = fit(frame.layout, size, cfg);
+        let (mut r, _) = fit(frame.layout, size, cfg);
+        if let Some(beside) = &self.beside {
+            let by = beside.moves((r.left, r.right), self.fullscreen.then_some(w));
+            (r.left, r.right) = (r.left - by, r.right - by);
+        }
         let width = image.width as i32;
         let height = image.height as i32;
         let info = plain(width, height);
@@ -745,6 +787,7 @@ impl Window {
                 return Err("no drawing surface".into());
             }
             self.plate.leave_out(dc);
+            self.strip.iter().for_each(|strip| strip.leave_out(dc));
             let brush = GetStockObject(BLACK_BRUSH) as HBRUSH;
             for (left, top, right, bottom) in [
                 (0, 0, w, r.top),
@@ -833,7 +876,7 @@ impl Drop for Window {
     fn drop(&mut self) {
         self.hold(false);
         unsafe {
-            if self.fullscreen && !self.menu.is_null() {
+            if (self.fullscreen || self.bar.is_some()) && !self.menu.is_null() {
                 DestroyMenu(self.menu);
             }
             DestroyWindow(self.hwnd);

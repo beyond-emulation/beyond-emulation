@@ -10,7 +10,7 @@ const PATIENCE: Duration = Duration::from_secs(20);
 
 pub fn fault(what: Box<dyn Any + Send>) -> String {
     let told = what.downcast_ref::<String>().map(String::as_str).or(what.downcast_ref::<&str>().copied());
-    format!("a fault in this program ({})", told.unwrap_or("without a word"))
+    format!("an error in this program ({})", told.unwrap_or("no details"))
 }
 
 pub fn caught(work: impl FnOnce() -> ResultCode) -> ResultCode {
@@ -18,7 +18,7 @@ pub fn caught(work: impl FnOnce() -> ResultCode) -> ResultCode {
 }
 
 fn stopped(why: &str, kept: bool) -> String {
-    let next = if kept { "Your place is kept: start the game again and you go on from here." } else { "Start the game again: you go on from the place that was kept last." };
+    let next = if kept { "Your game is saved. Start it again to continue from where you were." } else { "Start the game again to continue from your last save." };
     format!("{STOPPED}: {why}.\n\n{next}")
 }
 
@@ -37,7 +37,7 @@ pub fn wait(game: &Game, played: bool, is_over: impl Fn() -> bool, mut meanwhile
         meanwhile();
         std::thread::sleep(Duration::from_millis(1));
         if played && since.elapsed() >= PATIENCE {
-            let why = stopped("it did not close by itself", false);
+            let why = stopped("it did not close properly", false);
             eprintln!("{why}");
             let _ = game::write(&game.out.join("error.txt"), why.as_bytes());
             crate::fail(&why);

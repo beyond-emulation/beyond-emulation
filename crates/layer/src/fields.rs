@@ -61,7 +61,7 @@ pub struct Fields {
 }
 
 const MINUTES: u32 = 24 * 60;
-const MONTHS: [(&str, u32); 12] = [
+pub const MONTHS: [(&str, u32); 12] = [
     ("JANUARY", 31), ("FEBRUARY", 28), ("MARCH", 31), ("APRIL", 30), ("MAY", 31), ("JUNE", 30),
     ("JULY", 31), ("AUGUST", 31), ("SEPTEMBER", 30), ("OCTOBER", 31), ("NOVEMBER", 30), ("DECEMBER", 31),
 ];
@@ -128,6 +128,10 @@ impl Fields {
             self.values.insert(name.clone(), Field::parse(s).map_err(|e| format!("{name}: {e}"))?);
         }
         Ok(())
+    }
+
+    pub fn all(&self) -> impl Iterator<Item = &str> {
+        self.values.keys().map(String::as_str)
     }
 
     pub fn guard(line: &str) -> Option<(&str, &str)> {

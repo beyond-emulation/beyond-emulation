@@ -2,11 +2,11 @@ use super::*;
 use layer::Held;
 
 const SHORT: Duration = Duration::from_millis(1500);
-const LONG: Duration = Duration::from_secs(3);
+pub(super) const LONG: Duration = Duration::from_secs(3);
 const PART: i32 = 32;
 const LEAST: i32 = 24;
 const PAPER: COLORREF = 0x2A1C10;
-const INK: COLORREF = 0xEEF4F1;
+pub(super) const INK: COLORREF = 0xEEF4F1;
 const REASONS: [(&str, &str); 7] = [
     ("os error 112", "the disk is full"),
     ("cannot write", "the file cannot be written"),
@@ -45,25 +45,25 @@ impl Signs {
 
     pub fn saved(&self, done: Result<(), String>) {
         match done {
-            Ok(()) => self.put("Saved", SHORT),
-            Err(why) => self.refused("Not saved", &why, "try again in a moment"),
+            Ok(()) => self.put("Game saved", SHORT),
+            Err(why) => self.refused("Could not save", &why, "try again in a moment"),
         }
     }
 
     pub fn loaded(&self, s: &Session, done: Result<(), String>) {
         self.settle(s);
         match done {
-            Ok(()) => self.put("Back at the saved moment", SHORT),
-            Err(why) => self.refused("Not loaded", &why, "the file is damaged"),
+            Ok(()) => self.put("Game loaded", SHORT),
+            Err(why) => self.refused("Could not load", &why, "the file is damaged"),
         }
     }
 
     pub fn not_opened(&self, why: &str) {
-        self.refused("Last place not loaded", why, "the file is damaged");
+        self.refused("Could not load your last game", why, "the file is damaged");
     }
 
     pub fn nothing(&self) {
-        self.put("Nothing saved yet", SHORT);
+        self.put("No saved game yet", SHORT);
     }
 
     pub fn settle(&self, s: &Session) {
@@ -86,18 +86,18 @@ impl Signs {
 
     fn now(&self) -> Option<String> {
         let state = &mut *self.0.lock().unwrap();
-        let held = state.held.as_ref().filter(|held| !held.note)?;
+        let held = state.held.as_ref().filter(|held| !held.note || held.words.is_some())?;
         if let Some(short) = &mut state.short {
             if short.since.get_or_insert_with(Instant::now).elapsed() < short.time {
                 return Some(short.text.clone());
             }
             state.short = None;
         }
-        held.pause.then(|| "PAUSED".into())
+        held.words.clone().or_else(|| held.pause.then(|| "PAUSED".into()))
     }
 }
 
-unsafe fn letters(high: i32) -> HGDIOBJ {
+pub(super) unsafe fn letters(high: i32) -> HGDIOBJ {
     CreateFontW(-high, 0, 0, 0, FW_SEMIBOLD as i32, 0, 0, 0, DEFAULT_CHARSET as u32, 0, 0, CLEARTYPE_QUALITY as u32, 0, wide("Segoe UI").as_ptr()) as HGDIOBJ
 }
 
@@ -166,16 +166,21 @@ impl Plate {
         self.window as HWND
     }
 
-    unsafe fn put(&mut self, parent: HWND, text: &str, [left, top, right, bottom]: [i32; 4]) {
+    unsafe fn put(&mut self, parent: HWND, text: &str, [left, top, right, bottom]: [i32; 4], is_low: bool) {
         let plate = self.window(parent);
-        let mut high = ((bottom - top) / PART).max(LEAST);
+        let mut high = if is_low { ((bottom - top) / PART / 2).max(LEAST * 3 / 4) } else { ((bottom - top) / PART).max(LEAST) };
         let (mut across, most) = (width(plate, text, high), right - left - high / 2);
         if across > most {
             high = (high * most / across).max(1);
             across = width(plate, text, high).min(most);
         }
         let (gap, down) = (high / 4, high * 3 / 2);
-        self.place = [right - gap - across, top + gap, right - gap, top + gap + down];
+        self.place = if is_low {
+            let from = (left + right - across) / 2;
+            [from, bottom - down, from + across, bottom]
+        } else {
+            [right - gap - across, top + gap, right - gap, top + gap + down]
+        };
         SetWindowTextW(plate, wide(text).as_ptr());
         SetWindowPos(plate, HWND_TOP, self.place[0], self.place[1], across, down, SWP_NOACTIVATE | SWP_SHOWWINDOW);
         InvalidateRect(plate, null(), 0);
@@ -185,15 +190,17 @@ impl Plate {
 
 impl Window {
     pub fn sign(&mut self, signs: &Signs) {
+        let (is_low, said) = (self.has_strip(), signs.now());
+        let said = if is_low { self.write(said) } else { said };
         let game = self.layout.game;
         let ((left, top), (right, bottom)) = if game.0 > 0 { (self.pixel([0, 0]), self.pixel([game.0, game.1])) } else { Default::default() };
         let room = [left, top, right, bottom].map(|side| side as i32);
-        let wanted = signs.now().filter(|_| right > left && bottom > top).map(|text| (text, room));
+        let wanted = said.filter(|_| right > left && bottom > top).map(|text| (text, room));
         if wanted == self.plate.shown && !self.plate.is_covered() {
             return;
         }
         match &wanted {
-            Some((text, room)) => unsafe { self.plate.put(self.hwnd, text, *room) },
+            Some((text, room)) => unsafe { self.plate.put(self.hwnd, text, *room, is_low) },
             None => unsafe {
                 ShowWindow(self.plate.window as HWND, SW_HIDE);
             },

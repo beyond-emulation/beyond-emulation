@@ -30,8 +30,7 @@ keys = """
 +2500 mark ready
 """
 [help]
-Pause = "F6 pauses and resumes, including while steering."
-"Save anywhere" = "F8 saves and F9 loads, including after closing."
-"New keys" = "WASD or arrows. In harbour Space/J or pad A gives full ahead and left Ctrl/K or pad B full astern. Home or pad X centres both. Right Ctrl with arrows operates the thruster."
-Controls = "F4 or click the player count question to see controls."
-
+Pause = "F6 pauses and resumes the game, even while you are steering."
+"Save anywhere" = "F8 saves and F9 loads, even after you have closed the game."
+"New keys" = "In the harbor, steer with the arrows or WASD. Space or J (pad: A) is full ahead, left Ctrl or K (B) full astern. Home (X) centers helm and engine. Right Ctrl with the arrows works the thruster."
+Controls = "F4 shows and hides the list of keys. A click on the question for the number of players does the same."

@@ -108,8 +108,9 @@ impl Window {
             return Ok(p);
         }
         unsafe {
+            let bar = self.bar.unwrap_or(0);
             if IsZoomed(self.hwnd) == 0 && IsIconic(self.hwnd) == 0 {
-                return self.outer();
+                return self.outer().map(|p| Placement { height: p.height + bar, ..p });
             }
             let mut wp = WINDOWPLACEMENT { length: size_of::<WINDOWPLACEMENT>() as u32, ..Default::default() };
             if GetWindowPlacement(self.hwnd, &mut wp) == 0 {
@@ -119,6 +120,7 @@ impl Window {
             let info = monitor(MonitorFromRect(&wp.rcNormalPosition, MONITOR_DEFAULTTONEAREST))?;
             p.x += info.rcWork.left - info.rcMonitor.left;
             p.y += info.rcWork.top - info.rcMonitor.top;
+            p.height += bar;
             p.maximized = wp.showCmd == SW_SHOWMAXIMIZED as u32 || wp.flags & WPF_RESTORETOMAXIMIZED != 0;
             Ok(p)
         }
@@ -133,6 +135,9 @@ impl Window {
         let saved = cfg.settings.placement.filter(Placement::visible);
         if let Some(p) = saved {
             p.apply(self.hwnd)?;
+            if self.has_strip() && !cfg.settings.line {
+                Placement { height: p.height + strip::added_to(self.whole().1 as i32), ..p }.apply(self.hwnd)?;
+            }
         } else {
             let info = primary()?;
             for _ in 0..3 {
@@ -156,6 +161,35 @@ impl Window {
         Ok(())
     }
 
+    fn taller(&self, by: i32) {
+        unsafe {
+            if IsZoomed(self.hwnd) == 0 {
+                let _ = self.outer().and_then(|p| Placement { height: p.height + by, ..p }.apply(self.hwnd));
+                return;
+            }
+            let mut wp = WINDOWPLACEMENT { length: size_of::<WINDOWPLACEMENT>() as u32, ..Default::default() };
+            if GetWindowPlacement(self.hwnd, &mut wp) != 0 {
+                wp.rcNormalPosition.bottom += by;
+                SetWindowPlacement(self.hwnd, &wp);
+            }
+        }
+    }
+
+    pub(super) fn bar_follows(&mut self) {
+        let goes = self.beside.as_ref().is_some_and(|beside| beside.is_open());
+        if self.opening || self.fullscreen || self.menu.is_null() || goes == self.bar.is_some() || unsafe { IsIconic(self.hwnd) } != 0 {
+            return;
+        }
+        let high = self.whole().1 as i32;
+        unsafe { SetMenu(self.hwnd, if goes { null_mut() } else { self.menu }) };
+        let by = match self.bar.take() {
+            Some(bar) => bar,
+            None => high - self.whole().1 as i32,
+        };
+        self.bar = goes.then_some(-by);
+        self.taller(by);
+    }
+
     pub(super) fn toggle_screen(&mut self) {
         unsafe {
             if let Some(p) = self.restore.take() {
@@ -170,6 +204,7 @@ impl Window {
                 let Ok(p) = self.placement() else { return };
                 let Ok(info) = monitor(MonitorFromWindow(self.hwnd, MONITOR_DEFAULTTONEAREST)) else { return };
                 self.restore = Some(p);
+                self.bar = None;
                 if p.maximized {
                     ShowWindow(self.hwnd, SW_RESTORE);
                 }

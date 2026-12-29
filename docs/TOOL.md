@@ -136,7 +136,7 @@ A stop inside script code costs about 1 microsecond for every script instruction
 
 ## `tape`: a recording of everything the game does
 
-Published 2026-12-26 by beyond-tape. From here on it only grows. To begin: `PORTKIT_CORE=recording port start GAME`, then `port tape GAME --out FILE --ms 60000`.
+From here on it only grows. To begin: `PORTKIT_CORE=recording port start GAME`, then `port tape GAME --out FILE --ms 60000`.
 
 A tape holds, in the order it happened: every read and write of the game's memory and of the picture memory, every port, every call of DOS and BIOS, every routine entered and left, and which instructions ran. Each event says who did it, where, how wide, which value and when. Taking the instruction itself out of memory is not an event.
 
@@ -209,7 +209,7 @@ One file, first line `port tape 1`. Blocks of 262,144 events, packed, each with 
 ## `window.toml`: words for a game that is played for days (example: `games/flames/window.toml`)
 - `away = "NAME"`: the switch of the kind `away` in `layer.toml` that holds while another window or a menu is in front.
 - `pages = "NAME"`: the switch of the kind `help` whose pages the Help menu opens.
-- `keeps = { minutes = 5 }`: the window keeps places by itself: one every so many minutes, one at every arrival (`[[here]]` of the book), one at every press of the save key. The Play menu lists them with place and date; the oldest go first. A place this version cannot open is put aside as `.refused` and the player is told.
-- `[[start]]`: an entry of the Play menu that starts the game anew. `label`; optional `keys`, a script as in `play/` that ends with `mark play`; `page = true` opens the first page of the book on arrival. The first entry without `keys` runs `intro`.
-- `[manual]`: `file` (a PDF beside the program), `label`, `before` (sheets before printed page 1), `chapters = [["NAME", PAGE], ..]`: a submenu of Help that opens the book at the page. Without the file the submenu is not there.
+- `keeps = { minutes = 5 }`: the window keeps places by itself: one every so many minutes, one at every arrival (`[[here]]` of the book), one at every press of the save key. The Play menu lists them with place and date; the oldest go first. A place this version cannot open is put aside as `.refused` and the player is told. Going back to a place, by the save key or by the Play menu, leaves the player's switches and choices as they are now; a switch whose bytes do not fit the place stays off there and never keeps the place shut.
+- `[[start]]`: an entry of the Play menu that starts the game anew. `label`; optional `keys`, a script as in `play/` that ends with `mark play`; `page = true` opens the first page of the book on arrival. An entry without `keys` runs `intro`. `first = true`: a copy without a kept place opens here and not at the end of `intro`; the installer's check rehearses it, also with its last key left out.
+- `[manual]`: `file` (a PDF beside the program), `label`, `before` (sheets before printed page 1), `chapters = [["NAME", PAGE], ..]`: the chapters in the companion window and in the menu Help. Without the file a line says that the manual is not included. `manual.toml` beside it says which printed page belongs to which screen, with the conditions of `book.toml`; `ask.md` what the one who answers in the box Ask should know about the game. More: [COMPANION.md](COMPANION.md).
 - `about = ["LINE", ..]`: lines at the end of the Help menu.

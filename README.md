@@ -12,28 +12,37 @@ Each addition has its own switch. All of them off is the game without us. What e
 
 ## The companion window
 
-A second window beside the game, made for every game when it is first built with Beyond Emulation. It knows where you are in the game.
+A second window that opens beside the game and knows where you are in it. All six games here have it.
 
 - **The manual**, drawn by the program itself, turning by itself to the page that belongs to what is on your screen.
-- **The game's menu items.**
-- **A box linked to an AI session:** ask what a screen is for or what to do next, ask for the best next move or a way past a block, or ask for a change to the game while you play.
+- **The game's menu:** the keys that work now, starting, saving and loading, every addition with its switch.
+- **What now?**, in *Flames of Freedom*: our own help for the screen you are on, and what to do next.
+- **Ask, a box linked to an AI session:** ask what a screen is for or what to do next, have something switched, or ask for a change to the game while you play.
+- **Try out:** a place in the game that you or your coding agent prepared for somebody to judge, opened with one click.
 
 ![Flames of Freedom at the choice of an island; beside it the companion window with the page of the 1991 manual that shows the same map](docs/flames-companion.png)
 
 *Flames of Freedom at the choice of an island. The companion window has turned by itself to the page of the 1991 manual about that screen.*
 
-**Where it stands today: in work.** The manual part runs first in our own builds of *Flames of Freedom* and is not in this repository yet. In this build the Help menu opens your own PDF of the manual by chapter, with the PDF program of your PC. The menu items and the AI box are being built. The manual of a game is not provided here: you bring your own, as you bring the game.
+Two parts need something of yours:
+
+- **Your manual.** We do not provide one, as we do not provide a game. Put your own PDF beside `Play.exe` as `Manual.pdf`. *Flames of Freedom* and *Wizardry* know which page belongs to which screen; the other four do not yet.
+- **Your AI.** Install Claude Code, sign in with your own account, and type once, in the folder of this repository, `python crates/plus/answer.py made`. From then on a game links itself. Without it the box says that nobody is linked, and everything else works.
+
+What is sent to the AI, what it can change and how another one takes its place: [docs/COMPANION.md](docs/COMPANION.md). How a try-out is made, two small files: [docs/TRY-OUTS.md](docs/TRY-OUTS.md).
+
+A button "Detach" lets the window stand on its own. It was tried without a visible screen so far, not on a second one.
 
 ## The games
 
 | Game | From | What is added |
 |---|---|---|
-| Flames of Freedom (Midwinter II) | Maelstrom Games, MicroProse, 1991 | The same few keys, mouse or gamepad in all 22 ways of moving; aiming and firing with the mouse; the 3D world drawn sharp and smooth at the size of the window; pages that say what to do next, for every vehicle and every island; pace, pause, saving anywhere; twelve repairs |
+| Flames of Freedom (Midwinter II) | Maelstrom Games, MicroProse, 1991 | The same few keys, mouse or gamepad in all 22 ways of moving; aiming and firing with the mouse; the 3D world drawn sharp and smooth at the size of the window; pages that say what to do next, for every vehicle and every island; pace, pause, saving anywhere; your manual beside the game, turning with it; thirteen repairs |
 | Hard Nova | Malibu Interactive, Electronic Arts, 1990 | Arrow keys or gamepad to walk, turn and fly; a key that holds time while you think; pace, pause, saving anywhere; position, money and keys beside the picture; one repair |
 | Breach 2 | Omnitrend Software, Mindcraft, 1990 | Every order of a mission on one key or pad button; the health of each marine beside the picture; pause, saving anywhere |
 | Ports of Call | Rolf-Dieter Klein, Martin Ulrich, 1998 | WASD, arrow keys or gamepad in the harbour, full ahead and full astern on one key each; pause, also while steering; saving anywhere |
 | Castlevania | Distinctive Software, Konami, 1990 | Arrow keys, WASD or gamepad, whip and jump on one key each; pause, saving anywhere; two repairs |
-| Wizardry: Proving Grounds of the Mad Overlord | Sir-Tech, 1981 | Two repairs: the spell KANDI finds a lost companion, and a companion lost while being raised from the dead is shown as lost |
+| Wizardry: Proving Grounds of the Mad Overlord | Sir-Tech, 1981 | Two repairs: the spell KANDI finds a lost companion, and a companion lost while being raised from the dead is shown as lost; your manual beside the game, turning with it |
 
 *Flames of Freedom* is the furthest along: a 3D game, with every way of moving and every weapon on the same few keys, mouse or gamepad.
 
@@ -53,7 +62,7 @@ python make.py flames --copy "D:\old games\flames"
 
 It checks your copy file by file, fetches the public sources of the core and builds it, builds the program, and puts a playable folder into `made/flames`. Start `Play.exe` there. Your copy is only read.
 
-In *Flames of Freedom* W and S drive the Jeep you begin in, A and D steer, and F11 shows every key; the next page, D, says what to do. The first line of the menu Play starts the campaign.
+*Flames of Freedom* begins with its own opening of 1991: SPACE skips the credits, then press M, J or K. The window beside it says on every screen what to do next. Its tab "Play" starts a campaign with one click, or the training, where you sit in a Jeep and nothing counts.
 
 For another game, put its name in place of `flames`: `hardnova`, `breach2`, `portsofcall`, `castlevania`, `wizardry1`.
 
@@ -66,7 +75,7 @@ Which copies are accepted: [docs/YOUR-COPY.md](docs/YOUR-COPY.md).
 - **The core** is an emulator, DOSBox-X, changed so that our program can stop it at any instruction of the game, read and write its memory, and save the whole machine at any moment. It runs inside BizHawk's Waterbox, so the same start always gives the same result.
 - **The layer** acts at exact places in the original program while it runs. The game's files stay as they are. What it does for a game is written in a few small text files under `games/`.
 - **The tool**, `port`, is how a game gets there: it runs a game without a window, finds places and numbers in it, tries a change against the unchanged game and compares memory, picture and sound. Its commands: [docs/TOOL.md](docs/TOOL.md).
-- **The player**, `Play.exe`, is the window with the menus.
+- **The player**, `Play.exe`, is the window with the menus and the companion window beside it.
 
 ## This is not DOSBox-X
 

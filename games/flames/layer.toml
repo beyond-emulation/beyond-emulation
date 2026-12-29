@@ -46,13 +46,13 @@ rest = 500
 name = "Words on the picture"
 kind = "notes"
 notes = [
-  { at="FLAMES+08424", when=["mode=5", "near=65535"], while=["screen=1", "world=2", "mode=5|11|21", "near=65535"], ms=2000, say="NOTHING IN REACH. WALK UP CLOSE" },
-  { at="FLAMES+08424", when=["mode=11|21", "near=65535"], while=["screen=1", "world=2", "mode=5|11|21", "near=65535"], ms=2000, say="NOTHING IN REACH. SWIM UP CLOSE" },
-  { at="FLAMES+0E303", end="FLAMES+0E3EF", when=["mode=0..4|6..10|12..16|18..20", "island=1"], while=["screen=1", "world=2"], ms=3000, say="{mode} LOST. F10: ANOTHER ONE" },
-  { at="FLAMES+0E303", end="FLAMES+0E3EF", when=["mode=20", "island!=1", "icons=0x805A"], while=["screen=1", "world=2"], ms=3000, say="{mode} LOST. F10: ANOTHER ONE" },
-  { at="FLAMES+0E303", end="FLAMES+0E3EF", when=["mode=0..4|7|19", "island!=1"], while=["screen=1", "world=2"], ms=3000, say="{mode} LOST. WALK, OR TAKE ANOTHER" },
-  { at="FLAMES+0E303", end="FLAMES+0E3EF", when=["mode=6|8..10|12..16|18|20", "island!=1", "icons!=0x805A"], while=["screen=1", "world=2"], ms=3000, say="{mode} LOST. GO ON, OR TAKE ANOTHER" },
-  { when=["screen=4", "world=0", "route!=0"], say="SETTING A WAY: CLICK WHERE TO GO" }]
+  { at="FLAMES+08424", when=["mode=5", "near=65535"], while=["screen=1", "world=2", "mode=5|11|21", "near=65535"], ms=2000, say="Nothing in reach. Walk closer." },
+  { at="FLAMES+08424", when=["mode=11|21", "near=65535"], while=["screen=1", "world=2", "mode=5|11|21", "near=65535"], ms=2000, say="Nothing in reach. Swim closer." },
+  { at="FLAMES+0E303", end="FLAMES+0E3EF", when=["mode=0..4|6..10|12..16|18..20", "island=1"], while=["screen=1", "world=2"], ms=3000, say="{mode} lost. Press F10 to pick another." },
+  { at="FLAMES+0E303", end="FLAMES+0E3EF", when=["mode=20", "island!=1", "icons=0x805A"], while=["screen=1", "world=2"], ms=3000, say="{mode} lost. Press F10 to pick another." },
+  { at="FLAMES+0E303", end="FLAMES+0E3EF", when=["mode=0..4|7|19", "island!=1"], while=["screen=1", "world=2"], ms=3000, say="{mode} lost. Walk, or get another one." },
+  { at="FLAMES+0E303", end="FLAMES+0E3EF", when=["mode=6|8..10|12..16|18|20", "island!=1", "icons!=0x805A"], while=["screen=1", "world=2"], ms=3000, say="{mode} lost. Keep going or get another." },
+  { when=["screen=4", "world=0", "route!=0"], say="Setting a route. Click where you want to go." }]
 
 [[change]]
 name = "Numbers of the way on the map"
@@ -71,13 +71,13 @@ keep = [
   { when=["icons=0x7FBE"], within=[[90, 230], [0, 14]] }]
 cover = { ink=0x0061C3, run=8 }
 arrow = { inks={ b=0x0061C3, r=0xE34100 }, shape=["bbbbbb", "brrrrb", "brrrb", "brrrrb", "brbrrrb", "bb brrrb", "    brrrb", "     brrrb", "      brb", "       b"] }
-help = "Click a number  the place of that step"
+help = "Numbers         steps in the help pages (D)"
 
 [[change]]
 name = "Pause while away"
 kind = "away"
-say = "PAUSED: CLICK HERE TO GO ON"
-back = "{here}\nANY KEY GOES ON, F11 HELPS"
+say = "Paused. Click to resume."
+back = "Press any key or click to continue."
 
 [[change]]
 name = "Steady pace"
@@ -91,9 +91,9 @@ faster = "rightbracket"
 cycles = 60000
 long = ["FLAMES+0D6D4"]
 hurry = 6
-say = "PACE {}"
+say = "Game speed: {} steps a second."
 each = "{} steps a second"
-help = "[ ]    LB RB    world slower, faster"
+help = "[ ]    LB RB    game speed: slower, faster"
 
 [hands]
 turn = { minus=["a","left","kp4","kp7","kp1"], plus=["d","right","kp6","kp9","kp3"], sticks=["+left_x"], aim=["+right_x"], mouse={ way="+x", with="Aim with the mouse" } }
@@ -116,14 +116,14 @@ kind = "axes"
 when = ["screen=1", "world=2", "auto=0"]
 at = "FLAMES+168F6"
 sets = [
-  { when=["mode=5"], help="WASD   L stick  walk, turn", axis=[
+  { when=["mode=5"], help="WASD   L stick  walk and turn", axis=[
     { by="turn", value="turn", own=true, least=[-150, -190], most=[150, 190], grain=4, rise=10, far=300, finer="zoom", pace=10 },
     { by="walk", value="forward", own=true, least=[-150, -290], most=[150, 491], rise=6 } ] },
-  { when=["mode=21"], help="W      L stick  Swimming: go\nA D    L stick  Swimming: turn\nR F    R stick  Swimming: look up, dive", axis=[
+  { when=["mode=21"], help="W      L stick  Swimming: forward\nA D    L stick  Swimming: turn\nR F    R stick  Swimming: look up, dive", axis=[
     { by="turn", value="turn", own=true, least=[-100, -124], most=[100, 124], grain=4, rise=10, far=180 },
     { by="walk", value="forward", own=true, most=[100,387], rise=6 },
     { by="look", value="pitch", add=true, least=[0,-10], most=[0,10], grain=2, rise=4, far=32, mouse={ way="-y", with="Aim with the mouse" }, home={ value="pitch", reach=128, with="Level flight" } } ] },
-  { when=["mode=11"], help="W S    L stick  Frogman: go, back\nA D    L stick  Frogman: turn\nR F    R stick  Frogman: up, down", axis=[
+  { when=["mode=11"], help="W S    L stick  Frogman: forward, back\nA D    L stick  Frogman: turn\nR F    R stick  Frogman: up, down", axis=[
     { by="turn", value="turn", own=true, least=[-150, -169], most=[150, 170], grain=3.2, rise=10, far=214 },
     { by="walk", value="forward", own=true, least=[-140,-250], most=[140,491], rise=6 },
     { by="look", value="pitch", add=true, least=[0,-10], most=[0,10], grain=2, rise=4, far=32, mouse={ way="-y", with="Aim with the mouse" }, home={ value="pitch", reach=128, with="Level flight" } } ] },
@@ -139,24 +139,24 @@ when = ["screen=1", "world=2", "auto=0"]
 at = "FLAMES+168F6"
 stop = ["x"]
 sets = [
-  { when=["mode=1"], help="W S    RT LT    Jeep: go, back\nA D    L stick  Jeep: turn\nX      B        Jeep: stop", axis=[
+  { when=["mode=1"], help="W S    RT LT    Jeep: forward, back\nA D    L stick  Jeep: turn\nX      B        Jeep: stop", axis=[
     { by="turn", value="turn", own=true, least=[-100, -124], most=[100, 124], grain=4, rise=9, far=148 },
     { by="go", value="forward", own=true, least=[-50, -240], most=[50, 777], rise=52, fall=35, glide=true } ] },
-  { when=["mode=0"], help="W S    RT LT    Tank: go, back\nA D    L stick  Tank: turn\nX      B        Tank: stop", axis=[
+  { when=["mode=0"], help="W S    RT LT    Tank: forward, back\nA D    L stick  Tank: turn\nX      B        Tank: stop", axis=[
     { by="turn", value="turn", own=true, least=[-100, -164], most=[100, 164], grain=16, rise=9, far=260, pace=4 },
     { by="go", value="forward", own=true, least=[-100, -300], most=[100, 537], rise=60, fall=25, glide=true } ] },
-  { when=["mode=2"], help="W S    RT LT    Truck: go, back\nA D    L stick  Truck: turn\nX      B        Truck: stop", axis=[
+  { when=["mode=2"], help="W S    RT LT    Truck: forward, back\nA D    L stick  Truck: turn\nX      B        Truck: stop", axis=[
     { by="turn", value="turn", own=true, least=[-50, -82], most=[50, 82], grain=8, rise=9, far=114 },
     { by="go", value="forward", own=true, least=[-50, -250], most=[50, 607], rise=70, fall=45, glide=true } ] },
-  { when=["mode=3"], help="W S    RT LT    Bus: go, back\nA D    L stick  Bus: turn\nX      B        Bus: stop", axis=[
+  { when=["mode=3"], help="W S    RT LT    Bus: forward, back\nA D    L stick  Bus: turn\nX      B        Bus: stop", axis=[
     { by="turn", value="turn", own=true, least=[-100, -132], most=[100, 132], grain=8, rise=9, far=164 },
     { by="go", value="forward", own=true, least=[-50, -200], most=[50, 617], rise=70, fall=45, glide=true } ] },
-  { when=["mode=4"], help="W S    RT LT    Train: go, back\nX      B        Train: stop", axis=[
+  { when=["mode=4"], help="W S    RT LT    Train: forward, back\nX      B        Train: stop", axis=[
     { by="go", value="forward", own=true, least=[-100, -600], most=[100, 818], rise=100, fall=70, glide=true } ] },
-  { when=["mode=7"], help="W S    RT LT    Crawler: go, back\nA D    L stick  Crawler: turn\nX      B        Crawler: stop", axis=[
+  { when=["mode=7"], help="W S    RT LT    Crawler: forward, back\nA D    L stick  Crawler: turn\nX      B        Crawler: stop", axis=[
     { by="turn", value="turn", own=true, least=[-200, -216], most=[200, 216], grain=16, rise=1, far=232 },
     { by="go", value="forward", own=true, least=[-100, -350], most=[100, 566], rise=60, fall=25, glide=true } ] },
-  { when=["mode=19"], help="W S    RT LT    Hovercraft: go, back\nA D    L stick  Hovercraft: turn\nX      B        Hovercraft: stop", axis=[
+  { when=["mode=19"], help="W S    RT LT    Hovercraft: forward, back\nA D    L stick  Hovercraft: turn\nX      B        Hovercraft: stop", axis=[
     { by="turn", value="turn", own=true, least=[-100, -120], most=[100, 120], grain=4, rise=9, far=140 },
     { by="go", value="forward", own=true, least=[-100, -300], most=[100, 657], rise=60, fall=60, glide=true } ] }]
 
@@ -167,17 +167,17 @@ when = ["screen=1", "world=2", "auto=0"]
 at = "FLAMES+168F6"
 stop = ["x"]
 sets = [
-  { when=["mode=6"], help="W S    RT LT    Speedboat: go, back\nA D    L stick  Speedboat: turn\nX      B        Speedboat: stop", axis=[
+  { when=["mode=6"], help="W S    RT LT    Speedboat: forward, back\nA D    L stick  Speedboat: turn\nX      B        Speedboat: stop", axis=[
     { by="turn", value="turn", own=true, least=[-100, -120], most=[100, 120], grain=4, rise=9, far=140 },
     { by="go", value="forward", own=true, least=[-100, -280], most=[100, 657], rise=45, fall=45, glide=true } ] },
-  { when=["mode=10"], help="W S    RT LT    Ship: go, back\nA D    L stick  Ship: turn\nX      B        Ship: stop", axis=[
+  { when=["mode=10"], help="W S    RT LT    Ship: forward, back\nA D    L stick  Ship: turn\nX      B        Ship: stop", axis=[
     { by="turn", value="turn", own=true, least=[-100, -132], most=[100, 132], grain=16, rise=12, far=164 },
     { by="go", value="forward", own=true, least=[-100, -340], most=[100, 432], rise=90, fall=90, glide=true } ] },
-  { when=["mode=8"], help="W S    RT LT    Minisub: go, back\nA D    L stick  Minisub: turn\nR F    R stick  Minisub: nose up, down\nX      B        Minisub: stop", axis=[
+  { when=["mode=8"], help="W S    RT LT    Minisub: forward, back\nA D    L stick  Minisub: turn\nR F    R stick  Minisub: nose up, down\nX      B        Minisub: stop", axis=[
     { by="turn", value="turn", own=true, least=[-100, -116], most=[100, 116], grain=3.2, rise=9, far=132 },
     { by="go", value="forward", own=true, least=[-50, -200], most=[50, 487], rise=50, fall=35, glide=true },
     { by="nose", value="pitch", add=true, least=[0,-8], most=[0,8], grain=2, rise=4, home={ value="pitch", reach=96, with="Level flight" } } ] },
-  { when=["mode=9"], help="W S    RT LT    Submarine: go, back\nA D    L stick  Submarine: turn\nR F    R stick  Submarine: rise, dive\nX      B        Submarine: stop", axis=[
+  { when=["mode=9"], help="W S    RT LT    Submarine: forward, back\nA D    L stick  Submarine: turn\nR F    R stick  Submarine: rise, dive\nX      B        Submarine: stop", axis=[
     { by="turn", value="turn", own=true, least=[-100, -124], most=[100, 124], grain=8, rise=9, far=148 },
     { by="go", value="forward", own=true, least=[-100, -400], most=[100, 496], rise=90, fall=60, glide=true },
     { by="look", value="look", least=[0,1], most=[0,2], rise=6, share=true } ] }]
@@ -189,15 +189,15 @@ when = ["screen=1", "world=2", "auto=0"]
 at = "FLAMES+168F6"
 stop = ["x"]
 sets = [
-  { when=["mode=12"], help="W S    RT LT    Biplane: faster, slower\nA D    L stick  Biplane: turn\nR F    R stick  Biplane: climb, dive\nX      B        Biplane: slowest", axis=[
+  { when=["mode=12"], help="W S    RT LT    Biplane: faster, slower\nA D    L stick  Biplane: turn\nR F    R stick  Biplane: climb, dive\nX      B        Biplane: slowest speed", axis=[
     { by="turn", value="turn", own=true, least=[-150, -162], most=[150, 163], grain=3.2, rise=9, far=176 },
     { by="go", value="forward", own=true, most=[300, 1087], rise=52, fall=52, hold=true },
     { by="nose", value="pitch", add=true, least=[0,-8], most=[0,8], grain=2, rise=4, home={ value="pitch", reach=96, with="Level flight" } } ] },
-  { when=["mode=18"], help="W S    RT LT    Flying boat: faster, slower\nA D    L stick  Flying boat: turn\nR F    R stick  Flying boat: climb, dive\nX      B        Flying boat: slowest", axis=[
+  { when=["mode=18"], help="W S    RT LT    Flying boat: faster, slower\nA D    L stick  Flying boat: turn\nR F    R stick  Flying boat: climb, dive\nX      B        Flying boat: slowest speed", axis=[
     { by="turn", value="turn", own=true, least=[-100, -108], most=[100, 108], grain=2, rise=9, far=116 },
     { by="go", value="forward", own=true, most=[300, 903], rise=60, fall=60, hold=true },
     { by="nose", value="pitch", add=true, least=[0,-6], most=[0,6], grain=2, rise=4, home={ value="pitch", reach=96, with="Level flight" } } ] },
-  { when=["mode=20"], help="W S    RT LT    Flying sub: faster, slower\nA D    L stick  Flying sub: turn\nR F    R stick  Flying sub: climb, dive\n       L stick  pull back to climb\nX      B        Flying sub: slowest", axis=[
+  { when=["mode=20"], help="W S    RT LT    Flying sub: faster, slower\nA D    L stick  Flying sub: turn\nR F    R stick  Flying sub: climb, dive\n       L stick  pull back to climb\nX      B        Flying sub: slowest speed", axis=[
     { by="turn", value="turn", own=true, least=[-110, -126], most=[110, 126], grain=4, rise=9, far=142 },
     { by="go", value="forward", own=true, most=[300, 983], rise=52, fall=52, hold=true },
     { by="nose", value="pitch", add=true, least=[0,-8], most=[0,8], grain=2, rise=4, home={ value="pitch", reach=96, with="Level flight" } } ] },
@@ -206,16 +206,16 @@ sets = [
     { by="go", value="forward", own=true, least=[-180, -380], most=[180, 985], rise=80, fall=60, hold=true },
     { by="look", value="rise", below="sink", least=[0,255], most=[0,255] },
     { by="tilt", value="pitch", add=true, least=[0,-4], most=[0,4], grain=2, rise=4, home={ value="pitch", reach=64, with="Level flight" } } ] },
-  { when=["mode=13"], help="W S    RT LT    Helicopter: go, back\nA D    L stick  Helicopter: turn\nR F    R stick  Helicopter: rise, sink\nX      B        Helicopter: stop", axis=[
+  { when=["mode=13"], help="W S    RT LT    Helicopter: forward, back\nA D    L stick  Helicopter: turn\nR F    R stick  Helicopter: climb, descend\nX      B        Helicopter: stop", axis=[
     { by="turn", value="turn", own=true, least=[-150, -170], most=[150, 170], grain=4, rise=9, far=190 },
     { by="go", value="forward", own=true, least=[-100, -200], most=[100, 1044], rise=40, fall=30, glide=true },
     { by="look", value="rise", below="sink", least=[0,255], most=[0,255] },
     { by="tilt", value="pitch", add=true, least=[0,-8], most=[0,8], grain=2, rise=4, home={ value="pitch", reach=128, with="Level flight" } } ] },
-  { when=["mode=15"], help="W S    RT LT    Balloon: rise, sink\nA D    L stick  Balloon: turn\nZ C    L stick  Balloon: look up, down", axis=[
+  { when=["mode=15"], help="W S    RT LT    Balloon: climb, descend\nA D    L stick  Balloon: turn\nZ C    L stick  Balloon: look up, down", axis=[
     { by="turn", value="turn", own=true, least=[-100, -124], most=[100, 124], grain=8, rise=9, far=180 },
     { by="lift", value="look", least=[0,1], most=[0,2], rise=6, share=true },
     { by="tilt", value="pitch", add=true, least=[0,-8], most=[0,8], grain=2, rise=4, far=32, mouse={ way="-y", with="Aim with the mouse" }, home={ value="pitch", reach=96, with="Level flight" } } ] },
-  { when=["mode=16"], help="W S    RT LT    Rocket pack: go, stop\nA D    L stick  Rocket pack: turn\nR F    R stick  Rocket pack: rise, sink", axis=[
+  { when=["mode=16"], help="W S    RT LT    Rocket pack: forward, stop\nA D    L stick  Rocket pack: turn\nR F    R stick  Rocket pack: climb, descend", axis=[
     { by="turn", value="turn", own=true, least=[-150, -174], most=[150, 174], grain=4, rise=10, far=198 },
     { by="go", value="look", least=[0,1], most=[0,2], home={ value="thrust", near=1599 } },
     { by="look", value="forward", own=true, least=[-40,-400], most=[40,840], rise=40, fall=8 } ] },
@@ -224,9 +224,9 @@ sets = [
     { by="go", value="forward", own=true, least=[-180, -380], most=[180, 985], rise=80, fall=60, hold=true },
     { by="look", value="rise", below="sink", least=[0,255], most=[0,255] },
     { by="tilt", value="pitch", add=true, least=[0,-4], most=[0,4], grain=2, rise=4, home={ value="pitch", reach=64, with="Level flight" } } ] },
-  { when=["mode=14"], help="W S    RT LT    Zeppelin: faster, slower\nA D    L stick  Zeppelin: turn\nR F    R stick  Zeppelin: rise, sink\nZ C    L stick  nose up (pull back), down\nX      B        Zeppelin: stop", axis=[] },
+  { when=["mode=14"], help="W S    RT LT    Zeppelin: faster, slower\nA D    L stick  Zeppelin: turn\nR F    R stick  Zeppelin: climb, descend\nZ C    L stick  nose up (pull back) or down\nX      B        Zeppelin: stop", axis=[] },
   { when=["mode=12|18", "landed=0"], help="       L stick  pull back to climb", axis=[] },
-  { when=["mode=13", "landed=0"], help="Z C    L stick  nose up (pull back), down", axis=[] },
+  { when=["mode=13", "landed=0"], help="Z C    L stick  nose up (pull back) or down", axis=[] },
   { when=["mode=12|13|18", "landed!=0"], help="W, then R       take off again", axis=[] }]
 
 [[change]]
@@ -248,8 +248,8 @@ sets = [
 name = "Aim with the mouse"
 kind = "flag"
 when = ["screen=1", "world=2", "mode=0..3|5..21"]
-help = "Mouse  R stick  turn and aim in fine steps"
-choices = ["Slowest", "Slower", "As it comes", "Faster", "Fastest"]
+help = "Mouse  R stick  turn and aim precisely"
+choices = ["Slowest", "Slower", "Normal", "Faster", "Fastest"]
 numbers = [32, 22, 16, 11, 8]
 first = 2
 
@@ -268,8 +268,8 @@ at = "FLAMES+18903"
 sets = [
   { when=["talks=1", "mode=5", "near!=65535", "near_shows=7", "weapon=0|2|9..11"], axis=[{ by="talk", value="hot", most=[59], again=[30000,30000] }, { by="fire_keys", value="hot", most=[57], again=[9,1] }] },
   { when=["talks=1", "mode=5", "near!=65535", "near_shows=7", "weapon=3"], axis=[{ by="talk", value="hot", most=[59], again=[30000,30000] }, { by="fire_keys", value="hot", most=[57], again=[9,9] }] },
-  { when=["talks=1", "mode=5", "near!=65535", "near_shows=7"], help="Click           the two hands: talk", axis=[{ by="talk", value="hot", most=[59], again=[30000,30000] }, { by="fire_keys", value="hot", most=[57], again=[17,17] }] },
-  { when=["weapon=65533..65534"], say="NO WEAPON HERE", axis=[{ by="fire", value="hot", most=[57], again=[17,17] }] },
+  { when=["talks=1", "mode=5", "near!=65535", "near_shows=7"], help="Click           talk if you see a handshake", axis=[{ by="talk", value="hot", most=[59], again=[30000,30000] }, { by="fire_keys", value="hot", most=[57], again=[17,17] }] },
+  { when=["weapon=65533..65534"], say="You have no weapon here.", axis=[{ by="fire", value="hot", most=[57], again=[17,17] }] },
   { when=["mode=5", "weapon=0|2|9..11"], axis=[{ by="fire_foot", value="hot", most=[57], again=[9,1] }] },
   { when=["mode=5", "weapon=3"], axis=[{ by="fire_foot", value="hot", most=[57], again=[9,9] }] },
   { when=["mode=5", "weapon=0..20"], help="Space  A RT     fire (left mouse button)", axis=[{ by="fire_foot", value="hot", most=[57], again=[17,17] }] },
@@ -284,7 +284,7 @@ kind = "axes"
 when = ["screen=1", "world=2"]
 at = "FLAMES+18903"
 sets = [
-  { when=["mode=5", "weapon=0"], help="       LT       rifle sight (right button)", axis=[{ by="sight", value="zoom", most=[2] }] },
+  { when=["mode=5", "weapon=0"], help="       LT       rifle scope (right button)", axis=[{ by="sight", value="zoom", most=[2] }] },
   { axis=[{ value="zoom", own=true }] }]
 
 [[change]]
@@ -294,19 +294,19 @@ when = ["screen=0..8"]
 tap = 120
 bindings = []
 also = [
-  { when=["screen=1","world=2","mode=4"], once=true, bindings=[["a","h"],["d","h"],["left","h"],["right","h"],["kp4","h"],["kp6","h"]], help="A D    L stick  Train: turn it round" },
-  { when=["screen=1","world=2"], bindings=[["m","f5"],["tab","equals"],["q","minus"],["z","h"],["c","n"],["o","f8"],["g","f9"],["w","up"],["s","down"],["a","left"],["d","right"]], help="E      Y        get in, out, talk, take\nTab Q  X        next weapon, the one before\nM I    Back     map and back, night glasses\nO G             objectives, secret weapons\nF2 F3 F4        rest, auto route, quick time\nF6 F7 F10       agent, notebook, game's menu" },
-  { when=["screen=1","world=2"], bindings=[["l","a"]], hold={ ms=1500, say="KEEP L DOWN: THE ENEMY ARMADA ATTACKS NOW" }, help="Hold L          the enemy Armada attacks now" },
-  { when=["screen=1","world=2","mode=5"], bindings=[["e","f1"]], help="Z C             rifle sight closer, back" },
+  { when=["screen=1","world=2","mode=4"], once=true, bindings=[["a","h"],["d","h"],["left","h"],["right","h"],["kp4","h"],["kp6","h"]], help="A D    L stick  Train: turn around" },
+  { when=["screen=1","world=2"], bindings=[["m","f5"],["tab","equals"],["q","minus"],["z","h"],["c","n"],["o","f8"],["g","f9"],["w","up"],["s","down"],["a","left"],["d","right"]], help="E      Y        get in or out, talk, pick up\nTab Q  X        next, previous weapon\nM I    Back     map on/off, night glasses\nO G             objectives, secret weapons\nF2 F3 F4        rest, auto route, quick time\nF6 F7 F10       agent, notebook, game menu" },
+  { when=["screen=1","world=2"], bindings=[["l","a"]], hold={ ms=1500, say="Keep holding L to launch the enemy Armada." }, help="Hold L          launch the enemy Armada now" },
+  { when=["screen=1","world=2","mode=5"], bindings=[["e","f1"]], help="Z C             rifle scope: zoom in, out" },
   { when=["screen=1","world=2","mode=11|21"], bindings=[["e","f1"]] },
-  { when=["screen=1","world=2","auto=65535"], once=true, bindings=[["x","f3"]], help="X      B        end the automatic route" },
+  { when=["screen=1","world=2","auto=65535"], once=true, bindings=[["x","f3"]], help="X      B        stop the automatic route" },
   { when=["screen=1","world=2","mode=0..4|6..10|12..16|18..20"], bindings=[["e","escape"]], quiet=["escape"] },
   { when=["screen=0..8","world=0"], bindings=[["w","up"],["s","down"],["a","left"],["d","right"]], help="WASD   L stick  move the pointer" },
-  { when=["screen=1..3|5..8","world=0"], bindings=[["space","enter"]], help="Space  A        choose" },
-  { when=["screen=4","world=0","route=0"], bindings=[["space","enter"]], help="Space  A        choose, look closer" },
-  { when=["screen=4","world=0","route!=0"], bindings=[], help="Space  A        put a marker on the route\nBackspace       take the last marker back\nEnter           choose, look closer" },
+  { when=["screen=1..3|5..8","world=0"], bindings=[["space","enter"]], help="Space  A        select" },
+  { when=["screen=4","world=0","route=0"], bindings=[["space","enter"]], help="Space  A        select or zoom in" },
+  { when=["screen=4","world=0","route!=0"], bindings=[], help="Space  A        add a route marker\nBackspace       remove the last marker\nEnter           select or zoom in" },
   { when=["screen=4","world=0","panel!=0"], bindings=[["space","enter"]] },
-  { when=["screen=4","world=0"], bindings=[["leftbracket","period"],["rightbracket","comma"]], help="[ ]    LB RB    look from further, closer\n1 2 3           show all, enemies, weapons\n4 5             show vehicles, people" }]
+  { when=["screen=4","world=0"], bindings=[["leftbracket","period"],["rightbracket","comma"]], help="[ ]    LB RB    zoom out, zoom in\n1 2 3           show all, enemies, weapons\n4 5             show vehicles, people" }]
 
 [[change]]
 name = "One key back"
@@ -332,7 +332,7 @@ spots = [
   { keys=["escape","x","o"], when=["screen=7"], set={ pointer_x=22, pointer_y=178 } },
   { keys=["escape","x"], when=["screen=8", "icons=0x8510"], set={ pointer_x=279, pointer_y=182 } },
   { keys=["escape","x"], when=["screen=8", "icons!=0x8510"], set={ pointer_x=35, pointer_y=182 } }]
-help = "Esc    B        back from map or screen"
+help = "Esc    B        close the map or screen"
 
 [[change]]
 name = "Choose with the mouse"
@@ -342,16 +342,46 @@ click = ["pointer_x", "pointer_y"]
 within = [[8, 310], [8, 190]]
 follow = { set={ pointer_moved=1 } }
 acts = [
+  { button=0, when=["icons=0x7F72", "sails=65535"], within=[[141, 179], [54, 131]], say="Start a campaign in the War Room first." },
+  { button=0, when=["icons=0x7F72"], within=[[53, 111], [8, 31]], to=[82, 23], press="enter" },
+  { button=0, when=["icons=0x7F72"], within=[[208, 266], [8, 31]], to=[232, 23], press="enter" },
+  { button=0, when=["icons=0x7F72"], within=[[97, 138], [44, 62]], to=[118, 57], press="enter" },
+  { button=0, when=["icons=0x7F72"], within=[[182, 222], [44, 62]], to=[201, 57], press="enter" },
+  { button=0, when=["icons=0x7F72"], within=[[141, 179], [54, 66]], to=[159, 62], press="enter" },
+  { button=0, when=["icons=0x80FE"], within=[[84, 264], [20, 53]], to=[67, 36], press="enter" },
+  { button=0, when=["icons=0x80FE"], within=[[84, 264], [59, 92]], to=[67, 75], press="enter" },
+  { button=0, when=["icons=0x80FE"], within=[[84, 264], [98, 131]], to=[67, 114], press="enter" },
+  { button=0, when=["icons=0x8188"], within=[[164, 316], [25, 58]], to=[147, 41], press="enter" },
+  { button=0, when=["icons=0x8188"], within=[[164, 316], [60, 93]], to=[147, 76], press="enter" },
+  { button=0, when=["icons=0x8188"], within=[[164, 316], [95, 128]], to=[147, 111], press="enter" },
+  { button=0, when=["icons=0x8188"], within=[[164, 316], [130, 163]], to=[147, 146], press="enter" },
+  { button=0, when=["icons=0x8022"], within=[[114, 240], [30, 63]], to=[97, 46], press="enter" },
+  { button=0, when=["icons=0x8022"], within=[[114, 240], [80, 113]], to=[97, 96], press="enter" },
+  { button=0, when=["icons=0x8022"], within=[[114, 240], [130, 163]], to=[97, 146], press="enter" },
+  { button=0, when=["icons=0x8546"], within=[[238, 300], [50, 83]], to=[221, 66], press="enter" },
+  { button=0, when=["icons=0x8546"], within=[[238, 300], [88, 121]], to=[221, 104], press="enter" },
+  { button=0, when=["icons=0x8546"], within=[[238, 300], [126, 159]], to=[221, 142], press="enter" },
+  { button=0, when=["icons=0x805A|0x808C|0x80BE"], within=[[16, 104], [39, 56]], to=[60, 19], press="enter" },
+  { button=0, when=["icons=0x805A|0x808C|0x80BE"], within=[[116, 204], [39, 56]], to=[160, 19], press="enter" },
+  { button=0, when=["icons=0x805A|0x808C|0x80BE"], within=[[216, 304], [39, 56]], to=[260, 19], press="enter" },
+  { button=0, when=["icons=0x805A|0x808C|0x80BE"], within=[[16, 104], [109, 126]], to=[60, 89], press="enter" },
+  { button=0, when=["icons=0x805A|0x808C"], within=[[116, 204], [109, 126]], to=[160, 89], press="enter" },
+  { button=0, when=["icons=0x805A|0x808C"], within=[[216, 304], [109, 126]], to=[260, 89], press="enter" },
+  { button=0, when=["icons=0x805A"], within=[[216, 304], [179, 194]], to=[260, 159], press="enter" },
+  { button=0, when=["icons=0x80E4"], within=[[14, 64], [184, 196]], to=[40, 166], press="enter" },
+  { button=0, when=["icons=0x80E4"], within=[[78, 160], [184, 196]], to=[120, 166], press="enter" },
+  { button=0, when=["icons=0x80E4"], within=[[161, 238], [184, 196]], to=[200, 166], press="enter" },
+  { button=0, when=["icons=0x80E4"], within=[[254, 304], [184, 196]], to=[280, 166], press="enter" },
   { button=0, when=["screen=4", "panel=0"], within=[[5, 39], [161, 195]] },
-  { button=0, when=["screen=4", "panel=0", "route!=0"], press="space", help="Click           route: put a marker here" },
-  { button=1, when=["screen=4", "panel=0", "route!=0"], press="backspace", help="Right button    take the last marker back" },
+  { button=0, when=["screen=4", "panel=0", "route!=0"], press="space", help="Click           add a route marker here" },
+  { button=1, when=["screen=4", "panel=0", "route!=0"], press="backspace", help="Right click     remove the last marker" },
   { button=1, when=["screen=4", "panel=0"], press="period" },
-  { button=3, when=["screen=4", "panel=0"], press="comma", help="Wheel           look closer, from further" },
+  { button=3, when=["screen=4", "panel=0"], press="comma", help="Wheel           zoom in, zoom out" },
   { button=4, when=["screen=4", "panel=0"], press="period" }]
 wait = 200
 press = "enter"
 tap = 120
-help = "Click           choose a picture, a place"
+help = "Click           select an icon or a place"
 
 [[change]]
 name = "Save anywhere"
@@ -366,7 +396,7 @@ name = "Pause"
 kind = "help"
 key = "p"
 title = "PAUSED"
-help = "    Start    pause, go on"
+help = "    Start    pause, resume"
 
 [[change]]
 name = "Controls"
@@ -374,4 +404,4 @@ kind = "help"
 key = "f11"
 title = "KEYS   GAMEPAD  WHAT THEY DO"
 book = ["islands.toml", "book.toml"]
-help = "  L click  this list"
+help = "  L click  show or hide this list"

@@ -359,7 +359,9 @@ pub struct Act {
     #[serde(default)]
     pub when: Vec<Test>,
     pub within: Option<[[u32; 2]; 2]>,
+    pub to: Option<[u32; 2]>,
     pub press: Option<Key>,
+    pub say: Option<String>,
     pub help: Option<String>,
 }
 
@@ -566,30 +568,54 @@ impl Spec {
     pub fn help_line(&self) -> Option<String> {
         let label = match &self.action {
             Action::Keys { .. } | Action::Point { .. } | Action::Axes { .. } | Action::Pace { .. } | Action::Flag { .. } | Action::Marks(_) => return self.help.clone(),
-            Action::Key { key, to } => return Some(format!("{}  {}", key.0, self.help.as_ref().unwrap_or(&to.0))),
-            Action::Type { bindings } => bindings
-                .iter()
-                .map(|b| {
-                    let mods = b.modifiers.iter().map(|k| k.0.as_str()).collect::<Vec<_>>().join("/");
-                    if mods.is_empty() {
-                        b.key.0.clone()
-                    } else {
-                        format!("{mods}+{}", b.key.0)
+            Action::Key { key, to } => return Some(format!("{}  {}", told(&key.0), self.help.clone().unwrap_or_else(|| told(&to.0)))),
+            Action::Type { bindings } => {
+                let mut groups: Vec<(String, Vec<&str>)> = Vec::new();
+                for b in bindings {
+                    let held = listed(b.modifiers.iter().map(|key| ["ctrl", "alt", "shift"].into_iter().find(|either| key.0.ends_with(either)).unwrap_or(&key.0)), "/");
+                    match groups.iter_mut().find(|group| group.0 == held) {
+                        Some((_, keys)) => keys.push(&b.key.0),
+                        None => groups.push((held, vec![&b.key.0])),
                     }
-                })
-                .collect::<Vec<_>>()
-                .join(" "),
-            Action::Slots { save, load, .. } => format!("{} / {}", save.0, load.0),
-            Action::Help { key, .. } | Action::Hold { key, .. } | Action::Pause { key, .. } | Action::Speed { key, .. } => {
-                key.0.clone()
+                }
+                let group = |(held, keys): (String, Vec<&str>)| if held.is_empty() { listed(keys, ", ") } else { format!("{held}+{}", listed(keys, ", ")) };
+                groups.into_iter().map(group).collect::<Vec<_>>().join(" or ")
             }
-            Action::Steer { directions, .. } => directions
-                .iter()
-                .map(|d| d.iter().map(|k| k.0.as_str()).collect::<Vec<_>>().join("/"))
-                .collect::<Vec<_>>()
-                .join(" "),
+            Action::Slots { save, load, .. } => format!("{} / {}", told(&save.0), told(&load.0)),
+            Action::Help { key, .. } | Action::Hold { key, .. } | Action::Pause { key, .. } | Action::Speed { key, .. } => told(&key.0),
+            Action::Steer { directions, .. } => listed(directions.iter().flatten().map(|key| key.0.as_str()), ", "),
             _ => return None,
         };
         Some(format!("{}  {}", label, self.help.as_ref().unwrap_or(&self.name)))
     }
+}
+
+const ARROWS: [&str; 4] = ["up", "right", "down", "left"];
+const ON_THE_PAD: [(&str, &str); 4] = [("kp8", "up"), ("kp6", "right"), ("kp2", "down"), ("kp4", "left")];
+const HALVES: [(&str, &str); 4] = [("kp", "Keypad"), ("page", "Page"), ("left", "Left"), ("right", "Right")];
+
+fn told(key: &str) -> String {
+    let risen = |word: &str| word[..1].to_uppercase() + &word[1..];
+    let halves = HALVES.iter().find_map(|(half, word)| Some((word, key.strip_prefix(half).filter(|rest| !rest.is_empty())?)));
+    match halves {
+        Some((word, rest)) => format!("{word} {}", risen(rest)),
+        None if key == "escape" => "Esc".into(),
+        None => risen(key),
+    }
+}
+
+fn listed<'a>(keys: impl IntoIterator<Item = &'a str>, between: &str) -> String {
+    let all: Vec<_> = keys.into_iter().collect();
+    let has = |key: &str| all.contains(&key);
+    let mut names: Vec<String> = Vec::new();
+    for key in &all {
+        if ON_THE_PAD.iter().any(|(pad, arrow)| pad == key && has(arrow)) {
+            continue;
+        }
+        let name = if ARROWS.contains(key) && ARROWS.iter().all(|arrow| has(arrow)) { "Arrows".into() } else { told(key) };
+        if !names.contains(&name) {
+            names.push(name);
+        }
+    }
+    names.join(between)
 }

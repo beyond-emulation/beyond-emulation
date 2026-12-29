@@ -26,7 +26,7 @@ impl Window {
                 Some(false) => MF_STRING,
                 None => MF_GRAYED,
             };
-            add(cheats, flags, CHEAT + i, &format!("{}    {}", entry.name, entry.sentence))?;
+            add(cheats, flags, CHEAT + i, &cfg.explained(&entry.name, &entry.sentence))?;
         }
         add(cheats, MF_SEPARATOR, 0, "")?;
         add(cheats, MF_GRAYED, 0, "Using a cheat marks this game and its saves.")?;
@@ -74,7 +74,7 @@ impl Window {
             }
             for (i, entry) in cfg.cheats.entries.iter().enumerate() {
                 for sub in [changes, help] {
-                    if (0..GetMenuItemCount(sub)).any(|j| label(sub, j as usize).split("    ").next() == Some(&entry.name)) {
+                    if (0..GetMenuItemCount(sub)).any(|j| label(sub, j as usize).split("    ").next() == Some(cfg.called(&entry.name))) {
                         return Err(format!("cheat among settings or Help: {}", entry.name));
                     }
                 }
@@ -84,7 +84,7 @@ impl Window {
                     return Err(format!("wrong cheat selection: {}", entry.name));
                 }
                 if flags & (MF_GRAYED | MF_DISABLED) != 0 || GetMenuItemID(menu, i as i32) != (CHEAT + i) as u32
-                    || label(menu, i) != format!("{}    {}", entry.name, entry.sentence)
+                    || label(menu, i) != cfg.explained(&entry.name, &entry.sentence)
                 {
                     return Err(format!("wrong cheat menu item: {}", entry.name));
                 }

@@ -1,0 +1,287 @@
+# Which page of the printed manual belongs to what is on the screen. The first entry that fits counts.
+# Printed page numbers (the picture of a page is one higher). The conditions are those of book.toml.
+key = "f12"
+names = ["{island}", "Armada"]    # written with a capital in the middle of a line; {island}: every word of its list
+
+[of.island]
+2 = 94    # LOBOS
+3 = 95    # DHAFRA
+4 = 96    # CAMARGO
+5 = 97    # PANAO
+6 = 133   # VICENZA, out of order in the manual
+7 = 98    # GAMBOA
+8 = 99    # IQUITOS
+9 = 100   # MARACAY
+10 = 101  # CALABAR
+11 = 102  # ALEDO
+12 = 103  # COROZAL
+13 = 104  # JEBBA
+14 = 105  # QAMAR
+15 = 106  # MAJI
+16 = 107  # CUBANGO
+17 = 108  # GAU
+18 = 109  # VITORIA
+19 = 110  # SIKASSO
+20 = 111  # ZAFRIYA
+21 = 112  # DJOUM
+22 = 113  # SATARA
+23 = 114  # THAR
+24 = 115  # GRAN PARADISO
+25 = 116  # BOUREM
+26 = 117  # MAGHAR
+27 = 118  # JEREZ
+28 = 119  # BENI MAZAR
+29 = 120  # GHAZAL
+30 = 121  # NDOLA
+31 = 122  # MAKAT
+32 = 123  # KHASH
+33 = 124  # MOCORITO
+34 = 125  # HEMET
+35 = 126  # CAJAMARCA
+36 = 127  # NICOBAR
+37 = 128  # ALMIRANTE
+38 = 134  # CRISTOBAL, out of order in the manual
+39 = 129  # AOSTA
+40 = 130  # GALVA
+41 = 131  # ANDARA
+42 = 132  # MUAR
+
+[of.mode]
+0 = 145   # TANK
+1 = 145   # JEEP
+2 = 146   # TRUCK
+3 = 146   # BUS
+4 = 147   # TRAIN
+5 = 154   # ON FOOT
+6 = 147   # SPEEDBOAT
+7 = 148   # CRAWLER
+8 = 149   # MINISUB
+9 = 148   # SUBMARINE
+10 = 149  # SHIP
+11 = 155  # FROGMAN
+12 = 150  # BIPLANE
+13 = 150  # HELICOPTER
+14 = 151  # ZEPPELIN
+15 = 151  # BALLOON
+16 = 152  # ROCKET PACK
+17 = 155  # PARACHUTE
+18 = 152  # FLYING BOAT
+19 = 153  # HOVERCRAFT
+20 = 153  # FLYING SUB
+21 = 154  # SWIMMING
+
+[of.weapon]
+0 = 135   # SNIPING RIFLE
+1 = 135   # DYNAMITE
+2 = 135   # PISTOL
+3 = 135   # ROCKET LAUNCHER
+4 = 136   # HAND GRENADE
+5 = 136   # GRENADE LAUNCHER
+6 = 136   # LIMPET MINE
+7 = 136   # ORCA MISSILE
+8 = 137   # KNIFE
+9 = 137   # ASSAULT RIFLE
+10 = 137  # SUBMACHINE GUN
+11 = 137  # LIGHT MACHINE GUN
+12 = 50   # FLARE, one sentence at the top of the page; the weapons' chapter leaves it out
+13 = 137  # HARPOON
+16 = 138  # MISSILE, "heat-seeking missile"
+17 = 138  # TANK SHELL
+18 = 138  # UNDERWATER MISSILE
+19 = 138  # TORPEDO
+
+# Pages of a mission
+
+[[page]]
+when = ["world=0", "icons=0x8404"]
+name = "Caught by the secret police"
+page = 76
+
+[[page]]
+when = ["world=0", "icons=0x8022|0x8036"]
+name = "The mission's menu"
+page = 37
+
+[[page]]
+when = ["screen=0..1", "world=0", "icons=0xD452"]
+name = "Enemy unit destroyed"
+page = 80
+
+[[page]]
+when = ["world=0", "sailed!=0", "icons=0x84BC|0x8424|0x84C4"]
+name = "The campaign is over"
+page = 92
+
+[[page]]
+when = ["screen=0..1", "world=0", "sailed=0", "icons=0x84BC|0x8424|0x84C4"]
+name = "The island is free"
+page = 89
+
+[[page]]
+when = ["screen=0..1", "world=0", "sailed=0", "icons=0x7FDA|0x7FD2"]
+name = "A goal is done"
+page = 89
+
+[[page]]
+when = ["world=0", "icons=0x7F72"]
+name = "Headquarters, the corridor"
+page = 15
+
+[[page]]
+when = ["world=0", "icons=0x80FE|0x8118"]
+name = "The War Room"
+page = 18
+
+[[page]]
+when = ["world=0", "icons=0x80E4"]
+name = "A raid, choosing the level"
+page = 36
+
+[[page]]
+when = ["world=0", "icons=0x7FB0"]
+name = "Choosing an island"
+page = 40
+
+[[page]]
+when = ["world=0", "icons=0x7FBE", "island=2..42"]
+name = "{island}, the report"
+page = "island"
+
+[[page]]
+when = ["world=0", "icons=0x7FBE"]
+name = "The island's report"
+page = 41
+
+[[page]]
+when = ["world=0", "icons=0x7FEA"]
+name = "Control's desk, yes or no"
+page = 41
+
+[[page]]
+when = ["world=0", "icons=0x805A"]
+name = "Training, the menu"
+page = 30
+
+[[page]]
+when = ["world=0", "icons=0x808C|0x80BE"]
+name = "Training, picking a vehicle"
+page = 33
+
+[[page]]
+when = ["world=0", "icons=0x851E"]
+name = "The way of the Armada"
+page = 30
+
+# In the landscape
+
+[[page]]
+when = ["screen=2", "icons=0x7F3A"]
+name = "The map in a talk"
+page = 73
+
+[[page]]
+when = ["screen=2", "talk=0x180..0x1FF"]
+name = "Persuading somebody"
+page = 70
+
+[[page]]
+when = ["screen=2", "talk=0x210..0x29F"]
+name = "Taking the help"
+page = 71
+
+[[page]]
+when = ["screen=2"]
+name = "Talking to a person"
+page = 69
+
+[[page]]
+when = ["screen=3"]
+name = "Stop and rest"
+page = 86
+
+[[page]]
+when = ["screen=4", "sailed!=0"]
+name = "The Armada on the map"
+page = 91
+
+[[page]]
+when = ["screen=4"]
+name = "The map"
+page = 61
+
+[[page]]
+when = ["screen=5"]
+name = "Your agent"
+page = 83
+
+[[page]]
+when = ["screen=6"]
+name = "The notebook"
+page = 79
+
+[[page]]
+when = ["screen=7"]
+name = "The goals"
+page = 89
+
+[[page]]
+when = ["screen=8"]
+name = "Secret weapons"
+page = 138
+
+[[page]]
+when = ["screen=0", "world=2", "sailed=0", "icons=0x7FDA"]
+name = "Mission successful"
+page = 89
+
+# Headquarters
+
+[[page]]
+when = ["icons=0x8188"]
+name = "Personnel"
+page = 21
+
+[[page]]
+when = ["screen=1", "world=2", "icons=0x805A", "island!=1"]
+name = "Firefight"
+page = 56
+
+[[page]]
+when = ["screen=1", "world=2", "island!=1", "strength=0..7"]
+name = "You are tired"
+page = 86
+
+[[page]]
+when = ["screen=1", "world=2", "sailed!=0", "mode=5"]
+name = "The Armada, on foot"
+page = 91
+
+[[page]]
+when = ["screen=1", "world=2", "sailed!=0"]
+name = "The Armada, {mode}"
+page = "mode"
+
+[[page]]
+when = ["screen=1", "world=2", "island=1"]
+name = "Training, {mode}"
+page = "mode"
+
+[[page]]
+when = ["screen=1", "world=2", "mode=5", "island=2..42"]
+name = "{island}, on foot"
+page = "island"
+
+[[page]]
+when = ["screen=1", "world=2", "island=2..42"]
+name = "{island}, {mode}"
+page = "mode"
+
+[[page]]
+when = ["screen=1", "world=2"]
+name = "{mode}"
+page = "mode"
+
+[[page]]
+when = ["screen=0", "icons=0"]
+name = "The opening, getting started"
+page = 12

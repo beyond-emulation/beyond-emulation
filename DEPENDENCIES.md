@@ -17,6 +17,8 @@ You need your own copy of the original DOS game. We do not provide one and we do
 
 More about editions and copies: [docs/YOUR-COPY.md](docs/YOUR-COPY.md).
 
+The manual of a game is not provided either. With your own PDF of it the companion window shows the page that belongs to your screen: [docs/COMPANION.md](docs/COMPANION.md).
+
 ## Programs to build with
 
 | What | Version | Where from |
@@ -46,6 +48,15 @@ Microsoft's terms for the Build Tools ask for a licence of Visual Studio. Visual
 ## Libraries of the program
 
 `cargo` fetches them from https://crates.io at the versions in `Cargo.lock`. The list with licences: [THIRD-PARTY.md](THIRD-PARTY.md).
+
+## Only for the box "Ask" in the companion window
+
+| What | For | Where from |
+|---|---|---|
+| Claude Code, with your own account | answers what you type into the box | https://code.claude.com/docs/en/setup |
+| PyMuPDF, Pillow, Tesseract | `crates/plus/manual_text.py`: the text of your manual, so that the AI can search it | `python -m pip install pymupdf pillow`, https://github.com/tesseract-ocr/tesseract |
+
+Playing needs none of them.
 
 ## Only for the comparison with an ordinary DOSBox-X
 

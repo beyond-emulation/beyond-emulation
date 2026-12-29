@@ -1,11 +1,12 @@
 use super::*;
 use crate::cheats::Action;
 use crate::places::{Place, ARRIVED, BY_KEY};
-use windows_sys::Win32::UI::Shell::ShellExecuteW;
 
 const PLACE: usize = 0x2000;
 const START: usize = 0x3000;
 const PAGE: usize = 0x3800;
+const BESIDE: usize = 0x3801;
+const FOLLOW: usize = 0x3802;
 const CHAPTER: usize = 0x3900;
 const CHAPTERS_END: usize = 0x3a00;
 const NEWEST: usize = 10;
@@ -20,12 +21,12 @@ impl Window {
             }
             if cfg.keeps.is_some() {
                 add(play, MF_SEPARATOR, 0, "")?;
-                let head = if places.is_empty() { "Places to go back to: none yet" } else { "Go back to (where you are now is kept too)" };
+                let head = if places.is_empty() { "No saved games yet" } else { "Load a saved game (your current game is saved first)" };
                 add(play, MF_GRAYED, 0, head)?;
                 for (i, place) in places.iter().enumerate().take(NEWEST) {
                     add(play, MF_STRING, PLACE + i, &place.label())?;
                 }
-                for (kind, name) in [(BY_KEY, "Everything saved with F8"), (ARRIVED, "Every arrival")] {
+                for (kind, name) in [(BY_KEY, "All games saved with F8"), (ARRIVED, "Automatic saves on arrival")] {
                     let of_kind: Vec<_> = places.iter().enumerate().filter(|(_, place)| place.kind == kind).collect();
                     if of_kind.is_empty() {
                         continue;
@@ -42,20 +43,32 @@ impl Window {
         if cfg.pages.is_some() {
             add(menu, MF_STRING, PAGE, "What now?")?;
         }
+        if self.beside.is_some() {
+            add(menu, MF_STRING, BESIDE, "Plus page")?;
+        }
         Ok(())
     }
 
     pub(super) unsafe fn add_help(&mut self, help: HMENU, cfg: &Config) -> Result<(), String> {
         let mut first = 0;
         if cfg.pages.is_some() {
-            add(help, MF_STRING, PAGE, "What now?    Where you are, what comes next, what you hold (F11, then D)")?;
+            add(help, MF_STRING, PAGE, "What now?    Where you are, what to do next and what you are carrying (F11, then D)")?;
             first += 1;
         }
-        if let Some(manual) = cfg.manual.as_ref().filter(|manual| manual.path.is_some()) {
-            let sub = CreatePopupMenu();
-            add(help, MF_POPUP, sub as usize, &manual.label)?;
-            for (i, (name, page)) in manual.chapters.iter().enumerate() {
-                add(sub, MF_STRING, CHAPTER + i, &format!("{name}\tpage {page}"))?;
+        if cfg.manual.is_some() {
+            let manual = &cfg.guide.manual;
+            if manual.pages() == 0 {
+                add(help, MF_GRAYED, 0, &manual.missing())?;
+            } else {
+                let sub = CreatePopupMenu();
+                add(help, MF_POPUP, sub as usize, &manual.label)?;
+                if let Some(key) = cfg.guide.key() {
+                    add(sub, MF_STRING, FOLLOW, &format!("Show the manual page for this screen\t{}", key.to_uppercase()))?;
+                    add(sub, MF_SEPARATOR, 0, "")?;
+                }
+                for (i, (name, page)) in manual.chapters.iter().enumerate() {
+                    add(sub, MF_STRING, CHAPTER + i, &format!("{name}\tpage {page}"))?;
+                }
             }
             first += 1;
         }
@@ -77,18 +90,12 @@ impl Window {
     }
 
     pub(super) fn open_chapter(&self, id: usize) -> bool {
-        if !(CHAPTER..CHAPTERS_END).contains(&id) {
-            return false;
+        match (&self.beside, id) {
+            (Some(beside), BESIDE) => beside.turn(),
+            (Some(beside), FOLLOW) => beside.follow(),
+            (Some(beside), CHAPTER..CHAPTERS_END) => beside.chapter(id - CHAPTER),
+            _ => return false,
         }
-        let Some((path, page)) = self.manual.as_ref().and_then(|manual| {
-            let (_, page) = manual.chapters.get(id - CHAPTER)?;
-            Some((manual.leaf(*page).map_err(|e| eprintln!("the manual stays closed: {e}")).ok()?, page))
-        }) else { return true };
-        if self.hidden {
-            println!("the manual at page {page}: {}", path.display());
-            return true;
-        }
-        unsafe { ShellExecuteW(self.hwnd, wide("open").as_ptr(), wide(&path.display().to_string()).as_ptr(), null(), null(), SW_SHOWNORMAL) };
         true
     }
 

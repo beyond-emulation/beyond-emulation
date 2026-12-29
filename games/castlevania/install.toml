@@ -10,9 +10,9 @@ min_height = 12
 letters = [[8,0,40,7], [8,8,48,7], [8,16,40,7], [248,0,42,7]]
 
 [help]
-Pause = "P stops or resumes play"
-"Save anywhere" = "F8 saves and F9 loads the quick save"
-"New keys" = "Arrows or WASD move, Space or J whips, Ctrl or K jumps. Pad A whips and B jumps."
-Controls = "Click SCORE or press F1 for controls"
-"Crystal after a boss" = "A beaten boss always leaves its crystal. In the original it can be missing, and you are stuck"
-"Mummies after a restore" = "The Mummies have their full strength. In the original one hit can beat them after a restore"
+Pause = "P pauses and resumes the game."
+"Save anywhere" = "F8 saves and F9 loads, even after you have closed the game."
+"New keys" = "Arrows or WASD move, Space or J is the whip, Ctrl or K jumps. On a gamepad, A is the whip and B jumps."
+Controls = "F1 or a click on SCORE shows and hides the list of keys."
+"Crystal after a boss" = "A beaten boss always leaves its crystal. In the original it could be missing, and you were stuck."
+"Mummies after a restore" = "The Mummies keep their full strength after you load a save. In the original one hit could then beat them."

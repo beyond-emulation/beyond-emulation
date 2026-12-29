@@ -19,6 +19,8 @@ pub struct Recipe {
     #[serde(skip)]
     skip_click: bool,
     #[serde(skip)]
+    no_click: bool,
+    #[serde(skip)]
     skip_pause: bool,
     click: [usize; 2],
     game_click: Option<GameClick>,
@@ -35,6 +37,8 @@ pub struct Recipe {
     needs: Needs,
     #[serde(default, rename = "help")]
     _help: BTreeMap<String, String>,
+    #[serde(default, rename = "names")]
+    _names: BTreeMap<String, String>,
     #[serde(skip)]
     places: Vec<Place>,
 }
@@ -112,9 +116,14 @@ impl Recipe {
         if !missing.is_empty() {
             return Err(format!("Cannot run --check because install.toml lacks {missing}."));
         }
+        let no_click = recipe.get("click").and_then(|click| click.as_bool()) == Some(false);
+        if no_click {
+            recipe.insert("click".into(), vec![0, 0].into());
+        }
         let mut data: Self = recipe
             .try_into()
             .map_err(|e| format!("install.toml: {e}"))?;
+        data.no_click = no_click;
         if !without.is_empty() {
             if let Some(layer) = game.data("layer.toml")? {
                 for item in layer.get("change").and_then(|v| v.as_array()).into_iter().flatten() {
@@ -143,6 +152,7 @@ impl Recipe {
 #[derive(Default, Clone)]
 pub struct Panel {
     pub switches: Vec<(String, bool)>,
+    pub wishes: Vec<(String, bool)>,
     pub choices: Vec<crate::choices::Choice>,
     pub given: Vec<&'static str>,
     pub taken: Vec<&'static str>,
@@ -500,7 +510,8 @@ impl<'a> Trial<'a> {
         }
         if !d.skip_click {
             for fault in [true, false] {
-                q.extend([(100, Click(fault)), (300, Held(true, fault))]);
+                let opens = if d.no_click { Press(d.key.clone(), fault) } else { Click(fault) };
+                q.extend([(100, opens), (300, Held(true, fault))]);
             }
             for fault in [true, false] {
                 q.extend([(100, Press(d.key.clone(), fault)), (300, Held(false, fault))]);
@@ -576,7 +587,7 @@ impl<'a> Trial<'a> {
         Ok(p)
     }
 
-    pub fn turn(&mut self, window: &mut Window, ms: u64, panel: &Panel) -> ResultCode {
+    pub fn turn(&mut self, window: &mut Window, cfg: &Config, ms: u64, panel: &Panel) -> ResultCode {
         if self.closed {
             return Ok(());
         }
@@ -663,7 +674,7 @@ impl<'a> Trial<'a> {
                     self.picture(window, "click")?;
                 }
                 self.check(
-                    if held { "first click" } else { "first key" },
+                    if held && !d.unwrap().no_click { "first click" } else { "first key" },
                     fault,
                     panel.stands == held,
                     format!("world held {} at {} ms", panel.stands, panel.now),
@@ -736,14 +747,14 @@ impl<'a> Trial<'a> {
                 self.check(
                     "missing switch",
                     true,
-                    window.menu_count(&self.switches).0 == n,
+                    window.menu_count(&self.switches, cfg).0 == n,
                     format!("of {n}"),
                 );
                 window.remove_entry(true);
                 self.check(
                     "missing help",
                     true,
-                    window.menu_count(&self.switches).1 == n,
+                    window.menu_count(&self.switches, cfg).1 == n,
                     format!("of {n}"),
                 );
                 let needs = &d.unwrap().needs;
@@ -758,7 +769,7 @@ impl<'a> Trial<'a> {
             Step::Changed(i, fault) => {
                 let expected = clicked(&d.unwrap().needs, &self.switches, i);
                 let n = expected.len();
-                let counts = window.menu_count(&expected);
+                let counts = window.menu_count(&expected, cfg);
                 let mut told = turned(&self.switches, &panel.switches);
                 if expected != panel.switches {
                     told = format!("{told} instead of {}", turned(&self.switches, &expected));

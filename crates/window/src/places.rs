@@ -13,6 +13,7 @@ use windows_sys::Win32::System::SystemInformation::GetLocalTime;
 
 const FILE: &str = "places.toml";
 const MONTHS: [&str; 12] = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+const SMALL: [&str; 12] = ["a", "an", "and", "at", "by", "for", "from", "in", "of", "on", "the", "to"];
 const LOOK_MS: u64 = 1000;
 const SETTLED: u32 = 3;
 pub const BY_ITSELF: &str = "by itself";
@@ -36,7 +37,7 @@ pub struct Place {
 
 impl Place {
     pub fn label(&self) -> String {
-        format!("{}\t{}", self.here, self.when)
+        format!("{}\t{}", spoken(&self.here), date(&self.file).as_ref().unwrap_or(&self.when))
     }
 }
 
@@ -69,14 +70,16 @@ pub struct Watch {
     fresh: Option<(String, u32)>,
 }
 
-fn now() -> (String, String) {
+fn now() -> String {
     let mut t = Default::default();
     unsafe { GetLocalTime(&mut t) };
-    let month = MONTHS[usize::from(t.wMonth).clamp(1, 12) - 1];
-    (
-        format!("{} {month} {:02}:{:02}", t.wDay, t.wHour, t.wMinute),
-        format!("place-{:04}{:02}{:02}-{:02}{:02}{:02}-{:03}", t.wYear, t.wMonth, t.wDay, t.wHour, t.wMinute, t.wSecond, t.wMilliseconds),
-    )
+    format!("place-{:04}{:02}{:02}-{:02}{:02}{:02}-{:03}", t.wYear, t.wMonth, t.wDay, t.wHour, t.wMinute, t.wSecond, t.wMilliseconds)
+}
+
+fn date(file: &str) -> Option<String> {
+    let part = |at: usize| file.get(at..at + 2)?.parse::<usize>().ok();
+    let (month, day, hour, minute) = (MONTHS.get(part(10)?.checked_sub(1)?)?, part(12)?, part(15)?, part(17)?);
+    Some(format!("{month} {day}, {}:{minute:02} {}", (hour + 11) % 12 + 1, if hour < 12 { "AM" } else { "PM" }))
 }
 
 fn spoken(text: &str) -> String {
@@ -86,7 +89,14 @@ fn spoken(text: &str) -> String {
         out.push(if first { ch } else { ch.to_ascii_lowercase() });
         first = !ch.is_alphanumeric() && ch != '\'';
     }
-    out
+    let mut words: Vec<_> = out.split(' ').map(str::to_string).collect();
+    for at in 1..words.len() - 1 {
+        let low = words[at].to_lowercase();
+        if SMALL.contains(&low.as_str()) && words[at - 1].ends_with(char::is_alphanumeric) {
+            words[at] = low;
+        }
+    }
+    words.join(" ")
 }
 
 pub fn write(path: &Path, data: &[u8]) -> ResultCode {
@@ -132,7 +142,7 @@ impl Places {
     pub fn settle(&self) {
         let writer = self.state.lock().unwrap().writer.take();
         if let Some(Err(why)) = writer.and_then(|writer| writer.join().ok()) {
-            self.tell(format!("This place could not be kept: {why}"));
+            self.tell(format!("Your game could not be saved: {why}"));
         }
     }
 
@@ -146,8 +156,9 @@ impl Places {
             if let Some((name, moment, signs)) = quick { signs.saved(game.keep(name, &moment)); }
             return Ok(());
         }
-        let here = self.here(s).map_or_else(|| "On the way".to_string(), |(here, _)| spoken(&here));
-        let (when, file) = now();
+        let here = self.here(s).map_or_else(|| "Saved game".to_string(), |(here, _)| here);
+        let file = now();
+        let when = date(&file).unwrap_or_default();
         let mut paths = vec![game.moment_file(&file)];
         paths.extend(quick.as_ref().map(|(name, ..)| game.moment_file(name)));
         let signs = quick.as_ref().map(|(.., signs)| signs.clone());

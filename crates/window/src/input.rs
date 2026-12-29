@@ -8,11 +8,24 @@ pub enum Input {
     Move(i32, i32, i32, i32),
     Aim(i32, i32),
     Click(i32, i32, usize, bool),
+    Wake(i32, i32, usize),
+    Here,
     Toggle(String),
     Choose(usize, usize),
     Stick(&'static str, i32),
     Game(crate::cheats::Action),
     Blur,
+}
+
+impl Input {
+    pub fn shows_him(&self) -> bool {
+        match self {
+            Input::Click(.., down) => *down,
+            Input::Stick(_, value) => value.abs() >= FULL / 2,
+            Input::Wake(..) | Input::Here => true,
+            _ => false,
+        }
+    }
 }
 
 const SCANS: &str = "- escape 1 2 3 4 5 6 7 8 9 0 minus equals backspace tab

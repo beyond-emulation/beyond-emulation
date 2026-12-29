@@ -24,6 +24,8 @@ python make.py flames --copy "D:\old games\flames"
 
 The first game takes longest, because the core is built once. `python make.py` without a game shows what is there and what is missing.
 
+The window that opens beside the game, your own manual in it and the box linked to your AI: [COMPANION.md](COMPANION.md).
+
 ## Step by step
 
 | Step | Command | Makes |

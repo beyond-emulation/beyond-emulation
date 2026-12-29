@@ -9,8 +9,8 @@ position = ["BREACH2+30698"]
 min_height = 12
 letters = [[11,61,236,9],[11,71,236,9],[11,81,236,9],[312,62,162,9]]
 [help]
-"Save anywhere" = "Save with F8 and load with F9, including after closing. The Game menu shares this slot."
-"New keys" = "During missions hold Shift or LB with arrows, WASD or the pad to face and walk. Tab or Back plots a path. Enter or Start follows it. Space or A fires, E or B takes, F or X arms, U or Y uses, Q or RB selects the next marine. 1 drops, 2 uses a shaft and 3 scales."
-"Squad health" = "See every marine and health percentage to the right during a mission."
-Pause = "F5 pauses and resumes."
-Controls = "F4 shows controls. Click the Help label on the deployment screen for the same list."
+"Save anywhere" = "F8 saves and F9 loads, even after you have closed the game. The Game menu uses the same save."
+"New keys" = "In a mission: Shift (pad: LB) with arrows or WASD turns and walks. Tab (Back) plots a path, Enter (Start) follows it. Space (A) fires, E (B) takes, F (X) arms, U (Y) uses, Q (RB) picks the next marine. 1 drops, 2 uses a shaft, 3 scales."
+"Squad health" = "A panel on the right with every marine's name and health during a mission."
+Pause = "F5 pauses and resumes the game."
+Controls = "F4 shows and hides the list of keys. Clicking Help on the deployment screen does the same."

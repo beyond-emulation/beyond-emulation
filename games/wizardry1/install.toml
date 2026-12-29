@@ -1,5 +1,5 @@
 withhold = ["seven"]
 
 [help]
-KANDI = "The priest spell KANDI finds a lost companion. Switched off, camp answers WHAT ? as the original PC game does."
-"Raising the dead" = "DI or KADORTO on a companion of vitality 3 ends as LOST, as the game means it. Switched off, the list says **ERR* as the original PC game does."
+KANDI = "The priest spell KANDI finds a lost companion. With this off, camp answers WHAT ? as in the original PC game."
+"Raising the dead" = "A companion with vitality 3 who is raised with DI or KADORTO is LOST, as the game intends. With this off, the list shows **ERR* as in the original PC game."

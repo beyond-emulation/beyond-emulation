@@ -264,13 +264,18 @@ impl Game {
     }
 
     pub fn load_with(&self, moment: &Moment, with: &With) -> Result<Session, String> {
+        let (session, unread) = self.load_what_fits(moment, with)?;
+        unread.into_iter().next().map_or(Ok(session), Err)
+    }
+
+    pub fn load_what_fits(&self, moment: &Moment, with: &With) -> Result<(Session, Vec<String>), String> {
         let origin = &moment.origin;
         if origin.game != self.name {
             return Err(format!("the moment belongs to {}, not to {}", origin.game, self.name));
         }
         let mut session = self.session(&self.disk_of(origin)?, origin.clone(), with)?;
-        session.load(moment)?;
-        Ok(session)
+        let unread = session.load_what_fits(moment)?;
+        Ok((session, unread))
     }
 
     fn disk_of(&self, origin: &Origin) -> Result<Vec<u8>, String> {

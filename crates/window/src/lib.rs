@@ -43,6 +43,9 @@ const CONTINUE: &str = "continue";
 const QUICK: &str = "quick";
 const LEFT: &str = "disk.left";
 const AFTER_MS: u64 = 100;
+const AHEAD_MS: u64 = 800;
+const PATIENCE: Duration = Duration::from_millis(1000);
+const AGREED: Duration = Duration::from_millis(1000);
 const SOUND: &str = "sound";
 const SOUND_AGAIN: &str = "sound-again";
 
@@ -68,6 +71,8 @@ struct Settings {
     changes: BTreeMap<String, bool>,
     #[serde(default)]
     choices: choices::Chosen,
+    #[serde(default)]
+    line: bool,
 }
 
 #[derive(Deserialize)]
@@ -78,6 +83,8 @@ struct Start {
     keys: String,
     #[serde(default)]
     page: bool,
+    #[serde(default)]
+    first: bool,
 }
 
 #[derive(Deserialize)]
@@ -115,17 +122,23 @@ struct Config {
     #[serde(default)]
     away: Option<String>,
     #[serde(default)]
+    line: bool,
+    #[serde(default)]
     pages: Option<String>,
     #[serde(default)]
     manual: Option<manual::Manual>,
     #[serde(default)]
     about: Vec<String>,
     #[serde(skip)]
+    guide: plus::Guide,
+    #[serde(skip)]
     places: places::Places,
     #[serde(skip)]
     signs: view::Signs,
     #[serde(skip)]
     help: BTreeMap<String, String>,
+    #[serde(skip)]
+    names: BTreeMap<String, String>,
     #[serde(skip)]
     needs: links::Needs,
     #[serde(skip)]
@@ -162,7 +175,7 @@ impl Config {
                 cfg.buttons.retain(|b| !b.change.as_ref().is_some_and(|name| cfg.without.contains(name)));
                 cfg.commands.retain(|[name, ..]| !cfg.without.contains(name));
             }
-            for (name, to) in [("help", &mut cfg.help), ("needs", &mut cfg.needs)] {
+            for (name, to) in [("help", &mut cfg.help), ("names", &mut cfg.names), ("needs", &mut cfg.needs)] {
                 if let Some(table) = install.get(name) {
                     *to = table.clone().try_into().map_err(|e| format!("install.toml: {e}"))?;
                 }
@@ -171,9 +184,7 @@ impl Config {
         for start in cfg.start.iter().filter(|start| !start.keys.is_empty()) {
             Script::new(&start.keys).map_err(|e| format!("window.toml, {}: {e}", start.label))?;
         }
-        if let Some(manual) = &mut cfg.manual {
-            manual.find(game);
-        }
+        cfg.guide = plus::Guide::of(game, cfg.manual.as_ref());
         for b in &cfg.buttons {
             if machine::key_number(&b.key).is_none() || b.rect[2] <= 0 || b.rect[3] <= 0 {
                 return Err(format!("invalid window button {}", b.key));
@@ -197,6 +208,10 @@ impl Config {
         Ok(())
     }
 
+    fn opening(&self) -> Option<&Start> {
+        self.start.iter().find(|start| start.first && !start.keys.is_empty())
+    }
+
     fn choices(&self, s: &Session) -> Vec<choices::Choice> {
         let mut list = s.choices();
         list.retain(|(name, ..)| !self.without.contains(name));
@@ -204,10 +219,18 @@ impl Config {
     }
 
     fn rest(&self, s: &mut Session) -> ResultCode {
+        self.look_ahead(s)?;
         match &self.away {
             Some(away) if self.stage.is_none() => s.choose(away, 2),
             _ => Ok(()),
         }
+    }
+
+    fn look_ahead(&self, s: &mut Session) -> ResultCode {
+        if self.away.is_some() && self.stage.is_none() {
+            s.look_ahead(AHEAD_MS, PATIENCE)?;
+        }
+        Ok(())
     }
 
     fn smooth(&self) -> bool {
@@ -272,17 +295,23 @@ fn resume(game: &Game, cfg: &Config, refused: &mut Vec<(PathBuf, String)>) -> Op
             if let Some((_, why)) = foreign.iter().find(|(origin, _)| origin.differs(&moment.origin).is_none()) {
                 return Err(why.clone());
             }
-            let opened = game.load(&moment);
+            let opened = game.load_what_fits(&moment, &With::default());
             foreign.extend(opened.as_ref().err().filter(|why| why.contains("saved with")).map(|why| (moment.origin, why.clone())));
-            let mut s = opened?;
-            cfg.disable_omitted(&mut s)?;
+            let (mut s, unread) = opened?;
+            unread.iter().for_each(|why| eprintln!("{file}: {why}"));
+            choices::His::kept(&cfg.settings).stand(cfg, &mut s)?;
             s.blur();
             cfg.rest(&mut s)?;
             Ok(s)
         });
         match opened {
             Ok(session) => return Some(session),
-            Err(why) if file != QUICK => refused.push((game.moment_file(file), why)),
+            Err(why) if file != QUICK => {
+                refused.push((game.moment_file(file), why));
+                if cfg.again {
+                    return None;
+                }
+            }
             Err(_) => {}
         }
     }
@@ -313,10 +342,13 @@ fn start(game: &Game, cfg: &Config, test: bool, shared: &Shared, restart: Option
             }
         }
     }
-    if let Some((_, why)) = refused.first().filter(|_| test || cfg.stage.is_some()) {
+    if let Some((_, why)) = refused.first().filter(|_| test || cfg.again || cfg.stage.is_some()) {
         return Err(why.clone());
     }
     let s = found.map_or_else(|| begin(game, cfg, test, shared, restart, keys, None), Ok)?;
+    if cfg.line {
+        layer::aside(&s);
+    }
     put_aside(game, cfg, &refused);
     Ok(s)
 }
@@ -377,24 +409,26 @@ fn begin(
 }
 
 fn go_back(cfg: &Config, game: &Game, s: &mut Session, name: &str) -> Result<ResultCode, String> {
-    let here = s.save()?;
+    let (here, his) = (s.save()?, choices::His::now(cfg, s));
     let went = game.moment(name).and_then(|moment| {
         if s.origin().differs(&moment.origin).is_none() {
-            return s.load(&moment);
+            return s.load_what_fits(&moment);
         }
         s.machine.park()?;
-        *s = game.load(&moment)?;
-        Ok(())
+        let (fresh, unread) = game.load_what_fits(&moment, &With::default())?;
+        *s = fresh;
+        Ok(unread)
     });
+    went.iter().flatten().for_each(|why| eprintln!("{name}: {why}"));
     if let Err(why) = &went {
         s.machine.wake()?;
         s.load(&here)?;
         game::write(&game.out.join("error.txt"), format!("{name}: {why}").as_bytes())?;
     }
-    cfg.disable_omitted(s)?;
+    his.stand(cfg, s)?;
     s.blur();
     cfg.places.moved();
-    Ok(went)
+    Ok(went.map(drop))
 }
 
 fn requested(game: &Game, s: &mut Session, speed: &mut f32, cfg: &Config) -> Result<bool, String> {
@@ -414,12 +448,11 @@ fn requested(game: &Game, s: &mut Session, speed: &mut f32, cfg: &Config) -> Res
                     cfg.signs.nothing();
                     continue;
                 }
-                let (before, kept) = (s.now(), choices::chosen(&cfg.choices(s)));
+                let before = s.now();
                 let went = go_back(cfg, game, s, &name)?;
                 if went.is_ok() {
                     *speed = 1.0;
                     if let Some(q) = quick { q.observe(game, s, &name, Some(before))?; }
-                    choices::settle(cfg, s, &kept, &audit::Panel::default())?;
                 }
                 cfg.signs.loaded(s, went);
             }
@@ -448,6 +481,9 @@ impl Driver {
         self.pending.extend(input.try_iter().take(256));
         let mut pressed = NO_KEYS;
         while let Some(event) = self.pending.pop_front() {
+            if let Some(away) = cfg.away.as_ref().filter(|_| event.shows_him()) {
+                s.choose(away, 3)?;
+            }
             match event {
                 Input::Key(key, down, repeat, pad) => {
                     if !down && pressed[key] != 0 {
@@ -491,9 +527,15 @@ impl Driver {
                     }
                     s.click(x, y, button, down);
                 }
+                Input::Wake(x, y, button) if layer::held(s).menu => [true, false].into_iter().for_each(|down| {
+                    s.click(x, y, button, down);
+                }),
+                Input::Wake(..) | Input::Here => {}
                 Input::Toggle(name) => {
                     if cfg.without.contains(&name) { continue; }
+                    let ahead = s.has_looked_ahead();
                     links::turn(s, &cfg.needs, &name)?;
+                    if ahead && !s.has_looked_ahead() { cfg.look_ahead(s)?; }
                     shared.panel.lock().unwrap().switches = cfg.changes(&s);
                 }
                 Input::Choose(change, which) => choices::choose(cfg, s, change, which)?,
@@ -522,14 +564,16 @@ fn machine(
     input: Receiver<Input>,
     pad: &Pad,
 ) -> Result<(Vec<Instant>, usize), String> {
-    let mut s = start(game, cfg, seconds.is_some(), shared, None, &cfg.intro)?;
+    let first = cfg.opening().filter(|_| seconds.is_none() && cfg.stage.is_none());
+    let mut s = start(game, cfg, seconds.is_some(), shared, None, first.map_or(&cfg.intro, |start| &start.keys))?;
     if seconds.is_none() {
-        for (name, _) in cfg.changes(&s) {
-            if let Some(on) = cfg.settings.changes.get(&name) {
+        for (name, now) in s.wishes(cfg.changes(&s)) {
+            if let Some(on) = cfg.settings.changes.get(&name).filter(|on| **on != now) {
                 s.switch(&name, *on)?;
             }
         }
-        shared.panel.lock().unwrap().switches = cfg.changes(&s);
+        let mut panel = shared.panel.lock().unwrap();
+        (panel.switches, panel.wishes) = (cfg.changes(&s), s.wishes(cfg.changes(&s)));
     }
     let again = cfg.is_stage("again");
     if again {
@@ -552,12 +596,13 @@ fn machine(
     let mut busy = Busy::new(seconds.is_some(), &GAMES);
     sound::priority();
     let mut driver = Driver::default();
-    let early = |event: &Input| matches!(event, Input::Key(..) | Input::Click(..) | Input::Move(..) | Input::Aim(..));
+    let early = |event: &Input| matches!(event, Input::Key(..) | Input::Click(..) | Input::Wake(..) | Input::Here | Input::Move(..) | Input::Aim(..));
     driver.pending.extend(input.try_iter().filter(|event| !early(event)));
     let (mut frame, mut easel) = (Frame::default(), Easel::default());
     let mut last_draw = Instant::now();
     let (mut ms, mut speed) = (0u64, 1.0);
     let mut watch = places::Watch::default();
+    let mut unmet = Vec::new();
     let mut gone = false;
     'run: while !shared.quit.load(Ordering::Acquire) && !sound.ended() {
         let mut advanced = false;
@@ -578,9 +623,14 @@ fn machine(
             if seconds.is_none() {
                 watch.turn(game, cfg, &mut s)?;
                 cfg.signs.look(&s);
+                cfg.guide.look(&mut s);
                 if let Ok(mut panel) = shared.panel.try_lock() {
-                    panel.switches = cfg.changes(&s);
+                    (panel.switches, panel.wishes) = (cfg.changes(&s), s.wishes(cfg.changes(&s)));
                     panel.choices = cfg.choices(&s);
+                }
+                if unmet != s.unmet() {
+                    unmet = s.unmet().to_vec();
+                    unmet.iter().for_each(|one| eprintln!("{} stays {} in this place: {}", one.name, if one.wish { "off" } else { "on" }, one.why));
                 }
                 shared.aims.store(s.wants_mouse(), Ordering::Relaxed);
             }
@@ -642,7 +692,7 @@ fn machine(
         cfg.places.settle();
         cfg.keep(game, CONTINUE, &s)?;
         let mut panel = shared.panel.lock().unwrap();
-        panel.switches = cfg.changes(&s);
+        (panel.switches, panel.wishes) = (cfg.changes(&s), s.wishes(cfg.changes(&s)));
         panel.choices = cfg.choices(&s);
     } else {
         println!("{ms} ms of session frames, {} ms of game time", s.now());
@@ -657,12 +707,28 @@ fn machine(
     Ok((driver.keyboard, driver.pads))
 }
 
+fn keep_settings(game: &Game, window: &Window, panel: &audit::Panel) -> ResultCode {
+    let settings = Settings {
+        placement: Some(window.placement()?),
+        fullscreen: window.fullscreen,
+        changes: panel.wishes.iter().cloned().collect(),
+        choices: choices::chosen(&panel.choices),
+        line: window.has_strip(),
+    };
+    let text = toml::to_string(&settings).map_err(|e| e.to_string())?;
+    places::write(&game.out.join("settings.toml"), text.as_bytes())
+}
+
 fn run(game: &Game, cfg: &Config, seconds: Option<usize>) -> ResultCode {
+    let mut window = Window::open(cfg, seconds.is_none())?;
+    view::priority();
+    run_in(&mut window, game, cfg, seconds)
+}
+
+fn run_in(mut window: &mut Window, game: &Game, cfg: &Config, seconds: Option<usize>) -> ResultCode {
     let _timer = sound::Timer::start()?;
     let pad = Pad::new(&cfg.pad)?;
     let mut player = seconds.map(|_| Player::new(cfg)).transpose()?;
-    let mut window = Window::open(cfg, seconds.is_none())?;
-    view::priority();
     let shared = Shared {
         screen: Screen::new(window.size()),
         progress: Mutex::new(None),
@@ -683,6 +749,7 @@ fn run(game: &Game, cfg: &Config, seconds: Option<usize>) -> ResultCode {
     let mut late = Clock::new("from the game to the window", seconds.is_some());
     let mut last_shown: Option<Instant> = None;
     let mut poll = Instant::now();
+    let (mut told, mut told_at) = (audit::Panel::default(), None);
     thread::scope(|scope| {
         let worker = scope.spawn(|| machine(game, cfg, seconds, &shared, receiver, &pad));
         let ui = ending::caught(|| {
@@ -698,15 +765,21 @@ fn run(game: &Game, cfg: &Config, seconds: Option<usize>) -> ResultCode {
                 }
                 if seconds.is_none() {
                     let panel = shared.panel.lock().unwrap();
-                    let (switches, choices) = (panel.switches.clone(), panel.choices.clone());
+                    let (switches, wishes, choices) = (panel.switches.clone(), panel.wishes.clone(), panel.choices.clone());
                     drop(panel);
                     window.set_menu(&switches, cfg)?;
-                    window.set_choices(&choices, &mut choices_shown)?;
+                    window.set_choices(&choices, cfg, &mut choices_shown)?;
+                    if told.wishes != wishes || told.choices != choices {
+                        (told.wishes, told.choices, told_at) = (wishes, choices, Some(Instant::now()));
+                    }
+                    if cfg.stage.is_none() && told_at.take_if(|at| at.elapsed() >= AGREED).is_some() {
+                        if let Err(why) = keep_settings(game, &window, &told) { eprintln!("{why}"); }
+                    }
                     window.hold(shared.aims.load(Ordering::Relaxed));
                     let news = cfg.places.news.lock().unwrap().take();
                     if let Some(news) = news { window.tell(&news); }
-                    window.sign(&cfg.signs);
                 }
+                window.sign(&cfg.signs);
                 let size = window.size();
                 let (is_new, now) = shared.screen.take(size, &mut shown);
                 if size.0 == 0 || size.1 == 0 {
@@ -735,7 +808,7 @@ fn run(game: &Game, cfg: &Config, seconds: Option<usize>) -> ResultCode {
                 if let Some(trial) = trial.as_mut().filter(|_| now != last) {
                     let panel = shared.panel.lock().unwrap().clone();
                     window.set_menu(&panel.switches, cfg)?;
-                    trial.turn(&mut window, now, &panel)?;
+                    trial.turn(&mut window, cfg, now, &panel)?;
                 }
                 last = now;
                 if !is_new {
@@ -755,15 +828,7 @@ fn run(game: &Game, cfg: &Config, seconds: Option<usize>) -> ResultCode {
             println!("dots of the window that differ from the picture shrunk anew: {unlike}");
             player.report(frames, shots, received)?;
         } else {
-            let panel = shared.panel.lock().unwrap();
-            let settings = Settings {
-                placement: Some(window.placement()?),
-                fullscreen: window.fullscreen,
-                changes: panel.switches.iter().cloned().collect(),
-                choices: choices::chosen(&panel.choices),
-            };
-            let text = toml::to_string(&settings).map_err(|e| e.to_string())?;
-            places::write(&game.out.join("settings.toml"), text.as_bytes())?;
+            keep_settings(game, &window, &shared.panel.lock().unwrap())?;
             if let Some(trial) = trial {
                 trial.finish()?;
             }
@@ -782,10 +847,7 @@ pub fn check_recipe(game: &Game) -> ResultCode {
     audit::Recipe::read(game).map(drop)
 }
 
-pub fn installed(game: &Game, stage: Option<&str>) -> ResultCode {
-    if stage.is_some() && !view::hidden() {
-        return Err("refusing to check the player outside a hidden desktop".into());
-    }
+fn settled(game: &Game) -> Result<Config, String> {
     let mut cfg = Config::read(game)?;
     let settings = game.out.join("settings.toml");
     if settings.exists() {
@@ -793,6 +855,18 @@ pub fn installed(game: &Game, stage: Option<&str>) -> ResultCode {
         cfg.settings = toml::from_str(&text).map_err(|e| format!("settings.toml: {e}"))?;
         cfg.fullscreen = cfg.settings.fullscreen;
     }
+    Ok(cfg)
+}
+
+pub fn installed(game: &Game, stage: Option<&str>) -> ResultCode {
+    if stage.is_some() && !view::hidden() {
+        return Err("refusing to check the player outside a hidden desktop".into());
+    }
+    let mut laid = plus::Change::at_start(&game.folder, &game.out);
+    let mut cfg = settled(game).or_else(|why| {
+        laid.take().ok_or(why.clone())?.back(&game.folder, &why);
+        settled(game)
+    })?;
     let (stage, seconds) = check::length(stage);
     cfg.stage = stage.map(String::from);
     if cfg.is_stage("menus") {
@@ -811,7 +885,8 @@ pub fn installed(game: &Game, stage: Option<&str>) -> ResultCode {
             cfg.pointer = cfg.again;
             return check::loaded(|| run(game, &cfg, Some(seconds)));
         }
-        None | Some("picture" | "again") => {}
+        None => return view::again::rounds(game, cfg, laid),
+        Some("picture" | "again") => {}
         Some(_) => return Err("unknown check stage".into()),
     }
     run(game, &cfg, None)

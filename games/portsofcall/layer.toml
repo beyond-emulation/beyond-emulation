@@ -5,6 +5,6 @@ change = [
     ">{named.company}", "USD {named.money}k", "",
     ">FLEET   {named.fleet}", "{named.ship}"]},
   {name="Pause", kind="help", key="f6", title="PAUSED", help="Pause or resume"},
-  {name="Save anywhere", kind="slots", save="f8", load="f9", slot="quick", help="Save / load"},
-  {name="New keys", kind="keys", when=["lastButton=4|28|65535","firstX=131|8|171","firstWidth=18|98|138"], tap=10, bindings=[["w","up"],["s","down"],["a","left"],["d","right"],["up","up"],["down","down"],["left","left"],["right","right"],["j","pageup"],["space","pageup"],["k","pagedown"],["leftctrl","pagedown"]], help="WASD / arrows   Space J ahead   Left Ctrl K astern"},
-  {name="Controls", kind="help", key="f4", title="CONTROLS", help="Help / back   Home centres helm"}]
+  {name="Save anywhere", kind="slots", save="f8", load="f9", slot="quick", help="Save game, load game"},
+  {name="New keys", kind="keys", when=["lastButton=4|28|65535","firstX=131|8|171","firstWidth=18|98|138"], tap=10, bindings=[["w","up"],["s","down"],["a","left"],["d","right"],["up","up"],["down","down"],["left","left"],["right","right"],["j","pageup"],["space","pageup"],["k","pagedown"],["leftctrl","pagedown"]], help="Arrows, WASD  Helm and engine\nSpace, J  Full ahead\nLeft Ctrl, K  Full astern\nHome  Center helm and engine\nRight Ctrl + arrows  Thruster"},
+  {name="Controls", kind="help", key="f4", title="CONTROLS", help="Show or hide the keys"}]

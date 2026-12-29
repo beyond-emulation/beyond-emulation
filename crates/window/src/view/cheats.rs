@@ -70,6 +70,14 @@ impl Menu {
 }
 
 impl Config {
+    pub fn called<'a>(&'a self, id: &'a str) -> &'a str {
+        self.names.get(id).map_or(id, String::as_str)
+    }
+
+    pub fn explained(&self, id: &str, text: &str) -> String {
+        format!("{}    {text}", self.called(id))
+    }
+
     pub fn changes(&self, s: &Session) -> Vec<(String, bool)> {
         let mut list = s.switches();
         list.retain(|(name, _)| !self.without.contains(name));
@@ -122,14 +130,14 @@ impl Config {
                 self.signs.loaded(s, went);
             }
             Action::Restart => {
-                let previous = s.switches();
+                let previous = s.wishes(s.switches());
                 s.machine.park()?;
                 *s = start(game, self, false, shared, Some(previous), &self.intro)?;
             }
             Action::Start(i) => {
                 let crate::Start { keys, page, .. } = self.start.get(i).ok_or("no such start")?;
                 self.places.keep(game, s, places::BY_ITSELF, None)?;
-                let previous = s.switches();
+                let previous = s.wishes(s.switches());
                 s.machine.park()?;
                 *s = start(game, self, false, shared, Some(previous), if keys.is_empty() { &self.intro } else { keys })?;
                 if let Some(pages) = self.pages.as_ref().filter(|_| *page) { s.choose(pages, 1)?; }
@@ -137,12 +145,8 @@ impl Config {
             Action::Place(file) => {
                 self.places.keep(game, s, places::BY_ITSELF, None)?;
                 self.places.settle();
-                let (kept, before) = (crate::choices::chosen(&self.choices(s)), self.changes(s));
                 let went = go_back(self, game, s, &file)?;
                 if went.is_ok() {
-                    let changed: Vec<_> = self.changes(s).into_iter().zip(before).filter(|(now, before)| now.0 == before.0 && now.1 != before.1).collect();
-                    for (_, (name, on)) in changed { s.switch(&name, on)?; }
-                    crate::choices::settle(self, s, &kept, &crate::audit::Panel::default())?;
                     self.rest(s)?;
                 }
                 if went.is_err() || self.away.is_none() { self.signs.loaded(s, went); }

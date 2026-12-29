@@ -181,6 +181,23 @@ fn played(s: &mut Session, script: &mut Script, to: &str) -> Result<Picture, Str
     Ok(s.dots())
 }
 
+fn rehearsed(s: &mut Session, keys: &str) -> Result<(Picture, u64), String> {
+    let (whole, after) = at_the_last_key(keys).unzip();
+    let mut script = Script::new(whole.as_deref().unwrap_or(keys))?;
+    played(s, &mut script, LAST_KEY)?;
+    let there = s.save()?;
+    let (end, until) = (played(s, &mut script, "")?, s.clock());
+    if let Some(after) = after {
+        s.load(&there)?;
+        let other = played(s, &mut Script::new(&after)?, "")?;
+        match told(&end, &other) {
+            Ok(()) => return Err("the picture at the end of the start is the same with its last key left out".into()),
+            Err(why) => println!("CAUGHT a start with its last key left out: {why}"),
+        }
+    }
+    Ok((end, until))
+}
+
 impl Start {
     pub fn rehearse(game: &Game, s: &mut Session, cfg: &Config, seconds: usize) -> Result<Self, String> {
         if cfg.from.is_some() {
@@ -194,24 +211,17 @@ impl Start {
             s.load(&here)?;
             return Ok(Self { script: Script::default(), end, over: None });
         }
-        let (whole, after) = at_the_last_key(&cfg.intro).unzip();
-        let mut script = Script::new(whole.as_deref().unwrap_or(&cfg.intro))?;
-        played(s, &mut script, LAST_KEY)?;
-        let there = s.save()?;
-        let end = played(s, &mut script, "")?;
-        let lasts = s.clock() - from;
+        let (end, until) = rehearsed(s, &cfg.intro)?;
+        let lasts = until - from;
         if lasts + 1000 > seconds as u64 * 1000 {
             return Err(format!("the start alone takes {:.1} s, the check needs more than {seconds} s", lasts as f32 / 1000.0));
         }
-        if let Some(after) = after {
-            s.load(&there)?;
-            let other = played(s, &mut Script::new(&after)?, "")?;
-            match told(&end, &other) {
-                Ok(()) => return Err("the picture at the end of the start is the same with its last key left out".into()),
-                Err(why) => println!("CAUGHT a start with its last key left out: {why}"),
-            }
-        }
         s.load(&here)?;
+        if let Some(opening) = cfg.opening() {
+            rehearsed(s, &opening.keys)?;
+            println!("PASS a copy without a kept place opens at its picture: {}", opening.label);
+            s.load(&here)?;
+        }
         Ok(Self { script: Script::new(&cfg.intro)?, end, over: None })
     }
 

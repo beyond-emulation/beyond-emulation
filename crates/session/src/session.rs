@@ -14,6 +14,7 @@ use std::collections::HashMap;
 use std::ops::Range;
 use std::rc::Rc;
 use std::sync::Arc;
+use std::time::{Duration, Instant};
 
 const DOS: u8 = 0x21;
 const BIOS_KEYS: u8 = 0x16;
@@ -24,6 +25,15 @@ const READ_FILE: u8 = 0x3F;
 const OWN_HANDLER: [u8; 3] = [0xFB, 0xFE, 0x38];
 const OWN_WAYS_OUT: [u32; 2] = [5, 6];
 const MOST_RETURNS: usize = 16;
+const DEEP: usize = 512;
+const ONE_WORK: usize = 64;
+const NEAR_CALL: (usize, u8) = (3, 0xE8);
+const FAR_CALL: (usize, u8) = (5, 0x9A);
+const OF_FLAGS: (u16, u16) = (0x822A, 0x0202);
+const WORK_MS: u64 = 500;
+const TURNS: u64 = 30;
+const SLICE_MS: u64 = 200;
+const FINER: Duration = Duration::from_millis(150);
 const VIDEO_MEMORY: u32 = 0xA0000;
 const MOUSE_FIELD: (i32, i32) = (800, 600);
 const SCREEN_MODE: usize = 0x449;
@@ -111,6 +121,23 @@ pub struct Session {
     fold: Fold,
     hearing: Option<Box<Hearing>>,
     guard: Option<Guard>,
+    late: Vec<(String, bool)>,
+    unmet: Vec<Unmet>,
+    asked_at: u64,
+    ahead: bool,
+    quiet: Option<Quiet>,
+}
+
+#[derive(Clone, PartialEq, Debug)]
+pub struct Unmet {
+    pub name: String,
+    pub wish: bool,
+    pub why: String,
+}
+
+struct Quiet {
+    lookers: Vec<usize>,
+    until: u64,
 }
 
 struct Guard {
@@ -212,6 +239,11 @@ impl Session {
             fold: Fold::default(),
             hearing: None,
             guard: None,
+            late: Vec::new(),
+            unmet: Vec::new(),
+            asked_at: 0,
+            ahead: false,
+            quiet: None,
         }
     }
 
@@ -328,7 +360,19 @@ impl Session {
     }
 
     pub fn switches(&self) -> Vec<(String, bool)> {
-        self.slots.iter().map(|slot| (slot.name.clone(), slot.on)).collect()
+        let on = |slot: &Slot| self.late.iter().find(|late| late.0 == slot.name).map_or(slot.on, |late| late.1);
+        self.slots.iter().map(|slot| (slot.name.clone(), on(slot))).collect()
+    }
+
+    pub fn unmet(&self) -> &[Unmet] {
+        &self.unmet
+    }
+
+    pub fn wishes(&self, mut switches: Vec<(String, bool)>) -> Vec<(String, bool)> {
+        for (name, on) in &mut switches {
+            *on = self.unmet.iter().find(|unmet| unmet.name == *name).map_or(*on, |unmet| unmet.wish);
+        }
+        switches
     }
 
     pub fn told(&self) -> Vec<String> {
@@ -352,9 +396,12 @@ impl Session {
 
     pub fn switch(&mut self, name: &str, on: bool) -> Result<(), String> {
         let index = self.slot(name)?;
+        self.late.retain(|late| late.0 != name);
+        self.unmet.retain(|unmet| unmet.name != name);
         if self.slots[index].on == on {
             return Ok(());
         }
+        self.quiet.take_if(|quiet| quiet.lookers.contains(&index));
         let slot = &mut self.slots[index];
         (slot.on, slot.leaving) = (on, !on);
         if on {
@@ -366,6 +413,173 @@ impl Session {
         change.switched(&mut world, on);
         self.let_go(index);
         self.renew()
+    }
+
+    fn at_work(&mut self) -> Vec<usize> {
+        let regs = self.machine.registers();
+        let world = world!(self);
+        let (code, top) = (regs[CS] as u16, regs[SS] as usize * 16 + (regs[ESP] as usize & 0xFFFF));
+        let words: Vec<u16> = (0..DEEP).map(|word| top + word * 2).filter(|at| at + 2 <= world.ram.len()).map(|at| world.word(at)).collect();
+        let is_call = |at: usize, (back, call): (usize, u8)| at.checked_sub(back).and_then(|from| world.ram.get(from)) == Some(&call);
+        let near = words.iter().map(|&offset| linear(code, offset)).filter(|&at| is_call(at, NEAR_CALL));
+        let far = words.windows(2).map(|two| linear(two[1], two[0])).filter(|&at| is_call(at, FAR_CALL));
+        let broken_off = words.windows(3).filter(|three| three[2] & OF_FLAGS.0 == OF_FLAGS.1).map(|three| linear(three[1], three[0]));
+        [regs[LINEAR] as usize].into_iter().chain(near).chain(far).chain(broken_off).collect()
+    }
+
+    fn is_strange(&self, which: usize, written: &Written) -> bool {
+        let is_known = |number: &Number| (&number.old, &number.new) == (&written.old, &written.new) && self.parts.all(&number.place).any(|at| at == written.at);
+        !self.slots[which].change.numbers().iter().any(is_known)
+    }
+
+    fn waits_for_its_bytes(&self, which: usize) -> bool {
+        let ram = self.machine.memory(RAM);
+        let is_old = |number: &Number, at: usize| ram.get(at..at + number.old.len()) == Some(&number.old) && self.parts.is_intact(ram, at as u32, number.old.len());
+        self.slots[which].change.numbers().iter().any(|number| self.parts.all(&number.place).any(|at| is_old(number, at as usize)))
+    }
+
+    fn misfit(&self, which: usize) -> Option<Place> {
+        let (slot, ram) = (&self.slots[which], self.machine.memory(RAM));
+        let is_other = |number: &Number, at: usize| {
+            let there = ram.get(at..at + number.old.len());
+            there != Some(&number.old) && there != Some(&number.new) && self.parts.is_intact(ram, at as u32, number.old.len())
+        };
+        let numbers = if slot.written.is_empty() { slot.change.numbers() } else { Vec::new() };
+        let other = numbers.into_iter().find(|number| self.parts.all(&number.place).any(|at| is_other(number, at as usize)));
+        other.map(|number| number.place)
+    }
+
+    fn is_at_work(&self, which: usize, at_work: &[usize]) -> bool {
+        let numbers = self.slots[which].change.numbers();
+        let there = numbers.iter().flat_map(|number| self.parts.all(&number.place).map(|at| at as usize..at as usize + number.old.len()));
+        let mut all: Vec<Range<usize>> = there.chain(self.slots[which].written.iter().map(|written| written.at as usize..written.at as usize + written.new.len())).collect();
+        all.sort_by_key(|one| one.start);
+        all.dedup_by(|next, one| {
+            let is_one = next.start <= one.end + ONE_WORK;
+            if is_one { one.end = one.end.max(next.end) }
+            is_one
+        });
+        all.iter().any(|one| at_work.iter().any(|&at| one.start < at && at < one.end))
+    }
+
+    pub fn settle(&mut self, switches: &[(String, bool)]) -> Result<(), String> {
+        self.asked_at = self.now();
+        self.unmet.clear();
+        self.turn(switches)?;
+        self.look_around()
+    }
+
+    fn turn(&mut self, switches: &[(String, bool)]) -> Result<(), String> {
+        let wanted = |(which, slot): (usize, &Slot)| Some((which, slot.name.clone(), switches.iter().find(|one| one.0 == slot.name)?.1));
+        let wanted: Vec<(usize, String, bool)> = self.slots.iter().enumerate().filter_map(wanted).collect();
+        let mut at_work = self.at_work();
+        if self.now() >= self.asked_at + WORK_MS {
+            at_work.truncate(1);
+        }
+        self.late.clear();
+        for turn in [false, true] {
+            for (which, name, on) in wanted.iter().filter(|one| one.2 == turn) {
+                let which = *which;
+                let is_strange = self.slots[which].written.iter().any(|written| self.is_strange(which, written));
+                if self.slots[which].on == *on && !is_strange && !(*on && (self.waits_for_its_bytes(which) || self.misfit(which).is_some())) {
+                    continue;
+                }
+                if self.is_at_work(which, &at_work) {
+                    self.slots[which].on &= !on;
+                    self.late.push((name.clone(), *on));
+                    continue;
+                }
+                let (strange, known) = std::mem::take(&mut self.slots[which].written).into_iter().partition(|written| self.is_strange(which, written));
+                self.slots[which].written = known;
+                let strange: Vec<Written> = strange;
+                strange.into_iter().rev().for_each(|written| written.undo(&self.parts, &mut pen!(self, Some(which))));
+                let misfit = self.misfit(which).filter(|_| *on).map(|place| format!("other bytes lie at {place}"));
+                let Some(why) = misfit.or_else(|| self.switch(name, *on).err()) else { continue };
+                self.switch(name, !on)?;
+                self.unmet.push(Unmet { name: name.clone(), wish: *on, why });
+            }
+        }
+        self.renew()
+    }
+
+    fn is_quiet(&self, which: usize) -> bool {
+        self.quiet.as_ref().is_some_and(|quiet| quiet.lookers.contains(&which))
+    }
+
+    pub fn has_looked_ahead(&self) -> bool {
+        self.quiet.is_some()
+    }
+
+    fn lookers(&self) -> Option<(Vec<usize>, Place, Place)> {
+        let is_one = |&which: &usize| {
+            let change = &self.slots[which].change;
+            self.slots[which].on && change.numbers().is_empty() && !change.places().is_empty() && kept(&**change).is_empty()
+        };
+        let places = self.slots[(0..self.slots.len()).find(is_one)?].change.places();
+        let lookers = (0..self.slots.len()).filter(is_one).filter(|&which| self.slots[which].change.places() == places).collect();
+        Some((lookers, places.first()?.clone(), places.last()?.clone()))
+    }
+
+    fn look(&mut self, lookers: &[usize]) {
+        for &which in lookers {
+            let (change, mut world) = hand!(self, which);
+            change.tick(&mut world);
+        }
+    }
+
+    fn see(&mut self, lookers: &[usize], stations: [&Place; 3], most_ms: u64, patience: Duration) -> Result<bool, String> {
+        let start = self.clock();
+        let end = start + most_ms;
+        while self.clock() < start + TURNS {
+            self.live();
+            self.advance()?;
+        }
+        for station in stations {
+            loop {
+                self.live();
+                if self.clock() >= end {
+                    return Ok(false);
+                }
+                if self.run_to(station, SLICE_MS)? {
+                    break;
+                }
+            }
+        }
+        let begun = Instant::now();
+        let mut whole = None;
+        while begun.elapsed() < patience {
+            self.look(lookers);
+            if self.live().is_some() {
+                if self.finer() > 1 || whole.get_or_insert_with(Instant::now).elapsed() >= FINER {
+                    return Ok(true);
+                }
+            }
+            std::thread::sleep(Duration::from_millis(1));
+        }
+        Ok(false)
+    }
+
+    pub fn look_ahead(&mut self, most_ms: u64, patience: Duration) -> Result<bool, String> {
+        let Some((lookers, first, last)) = self.lookers().filter(|_| !self.mid_frame()) else { return Ok(false) };
+        self.look_around()?;
+        let (here, asks, late) = (self.save()?, std::mem::take(&mut self.asks), std::mem::take(&mut self.late));
+        for &which in &lookers {
+            self.slots[which].change.restore(&mut Take::new(&[]))?;
+        }
+        (self.ahead, self.quiet) = (true, None);
+        let seen = self.see(&lookers, [&first, &last, &first], most_ms, patience).unwrap_or(false);
+        self.ahead = false;
+        let until = self.now();
+        self.open(&here, &lookers)?;
+        (self.asks, self.late) = (asks, late);
+        if seen {
+            self.quiet = Some(Quiet { lookers, until });
+        } else {
+            for which in lookers {
+                self.slots[which].change.restore(&mut Take::new(&[]))?;
+            }
+        }
+        Ok(seen)
     }
 
     pub fn change<T: Change>(&self, name: &str) -> Option<&T> {
@@ -616,7 +830,7 @@ impl Session {
                 }
                 Target::Change(which, own) => {
                     let slot = &self.slots[which];
-                    if (slot.on || slot.leaving) && (regs[CS], regs[EIP]) == (first[CS], first[EIP]) {
+                    if (slot.on || slot.leaving) && !self.is_quiet(which) && (regs[CS], regs[EIP]) == (first[CS], first[EIP]) {
                         let (change, mut world) = hand!(self, which);
                         change.at(own, &mut world, &mut regs);
                         gone |= self.let_go(which);
@@ -748,14 +962,25 @@ impl Session {
         self.hearing.as_ref()?.who().scripts.get((event.script as usize).checked_sub(1)?)
     }
 
+    fn look_around(&mut self) -> Result<(), String> {
+        if self.parts.others_run(self.machine.ram()) || self.dirty || self.vectors() != self.vectors {
+            self.find_parts()?;
+        }
+        Ok(())
+    }
+
     pub fn begin(&mut self) -> Result<Step, String> {
         if self.phase != Step::Frame {
             return Err("the last frame is not at its end: go on first".to_string());
         }
-        if self.parts.others_run(self.machine.ram()) || self.dirty || self.vectors() != self.vectors {
-            self.find_parts()?;
+        self.look_around()?;
+        if !self.late.is_empty() {
+            let late = self.late.clone();
+            self.turn(&late)?;
         }
-        for which in self.those_on() {
+        let now = self.now();
+        self.quiet.take_if(|quiet| now >= quiet.until);
+        for which in self.those_on().into_iter().filter(|&which| !self.is_quiet(which)).collect::<Vec<_>>() {
             let (change, mut world) = hand!(self, which);
             change.tick(&mut world);
         }
@@ -764,7 +989,7 @@ impl Session {
                 self.machine.set_cycles(cycles);
             }
         }
-        self.standing = self.slots.iter().any(|slot| slot.on && slot.change.stands());
+        self.standing = !self.ahead && self.slots.iter().any(|slot| slot.on && slot.change.stands());
         if self.standing {
             self.stood += FRAME_MS;
             return Ok(Step::Frame);
@@ -1213,6 +1438,17 @@ impl Session {
     }
 
     pub fn load(&mut self, moment: &Moment) -> Result<(), String> {
+        self.load_what_fits(moment)?.into_iter().next().map_or(Ok(()), Err)
+    }
+
+    pub fn load_what_fits(&mut self, moment: &Moment) -> Result<Vec<String>, String> {
+        self.quiet = None;
+        self.late.clear();
+        self.unmet.clear();
+        self.open(moment, &[])
+    }
+
+    fn open(&mut self, moment: &Moment, lookers: &[usize]) -> Result<Vec<String>, String> {
         if let Some(how) = self.origin.differs(&moment.origin) {
             return Err(format!("the moment was saved {how}"));
         }
@@ -1251,22 +1487,29 @@ impl Session {
         };
         self.asks.clear();
         self.taken.clear();
-        for slot in &mut self.slots {
+        for (which, slot) in self.slots.iter_mut().enumerate() {
             slot.written.clear();
             slot.laid.clear();
             (slot.on, slot.leaving) = (slot.first.0, false);
+            if lookers.contains(&which) {
+                continue;
+            }
             slot.change.restore(&mut Take::new(&slot.first.1)).map_err(|why| format!("{} cannot go back to its first state: {why}", slot.name))?;
         }
         let (mut left, mut whose): (Vec<Written>, Vec<Option<usize>>) = Default::default();
+        let mut unread: Vec<(usize, String)> = Vec::new();
         for _ in 0..from.number()? {
             let (name, on, state) = (from.text()?, from.flag()?, from.bytes()?);
             let written: Vec<Written> = (0..from.number()?)
                 .map(|_| Ok(Written { at: from.small()?, old: from.bytes()?.to_vec(), new: from.bytes()?.to_vec() }))
                 .collect::<Result<_, String>>()?;
             whose.push(self.slots.iter().position(|slot| slot.name == name));
-            match self.slots.iter_mut().find(|slot| slot.name == name) {
-                Some(slot) => {
-                    slot.change.restore(&mut Take::new(state)).map_err(|why| format!("{name} cannot read its saved state: {why}"))?;
+            match self.slots.iter_mut().enumerate().find(|slot| slot.1.name == name) {
+                Some((which, slot)) => {
+                    if let Some(why) = (!lookers.contains(&which)).then(|| slot.change.restore(&mut Take::new(state)).err()).flatten() {
+                        slot.change.restore(&mut Take::new(&slot.first.1))?;
+                        unread.push((which, format!("{name} cannot read its saved state: {why}")));
+                    }
                     (slot.on, slot.written) = (on, written);
                 }
                 None => left.extend(written),
@@ -1281,22 +1524,30 @@ impl Session {
             self.readings = from.list()?.chunks_exact(3).map(|three| Reading { back: three[0] as u32, to: three[1] as u32, bytes: three[2] as u32 }).collect();
         }
         left.into_iter().for_each(|written| written.undo(&self.parts, &mut pen!(self, None)));
-        if !from.is_empty() {
-            self.load_own(&mut from, &whose)?;
+        let inside = if from.is_empty() { Vec::new() } else { self.load_own(&mut from, &whose)? };
+        if let Some((_, why)) = unread.iter().find(|one| inside.contains(&one.0)) {
+            return Err(why.clone());
         }
         if let Some(hearing) = &mut self.hearing {
             [Sign::Ms(self.machine.ms()), Sign::Frame(self.machine.frames()), Sign::Step(self.looks)].into_iter().for_each(|sign| hearing.sign(sign));
             hearing.find_pending(&self.machine.registers(), self.machine.ram(), &self.parts);
         }
         self.new_map()?;
-        self.set_stops()
+        self.set_stops()?;
+        for (which, _) in &unread {
+            let (name, on) = (self.slots[*which].name.clone(), self.slots[*which].on);
+            self.slots[*which].on = !on;
+            self.switch(&name, on)?;
+        }
+        Ok(unread.into_iter().map(|one| one.1).collect())
     }
 
-    fn load_own(&mut self, from: &mut Take, whose: &[Option<usize>]) -> Result<(), String> {
+    fn load_own(&mut self, from: &mut Take, whose: &[Option<usize>]) -> Result<Vec<usize>, String> {
         let odd = "what the changes of the moment hold does not fit";
-        let mut stay = Vec::new();
+        let (mut stay, mut at_work) = (Vec::new(), Vec::new());
         for (saved, here) in whose.iter().enumerate() {
             let [leaving, inside] = from.list()?.try_into().map_err(|_| odd)?;
+            at_work.extend(here.filter(|_| inside != 0));
             let laid = (0..from.number()?)
                 .map(|_| Ok(Laid { place: from.text()?.parse()?, at: from.small()?, was: from.bytes()?.to_vec() }))
                 .collect::<Result<Vec<_>, String>>()?;
@@ -1316,6 +1567,6 @@ impl Session {
             }
         }
         self.give_back(|whose| whose == Some(usize::MAX));
-        Ok(())
+        Ok(at_work)
     }
 }
