@@ -19,6 +19,10 @@ Left out: the DOS programs that DOSBox-X carries on its drive Z:, because some o
 
 The built core as a whole is under version 3 of the GNU General Public License, because parts of DOSBox-X are.
 
+## The next core: main-ai
+
+The same core carried over to DOSBox-X's branch `main-ai` is in [main-ai/](main-ai/README.md), with what has passed on it so far. `make.py` keeps building the core described here until every game has passed on the new one.
+
 ## Building it
 
 `make.py` in the folder above does this by itself. Alone:

@@ -73,6 +73,7 @@ Which copies are accepted: [docs/YOUR-COPY.md](docs/YOUR-COPY.md).
 ## How it works
 
 - **The core** is an emulator, DOSBox-X, changed so that our program can stop it at any instruction of the game, read and write its memory, and save the whole machine at any moment. It runs inside BizHawk's Waterbox, so the same start always gives the same result.
+  The same core on DOSBox-X's newer branch `main-ai` is in [core/main-ai](core/main-ai/README.md); the games move to it one by one as they pass their checks on it.
 - **The layer** acts at exact places in the original program while it runs. The game's files stay as they are. What it does for a game is written in a few small text files under `games/`.
 - **The tool**, `port`, is how a game gets there: it runs a game without a window, finds places and numbers in it, tries a change against the unchanged game and compares memory, picture and sound. Its commands: [docs/TOOL.md](docs/TOOL.md).
 - **The player**, `Play.exe`, is the window with the menus and the companion window beside it.

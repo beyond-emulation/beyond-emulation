@@ -1,0 +1,739 @@
+diff --git a/include/builtin.h b/include/builtin.h
+index e584c2f..f63f68c 100644
+--- a/include/builtin.h
++++ b/include/builtin.h
+@@ -1,84 +1,9 @@
+ 
+ #include "dos_inc.h"
+-#include "../src/builtin/zip.h"
+-#include "../src/builtin/eval.h"
+-#include "../src/builtin/cdplay.h"
+-#include "../src/builtin/dosmid.h"
+-#include "../src/builtin/mpxplay.h"
+-#include "../src/builtin/ne2000bin.h"
+-#include "../src/builtin/glide2x.h"
+-#include "../src/builtin/emsmagic.h"
+-#include "../src/builtin/shutdown.h"
+-#include "../src/builtin/textutil.h"
+-#include "../src/builtin/4DOS_img.h"
+-#include "../src/builtin/patchutil.h"
+ 
+-extern char i4dos_data[CONFIG_SIZE];
+ extern char config_data[CONFIG_SIZE];
+ extern char autoexec_data[AUTOEXEC_SIZE];
+ 
+-extern struct BuiltinFileBlob bfb_DSXMENU_EXE_PC;		// DSXMENU.EXE
+-extern struct BuiltinFileBlob bfb_DSXMENU_EXE_PC98;		// DSXMENU.EXE
+-
+-extern struct BuiltinFileBlob bfb_CWSDPMI_PC98_EXE;  // CWSDPMI.EXE (PC-98 version)
+-extern struct BuiltinFileBlob bfb_CWSDPMI_EXE;  // CWSDPMI.EXE
+-extern struct BuiltinFileBlob bfb_DOS32A_EXE;   // DOS32A.EXE
+-extern struct BuiltinFileBlob bfb_DOS4GW_EXE;   // DOS4GW.EXE
+-extern struct BuiltinFileBlob bfb_DOSIDLE_EXE;  // DOSIDLE.EXE
+-extern struct BuiltinFileBlob bfb_HEXMEM16_EXE; // HEXMEM16.EXE
+-extern struct BuiltinFileBlob bfb_HEXMEM32_EXE; // HEXMEM32.EXE
+-extern struct BuiltinFileBlob bfb_REPLACE_EXE;  // REPLACE.EXE (FreeDOS)
+-extern struct BuiltinFileBlob bfb_SORT_EXE;     // SORT.EXE (FreeDOS)
+-extern struct BuiltinFileBlob bfb_MOVE_EXE;     // MOVE.EXE (FreeDOS)
+-extern struct BuiltinFileBlob bfb_MEM_EXE;      // MEM.EXE (FreeDOS)
+-extern struct BuiltinFileBlob bfb_MEM_EXE_PC98; // MEM.EXE (FreeDOS) https://github.com/lpproj/mem.nec
+-extern struct BuiltinFileBlob bfb_FIND_EXE;	    // FIND.EXE (FreeDOS)
+-extern struct BuiltinFileBlob bfb_DEBUG_EXE;		// DEBUG.EXE (FreeDOS)
+-extern struct BuiltinFileBlob bfb_PRINT_COM;		// PRINT.COM (FreeDOS)
+-extern struct BuiltinFileBlob bfb_XCOPY_EXE;		// XCOPY.EXE (FreeDOS)
+-extern struct BuiltinFileBlob bfb_APPEND_EXE;		// APPEND.EXE (FreeDOS)
+-extern struct BuiltinFileBlob bfb_EDLIN_EXE;		// EDLIN.EXE (FreeDOS)
+-extern struct BuiltinFileBlob bfb_EDIT_COM;		// EDIT.COM
+-extern struct BuiltinFileBlob bfb_DEVICE_COM;		// DEVICE.COM
+-extern struct BuiltinFileBlob bfb_BUFFERS_COM;		// BUFFERS.COM
+-extern struct BuiltinFileBlob bfb_LASTDRIV_COM;		// LASTDRIV.COM
+-extern struct BuiltinFileBlob bfb_FILES_COM;		// FILES.COM
+-extern struct BuiltinFileBlob bfb_FCBS_COM;		// FCBS.COM
+-extern struct BuiltinFileBlob bfb_FC_EXE;		// FC.EXE (FreeDOS)
+-extern struct BuiltinFileBlob bfb_COMP_COM;		// COMP.COM (FreeDOS)
+-extern struct BuiltinFileBlob bfb_EVAL_EXE;		// EVAL.EXE
+-extern struct BuiltinFileBlob bfb_EVAL_HLP;		// EVAL.HLP
+-extern struct BuiltinFileBlob bfb_28_COM;		// 28.COM
+-extern struct BuiltinFileBlob bfb_28_COM_ega;	// 28.COM
+-extern struct BuiltinFileBlob bfb_25_COM;		// 25.COM
+-extern struct BuiltinFileBlob bfb_25_COM_ega;	// 25.COM
+-extern struct BuiltinFileBlob bfb_25_COM_other;	// 25.COM
+-extern struct BuiltinFileBlob bfb_50_COM;		// 50.COM
+-extern struct BuiltinFileBlob bfb_4DOS_COM;		// 4DOS.COM
+-extern struct BuiltinFileBlob bfb_4DOS_HLP;		// 4DOS.HLP
+-extern struct BuiltinFileBlob bfb_4HELP_EXE;	// 4HELP.EXE
+-extern struct BuiltinFileBlob bfb_BATCOMP_EXE;	// BATCOM.EXE
+-extern struct BuiltinFileBlob bfb_EXAMPLES_BTM;	// EXAMPLES.BTM
+-extern struct BuiltinFileBlob bfb_LICENSE_TXT;	// LICENSE.TXT
+-extern struct BuiltinFileBlob bfb_OPTION_EXE;	// OPTION.EXE
+-extern struct BuiltinFileBlob bfb_CDPLAY_EXE;	// CDPLAY.EXE
+-extern struct BuiltinFileBlob bfb_DOSMID_EXE;	// DOSMID.EXE
+-extern struct BuiltinFileBlob bfb_MPXPLAY_EXE;	// MPXPLAY.EXE
+-extern struct BuiltinFileBlob bfb_NE2000_COM;	// NE2000.COM
+-extern struct BuiltinFileBlob bfb_GLIDE2X_OVL;	// GLIDE2X.OVL
+-extern struct BuiltinFileBlob bfb_VGA_COM;	// VGA.COM
+-extern struct BuiltinFileBlob bfb_EGA_COM;	// EGA.COM
+-extern struct BuiltinFileBlob bfb_CLR_COM;	// CLR.COM
+-extern struct BuiltinFileBlob bfb_CGA_COM;	// CGA.COM
+-extern struct BuiltinFileBlob bfb_EMSMAGIC_COM;	// EMSMAGIC.COM
+-extern struct BuiltinFileBlob bfb_SHUTDOWN_COM;	// SHUTDOWN.COM
+-extern struct BuiltinFileBlob bfb_DISKCOPY_EXE;	// DISKCOPY.EXE (FreeDOS)
+-extern struct BuiltinFileBlob bfb_DEFRAG_EXE;	// DEFRAG.EXE (FreeDOS)
+-extern struct BuiltinFileBlob bfb_FDISK_EXE;	// FDISK.EXE (FreeDOS)
+-extern struct BuiltinFileBlob bfb_FORMAT_EXE;	// FORMAT.EXE (FreeDOS)
+-extern struct BuiltinFileBlob bfb_CHKDSK_EXE;	// CHKDSK.EXE (FreeDOS)
+-extern struct BuiltinFileBlob bfb_SYS_COM;	// SYS.COM (FreeDOS)
+-
+ extern struct BuiltinFileBlob bfb_EGA_CPX;
+ extern struct BuiltinFileBlob bfb_EGA2_CPX;
+ extern struct BuiltinFileBlob bfb_EGA3_CPX;
+diff --git a/include/jfont_empty.h b/include/jfont_empty.h
+new file mode 100644
+index 0000000..d80984d
+--- /dev/null
++++ b/include/jfont_empty.h
+@@ -0,0 +1,15 @@
++#include <stdint.h>
++
++static uint8_t dosv_font19_data[608];
++static uint8_t ax_font19_data[608];
++static uint8_t dosv_font16_data[512];
++static uint8_t dosv_font24_data[1536];
++static uint8_t double_frame_font_data[192];
++static uint8_t frame_font_data[1024];
++static uint8_t frame_font24_data[2304];
++uint8_t pc98_freecg_sbcs[4096];
++uint8_t JPNHN16X[4113];
++uint8_t JPNHN19X[4881];
++uint8_t JPNZN16X[262070];
++uint8_t JPNHN24X[12305];
++uint8_t SHMZN14X[192982];
+diff --git a/src/dos/dos.cpp b/src/dos/dos.cpp
+index baa89d3..d7066fd 100644
+--- a/src/dos/dos.cpp
++++ b/src/dos/dos.cpp
+@@ -180,7 +180,7 @@ int fat32setver=-1;
+ bool uselfn, winautorun=false;
+ extern int infix, log_dev_con;
+ extern bool int15_wait_force_unmask_irq, shellrun, logging_con, ctrlbrk;
+-extern bool winrun, startcmd, startwait, startquiet, starttranspath, i4dos;
++extern bool winrun, startcmd, startwait, startquiet, starttranspath;
+ extern bool startup_state_numlock, mountwarning, clipboard_dosapi, dos_utf8names;
+ std::string startincon;
+ 
+@@ -3000,7 +3000,7 @@ static Bitu DOS_21Handler(void) {
+                 static const char* msg = "Packed file is corrupt";
+                 packerr = reg_bx == 2 && towrite >= strlen(msg) && !memcmp(dos_copybuf, msg, strlen(msg));
+                 if(packerr) LOG_MSG("INT 21h WRITE warning: Detected 'Packed file is corrupt' message, try loadfix utility if your program fails to launch.");
+-                fWritten = (packerr && !(i4dos && !shellrun) && (!autofixwarn || (autofixwarn == 2 && infix == 0) || (autofixwarn == 1 && infix == 1)));
++                fWritten = (packerr && (!autofixwarn || (autofixwarn == 2 && infix == 0) || (autofixwarn == 1 && infix == 1)));
+                 if(!fWritten)
+                 {
+                     uint32_t handle = RealHandle(reg_bx);
+@@ -3602,7 +3602,7 @@ static Bitu DOS_21Handler(void) {
+ #endif
+                 {
+                     strcat(name1, "               ");									// Simply add 15 spaces
+-                    if (RunningProgram == "4DOS" || (reg_ip == 0xeb31 && (reg_sp == 0xc25e || reg_sp == 0xc26e))) {	// 4DOS expects it to be 0 terminated (not documented)
++                    if (reg_ip == 0xeb31 && (reg_sp == 0xc25e || reg_sp == 0xc26e)) {	// 4DOS expects it to be 0 terminated (not documented)
+                         name1[16] = 0;
+                         MEM_BlockWrite(SegPhys(ds)+reg_dx, name1, 17);
+                     } else {
+diff --git a/src/dos/dos_execute.cpp b/src/dos/dos_execute.cpp
+index 3bb3dc5..608922f 100644
+--- a/src/dos/dos_execute.cpp
++++ b/src/dos/dos_execute.cpp
+@@ -359,16 +359,13 @@ bool DOS_Execute(const char* name, PhysPt block_pt, uint16_t flags) {
+ 	bool iscom=false;
+ 	if (!DOS_OpenFile(name,OPEN_READ,&fhandle)) {
+ 		int16_t fLen = (int16_t)strlen(name);
+-		bool shellcom =(!strcasecmp(name+fLen-8, "4DOS.COM") && (fLen == 8 || *(name+fLen-9)=='\\')) || (!strcasecmp(name+fLen-11, "COMMAND.COM") && (fLen == 11 || *(name+fLen-12)=='\\')); // Trap 4DOS.COM and COMMAND.COM
+-		char z4dos[]="Z:\\4DOS\\4DOS.COM", zcmd[]="Z:\\COMMAND.COM";
+-		if (ZDRIVE_NUM!=25) {
+-			z4dos[0]='A'+ZDRIVE_NUM;
+-			zcmd[0]='A'+ZDRIVE_NUM;
+-		}
++		bool shellcom = !strcasecmp(name+fLen-11, "COMMAND.COM") && (fLen == 11 || *(name+fLen-12)=='\\'); // Trap COMMAND.COM
++		char zcmd[]="Z:\\COMMAND.COM";
++		if (ZDRIVE_NUM!=25) zcmd[0]='A'+ZDRIVE_NUM;
+ 		if (dos.errorcode == DOSERR_ACCESS_DENIED) {
+ 			return false;
+ 		}
+-		if (!shellcom || !DOS_OpenFile(!strcasecmp(name+fLen-8, "4DOS.COM")?z4dos:zcmd,OPEN_READ,&fhandle)) {
++		if (!shellcom || !DOS_OpenFile(zcmd,OPEN_READ,&fhandle)) {
+ 			DOS_SetError(DOSERR_FILE_NOT_FOUND);
+ 			return false;
+ 		}
+diff --git a/src/dos/dos_programs.cpp b/src/dos/dos_programs.cpp
+index b91fb45..2c79c75 100644
+--- a/src/dos/dos_programs.cpp
++++ b/src/dos/dos_programs.cpp
+@@ -1052,7 +1052,7 @@ void MenuBrowseProgramFile() {
+ 	static std::string psp_name;
+ 	psp_name = mcb.GetFileName();
+ 	if(!psp_name.empty()&&psp_name!="COMMAND") {
+-		drive_warn=psp_name!="4DOS"? MSG_Get("PROGRAM_PROGRAM_ALREADY"): MSG_Get("PROGRAM_PROGRAM_ALREADY");
++		drive_warn=MSG_Get("PROGRAM_PROGRAM_ALREADY");
+ 		systemmessagebox(MSG_Get("ERROR"),drive_warn.c_str(),"ok","error", 1);
+ 		return;
+ 	}
+@@ -10635,7 +10635,6 @@ static void FLAGSAVE_ProgramStart(Program** make)
+ 
+ void Add_VFiles(bool usecp) {
+ #if !defined(OSFREE)
+-	VFILE_Register("PATCHING", nullptr, 0, "/");
+ 	VFILE_Register("TEXTUTIL", nullptr, 0, "/");
+ #endif
+ 	VFILE_Register("SYSTEM", nullptr, 0, "/");
+@@ -10645,9 +10644,6 @@ void Add_VFiles(bool usecp) {
+ 	VFILE_Register("CPI", nullptr, 0, "/");
+ #endif
+ 	VFILE_Register("BIN", nullptr, 0, "/");
+-#if !defined(OSFREE)
+-	VFILE_Register("4DOS", nullptr, 0, "/");
+-#endif
+ 
+ #if !defined(OSFREE)
+ 	std::string dirname="drivez";
+@@ -10761,131 +10757,19 @@ void Add_VFiles(bool usecp) {
+ #endif
+ 
+ #if !defined(OSFREE)
+-	VFILE_RegisterBuiltinFileBlob(bfb_EDLIN_EXE, "/DOS/");
+-	VFILE_RegisterBuiltinFileBlob(bfb_DEBUG_EXE, "/DOS/");
+-	VFILE_RegisterBuiltinFileBlob(bfb_MOVE_EXE, "/DOS/");
+-	VFILE_RegisterBuiltinFileBlob(bfb_FIND_EXE, "/DOS/");
+-	VFILE_RegisterBuiltinFileBlob(bfb_FCBS_COM, "/DOS/");
+-	VFILE_RegisterBuiltinFileBlob(bfb_FILES_COM, "/DOS/");
+-	VFILE_RegisterBuiltinFileBlob(bfb_LASTDRIV_COM, "/DOS/");
+-	VFILE_RegisterBuiltinFileBlob(bfb_REPLACE_EXE, "/DOS/");
+-	VFILE_RegisterBuiltinFileBlob(bfb_SORT_EXE, "/DOS/");
+-	VFILE_RegisterBuiltinFileBlob(bfb_XCOPY_EXE, "/DOS/");
+-	VFILE_RegisterBuiltinFileBlob(bfb_APPEND_EXE, "/DOS/");
+-	VFILE_RegisterBuiltinFileBlob(bfb_DEVICE_COM, "/DOS/");
+-	VFILE_RegisterBuiltinFileBlob(bfb_BUFFERS_COM, "/DOS/");
+-	VFILE_RegisterBuiltinFileBlob(bfb_CHKDSK_EXE, "/DOS/");
+-	VFILE_RegisterBuiltinFileBlob(bfb_COMP_COM, "/DOS/");
+-	VFILE_RegisterBuiltinFileBlob(bfb_FC_EXE, "/DOS/");
+ # if C_IPX
+ 	if (addipx) PROGRAMS_MakeFile("IPXNET.COM",IPXNET_ProgramStart,"/SYSTEM/");
+ # endif
+-	if (addovl) VFILE_RegisterBuiltinFileBlob(bfb_GLIDE2X_OVL, "/SYSTEM/");
+ #endif
+ 
+-	if (addne2k) {
+-#if !defined(OSFREE)
+-		if (NE2K_HasDOSDriver()) VFILE_RegisterBuiltinFileBlob(bfb_NE2000_COM, "/SYSTEM/");
+-#endif
+ #if defined(C_SDL_NET) || defined(C_SDL2_NET)
+-		PROGRAMS_MakeFile("ETHNET.COM",ETHNET_ProgramStart,"/SYSTEM/");
+-#if !defined(OSFREE)
+-		if (NDIS_IsActive()) PROGRAMS_MakeFile("NETBIND.COM",NETBIND_ProgramStart,"/SYSTEM/");
++	if (addne2k) PROGRAMS_MakeFile("ETHNET.COM",ETHNET_ProgramStart,"/SYSTEM/");
++#if !defined(OSFREE)
++	if (addne2k && NDIS_IsActive()) PROGRAMS_MakeFile("NETBIND.COM",NETBIND_ProgramStart,"/SYSTEM/");
+ #endif
+-#endif
+-	}
+-
+-	/* These are IBM PC/XT/AT ONLY. They will not work in PC-98 mode. */
+-	if (!IS_PC98_ARCH) {
+-#if !defined(OSFREE)
+-		VFILE_RegisterBuiltinFileBlob(bfb_SYS_COM, "/DOS/"); /* may rely on INT 13h or IBM PC specific functions and layout */
+-		VFILE_RegisterBuiltinFileBlob(bfb_FORMAT_EXE, "/DOS/"); /* does not work in PC-98 mode */
+-		VFILE_RegisterBuiltinFileBlob(bfb_DEFRAG_EXE, "/DOS/"); /* relies on IBM PC CGA/EGA/VGA alphanumeric display memory */
+-		VFILE_RegisterBuiltinFileBlob(bfb_FDISK_EXE, "/BIN/"); /* relies on IBM PC INT 13h */
+-		VFILE_RegisterBuiltinFileBlob(bfb_HEXMEM16_EXE, "/DEBUG/");
+-		VFILE_RegisterBuiltinFileBlob(bfb_HEXMEM32_EXE, "/DEBUG/");
+-		VFILE_RegisterBuiltinFileBlob(bfb_DOSIDLE_EXE, "/BIN/");
+-		VFILE_RegisterBuiltinFileBlob(bfb_DOS32A_EXE, "/BIN/");
+-		VFILE_RegisterBuiltinFileBlob(bfb_DOS4GW_EXE, "/BIN/");
+-		VFILE_RegisterBuiltinFileBlob(bfb_CDPLAY_EXE, "/BIN/");
+-		VFILE_RegisterBuiltinFileBlob(bfb_CDPLAY_TXT, "/BIN/");
+-		VFILE_RegisterBuiltinFileBlob(bfb_CDPLAY_ZIP, "/BIN/");
+-		VFILE_RegisterBuiltinFileBlob(bfb_DOSMID_EXE, "/BIN/");
+-		VFILE_RegisterBuiltinFileBlob(bfb_MPXPLAY_EXE, "/BIN/");
+-		VFILE_RegisterBuiltinFileBlob(bfb_ZIP_EXE, "/BIN/");
+-		VFILE_RegisterBuiltinFileBlob(bfb_UNZIP_EXE, "/BIN/");
+-		VFILE_RegisterBuiltinFileBlob(bfb_EMSMAGIC_COM, "/BIN/");
+-		VFILE_RegisterBuiltinFileBlob(bfb_DISKCOPY_EXE, "/DOS/");
+-		VFILE_RegisterBuiltinFileBlob(bfb_CWSDPMI_EXE, "/BIN/");
+-		VFILE_RegisterBuiltinFileBlob(bfb_PRINT_COM, "/DOS/");
+-
+-		/* It appears the latest EDIT.COM requires a 386, and it does not bother
+-		 * to detect if the CPU is a 386. If you run this program for 286 and lower
+-		 * you get a crash. */
+-		if (CPU_ArchitectureType >= CPU_ARCHTYPE_386)
+-			VFILE_RegisterBuiltinFileBlob(bfb_EDIT_COM, "/DOS/");
+-
+-		VFILE_RegisterBuiltinFileBlob(bfb_LICENSE_TXT, "/4DOS/");
+-		VFILE_RegisterBuiltinFileBlob(bfb_EXAMPLES_BTM, "/4DOS/");
+-		VFILE_RegisterBuiltinFileBlob(bfb_BATCOMP_EXE, "/4DOS/");
+-		VFILE_RegisterBuiltinFileBlob(bfb_OPTION_EXE, "/4DOS/");
+-		VFILE_RegisterBuiltinFileBlob(bfb_4HELP_EXE, "/4DOS/");
+-		VFILE_RegisterBuiltinFileBlob(bfb_4DOS_HLP, "/4DOS/");
+-		VFILE_RegisterBuiltinFileBlob(bfb_4DOS_COM, "/4DOS/");
+-#endif
+-	}
+-#if !defined(OSFREE)
+-	if (prepared) VFILE_Register("4DOS.INI",(uint8_t *)i4dos_data,(uint32_t)strlen(i4dos_data), "/4DOS/");
+-#endif
+-
+-#if !defined(OSFREE)
+-	if (IS_VGA_ARCH) {
+-		VFILE_RegisterBuiltinFileBlob(bfb_VGA_COM, "/TEXTUTIL/");
+-		VFILE_RegisterBuiltinFileBlob(bfb_EGA_COM, "/TEXTUTIL/");
+-		VFILE_RegisterBuiltinFileBlob(bfb_CLR_COM, "/TEXTUTIL/");
+-		VFILE_RegisterBuiltinFileBlob(bfb_CGA_COM, "/TEXTUTIL/");
+-		VFILE_RegisterBuiltinFileBlob(bfb_50_COM, "/TEXTUTIL/");
+-		VFILE_RegisterBuiltinFileBlob(bfb_28_COM, "/TEXTUTIL/");
+-	} else if (IS_EGA_ARCH)
+-		VFILE_RegisterBuiltinFileBlob(bfb_28_COM_ega, "/TEXTUTIL/");
+ #endif
+ 
+ #if !defined(OSFREE)
+-	if (IS_VGA_ARCH)
+-		VFILE_RegisterBuiltinFileBlob(bfb_25_COM, "/TEXTUTIL/");
+-	else if (IS_EGA_ARCH)
+-		VFILE_RegisterBuiltinFileBlob(bfb_25_COM_ega, "/TEXTUTIL/");
+-	else if (!IS_PC98_ARCH)
+-		VFILE_RegisterBuiltinFileBlob(bfb_25_COM_other, "/TEXTUTIL/");
+-#endif
+-
+-#if !defined(OSFREE)
+-	/* MEM.COM is not compatible with PC-98 and/or 8086 emulation */
+-	if(!IS_PC98_ARCH && CPU_ArchitectureType >= CPU_ARCHTYPE_80186)
+-		VFILE_RegisterBuiltinFileBlob(bfb_MEM_EXE, "/DOS/");
+-	else if(IS_PC98_ARCH || CPU_ArchitectureType < CPU_ARCHTYPE_80186)
+-		VFILE_RegisterBuiltinFileBlob(bfb_MEM_EXE_PC98, "/DOS/");
+-#endif
+-
+-	/* DSXMENU.EXE */
+-	if(IS_PC98_ARCH) {
+-		VFILE_RegisterBuiltinFileBlob(bfb_DSXMENU_EXE_PC98, "/BIN/");
+-#if !defined(OSFREE)
+-		VFILE_RegisterBuiltinFileBlob(bfb_CWSDPMI_PC98_EXE, "/BIN/");
+-#endif
+-	}
+-	else {
+-		VFILE_RegisterBuiltinFileBlob(bfb_DSXMENU_EXE_PC, "/BIN/");
+-#if !defined(OSFREE)
+-		VFILE_RegisterBuiltinFileBlob(bfb_SHUTDOWN_COM, "/BIN/");
+-#endif
+-	}
+-
+-#if !defined(OSFREE)
+-	VFILE_RegisterBuiltinFileBlob(bfb_EVAL_EXE, "/BIN/");
+-	if(!IS_PC98_ARCH)
+-		VFILE_RegisterBuiltinFileBlob(bfb_EVAL_HLP, "/BIN/");
+-
+ 	VFILE_RegisterBuiltinFileBlob(bfb_EGA18_CPI, "/CPI/");
+ 	VFILE_RegisterBuiltinFileBlob(bfb_EGA17_CPX, "/CPI/");
+ 	VFILE_RegisterBuiltinFileBlob(bfb_EGA16_CPX, "/CPI/");
+@@ -10904,9 +10788,6 @@ void Add_VFiles(bool usecp) {
+ 	VFILE_RegisterBuiltinFileBlob(bfb_EGA3_CPX, "/CPI/");
+ 	VFILE_RegisterBuiltinFileBlob(bfb_EGA2_CPX, "/CPI/");
+ 	VFILE_RegisterBuiltinFileBlob(bfb_EGA_CPX, "/CPI/");
+-
+-	VFILE_RegisterBuiltinFileBlob(bfb_IPSMAKE_EXE, "/PATCHING/");
+-	VFILE_RegisterBuiltinFileBlob(bfb_IPSPATCH_EXE, "/PATCHING/");
+ #endif
+ }
+ 
+diff --git a/src/dosbox.cpp b/src/dosbox.cpp
+index 5481156..6211106 100644
+--- a/src/dosbox.cpp
++++ b/src/dosbox.cpp
+@@ -6548,11 +6548,6 @@ void DOSBOX_SetupConfigSections(void) {
+         "  nec_uPD765                   NEC uPD765 chipset\n"
+         "  none                         No chipset (For PC/XT mode)");
+ 
+-    /* 4DOS.INI options */
+-    secprop=control->AddSection_prop("4dos",&Null_Init,false);
+-    Pstring = secprop->Add_string("rem",Property::Changeable::OnlyAtStart,"This section is the 4DOS.INI file, if you use 4DOS as the command shell");
+-    Pstring->SetBasic(true);
+-
+     /* CONFIG.SYS options */
+     secprop=control->AddSection_prop("config",&Null_Init,false);
+ 
+@@ -6568,7 +6563,7 @@ void DOSBOX_SetupConfigSections(void) {
+     Pstring->Set_values(numopt);
+     Pstring->SetBasic(true);
+     Pstring = secprop->Add_string("shell",Property::Changeable::OnlyAtStart,"");
+-	Pstring->Set_help("Specifies the command shell (COMMAND.COM or 4DOS.COM).");
++	Pstring->Set_help("Specifies the command shell (COMMAND.COM).");
+     Pstring->SetBasic(true);
+     Pstring = secprop->Add_string("dos",Property::Changeable::OnlyAtStart,"high, umb");
+ 	Pstring->Set_help("Reports whether DOS occupies HMA and allocates UMB memory (if available).");
+diff --git a/src/gui/menu_callback.cpp b/src/gui/menu_callback.cpp
+index 9c5a1e0..413d6b1 100644
+--- a/src/gui/menu_callback.cpp
++++ b/src/gui/menu_callback.cpp
+@@ -72,7 +72,6 @@ extern unsigned int page, hostkeyalt, sendkeymap;
+ extern int posx, posy, wheel_key, mbutton, enablelfn, dos_clipboard_device_access, aspect_ratio_x, aspect_ratio_y, disk_data_rate, floppy_data_rate, lastmsgcp;
+ extern bool addovl, clearline, pcibus_enable, winrun, window_was_maximized, wheel_guest, clipboard_dosapi, clipboard_biospaste, direct_mouse_clipboard, sync_time, manualtime, pausewithinterrupts_enable, enable_autosave, enable_config_as_shell_commands, noremark_save_state, force_load_state, use_quick_reboot, use_save_file, dpi_aware_enable, pc98_force_ibm_layout, log_int21, log_fileio, x11_on_top, macosx_on_top, rtl, gbk, chinasea, uselangcp;
+ extern bool mountfro[26], mountiro[26];
+-extern struct BuiltinFileBlob bfb_GLIDE2X_OVL;
+ extern bool video_debug_overlay;
+ 
+ void MSG_Init(void);
+@@ -2094,8 +2093,7 @@ bool glide_menu_callback(DOSBoxMenu * const menu,DOSBoxMenu::item * const menuit
+     addovl=false;
+     GLIDE_ShutDown(section);
+     GLIDE_PowerOn(section);
+-    if (addovl) VFILE_RegisterBuiltinFileBlob(bfb_GLIDE2X_OVL, "/SYSTEM/");
+-    else {
++    if (!addovl) {
+         VFILE_Remove("GLIDE2X.OVL","SYSTEM");
+         if (!glideon) systemmessagebox("Warning", MSG_Get("MENU_GLIDE_ERROR"), "ok","warning", 1);
+     }
+diff --git a/src/gui/sdl_gui.cpp b/src/gui/sdl_gui.cpp
+index 70edf6b..2b3417f 100644
+--- a/src/gui/sdl_gui.cpp
++++ b/src/gui/sdl_gui.cpp
+@@ -1029,11 +1029,7 @@ public:
+     PropertyEditorString(Window *parent, int x, int y, Section_prop *section, Property *prop, bool opts) :
+         PropertyEditor(parent, x, y, section, prop, opts) {
+         std::string title(section->GetName());
+-        if (title=="4dos"&&!strcmp(prop->propname.c_str(), "rem"))
+-            input = new GUI::Input(this, 30, 0, 470);
+-        else {
+-            SetupUI(opts, input, infoButton);
+-        }
++        SetupUI(opts, input, infoButton);
+         std::string temps = prop->GetValue().ToString();
+         input->setText(SettingToText(temps));
+         label = new GUI::Label(this, 0, 5, prop->propname);
+@@ -1303,8 +1299,6 @@ std::string CapName(std::string name) {
+         dispname="TrueType";
+     else if (name=="vsync")
+         dispname="VSync";
+-    else if (name=="4dos")
+-        dispname="4DOS.INI";
+     else if (name=="config")
+         dispname="CONFIG.SYS";
+     else if (name=="autoexec")
+@@ -1362,8 +1356,6 @@ std::string RestoreName(std::string name) {
+         dispname="ttf";
+     else if (name=="VSync")
+         dispname="vsync";
+-    else if (name=="4DOS.INI")
+-        dispname="4dos";
+     else if (name=="CONFIG.SYS")
+         dispname="config";
+     else if (name=="AUTOEXEC.BAT")
+@@ -1567,8 +1559,8 @@ public:
+ 
+             for(const auto& p : properties)
+             {
+-                std::string help=title=="4dos"&&p->propname=="rem"?"This is the 4DOS.INI file (if you use 4DOS as the command shell).":p->Get_help();
+-                if (title!="4dos" && title!="Config" && title!="Autoexec" && !advopt->isChecked() && !p->basic()) continue;
++                std::string help=p->Get_help();
++                if (title!="Config" && title!="Autoexec" && !advopt->isChecked() && !p->basic()) continue;
+                 std::string propvalues = "";
+                 std::vector<Value> pv = p->GetValues();
+                 if (p->Get_type()==Value::V_BOOL) {
+@@ -1870,7 +1862,7 @@ public:
+ 					strcpy(val, p+1);
+ 					cmd=trim(cmd);
+ 					val=trim(val);
+-					if (strcasecmp(cmd, "rem")&&strlen(extra_data)+strlen(cmd)+strlen(val)+3<4096&&(title=="4dos"||!strncasecmp(cmd, "set ", 4)||!strcasecmp(cmd, "install")||!strcasecmp(cmd, "installhigh")||!strcasecmp(cmd, "device")||!strcasecmp(cmd, "devicehigh"))) {
++					if (strcasecmp(cmd, "rem")&&strlen(extra_data)+strlen(cmd)+strlen(val)+3<4096&&(!strncasecmp(cmd, "set ", 4)||!strcasecmp(cmd, "install")||!strcasecmp(cmd, "installhigh")||!strcasecmp(cmd, "device")||!strcasecmp(cmd, "devicehigh"))) {
+ 						strcat(extra_data, cmd);
+ 						strcat(extra_data, "=");
+ 						strcat(extra_data, val);
+@@ -3534,7 +3526,7 @@ public:
+             std::vector<std::string> sectionNames = {
+                 "log", "dosbox", "render", "sdl",
+                 "video", "voodoo", "vsync", "ttf",
+-                "dos", "dosv", "pc98", "4dos",
++                "dos", "dosv", "pc98",
+                 "autoexec", "config", "cpu", "speaker",
+                 "sblaster", "sblaster2", "gus", "midi", "mixer",
+                 "innova", "imfc", "joystick", "mapper",
+@@ -3697,7 +3689,7 @@ public:
+             else {
+                 lookup->second->raise();
+             }
+-        } else if (sname == "config" || sname == "4dos") {
++        } else if (sname == "config") {
+             auto lookup = cfg_windows_active.find(sname);
+             if (lookup == cfg_windows_active.end()) {
+                 Section_prop *section = static_cast<Section_prop *>(control->GetSection((const char *)sname));
+diff --git a/src/gui/sdlmain.cpp b/src/gui/sdlmain.cpp
+index c19e08c..f8c0842 100644
+--- a/src/gui/sdlmain.cpp
++++ b/src/gui/sdlmain.cpp
+@@ -1405,7 +1405,7 @@ bool CheckQuit(void) {
+                     return systemmessagebox("Quit DOSBox-X warning", MSG_Get("QUIT_FILE_OPEN_CONFIRM"),"yesno", "question", 1);
+             }
+         }
+-    else if (!RunningProgram.empty() && RunningProgram != "DOSBOX-X" && RunningProgram != "COMMAND" && RunningProgram != "4DOS") {
++    else if (!RunningProgram.empty() && RunningProgram != "DOSBOX-X" && RunningProgram != "COMMAND") {
+         if (!quit) {
+             systemmessagebox("Quit DOSBox-X warning",MSG_Get("QUIT_PROGRAM_DISABLED"),"ok", "warning", 1);
+             return false;
+diff --git a/src/hardware/imfc.cpp b/src/hardware/imfc.cpp
+index 17bfcf1..7160bd5 100644
+--- a/src/hardware/imfc.cpp
++++ b/src/hardware/imfc.cpp
+@@ -4943,7 +4943,7 @@ public:
+ 	}
+ };
+ 
+-#include "imfc_rom.c"
++#include "imfc_rom_empty.h"
+ 
+ class MusicFeatureCard : public Module_base {
+ private:
+diff --git a/src/hardware/imfc_rom_empty.h b/src/hardware/imfc_rom_empty.h
+new file mode 100644
+index 0000000..5fd38ad
+--- /dev/null
++++ b/src/hardware/imfc_rom_empty.h
+@@ -0,0 +1,11 @@
++#include <stdint.h>
++
++static const uint8_t m_romPresetConfiguration16Binary[160] = {};
++static const uint8_t m_romPresetConfiguration17Binary[160] = {};
++static const uint8_t m_romPresetConfiguration18Binary[160] = {};
++static const uint8_t m_romPresetConfiguration19Binary[160] = {};
++static const uint8_t m_voiceDefinitionBankRom1Binary[3104] = {};
++static const uint8_t m_voiceDefinitionBankRom2Binary[3104] = {};
++static const uint8_t m_voiceDefinitionBankRom3Binary[3104] = {};
++static const uint8_t m_voiceDefinitionBankRom4Binary[3104] = {};
++static const uint8_t m_voiceDefinitionBankRom5Binary[3104] = {};
+diff --git a/src/ints/int_dosv.cpp b/src/ints/int_dosv.cpp
+index 8a8370e..6ab13b2 100644
+--- a/src/ints/int_dosv.cpp
++++ b/src/ints/int_dosv.cpp
+@@ -29,8 +29,8 @@
+ #include "support.h"
+ #include "control.h"
+ #include "dos_inc.h"
+-#define INCJFONT 1
+ #include "jfont.h"
++#include "jfont_empty.h"
+ #include <limits.h>
+ #if defined(LINUX) && C_X11
+ #include <X11/Xlib.h>
+diff --git a/src/misc/programs.cpp b/src/misc/programs.cpp
+index 5745edd..5fb29dd 100644
+--- a/src/misc/programs.cpp
++++ b/src/misc/programs.cpp
+@@ -2134,7 +2134,7 @@ void CONFIG::Run(void) {
+ 					// list the properties
+ 					Property* p = psec->Get_prop((int)(i++));
+ 					if (p==NULL) break;
+-					if (!(all>0 || (all==-1 && (p->basic() || p->modified())) || (!all && ((p->propname == "rem" && (!strcmp(pvars[0].c_str(), "4dos") || !strcmp(pvars[0].c_str(), "config"))) || p->modified())))) continue;
++					if (!(all>0 || (all==-1 && (p->basic() || p->modified())) || (!all && ((p->propname == "rem" && !strcmp(pvars[0].c_str(), "config")) || p->modified())))) continue;
+ 					WriteOut("%s\n", p->propname.c_str());
+ 				}
+ 				if (!strcasecmp(pvars[0].c_str(), "config"))
+@@ -2263,11 +2263,11 @@ void CONFIG::Run(void) {
+ 						// list the properties
+ 						Property* p = psec->Get_prop(i++);
+ 						if (p==NULL) break;
+-						if (!(all>0 || (all==-1 && (p->basic() || p->modified())) || (!all && ((p->propname == "rem" && (!strcmp(pvars[0].c_str(), "4dos") || !strcmp(pvars[0].c_str(), "config"))) || p->modified())))) continue;
++						if (!(all>0 || (all==-1 && (p->basic() || p->modified())) || (!all && ((p->propname == "rem" && !strcmp(pvars[0].c_str(), "config")) || p->modified())))) continue;
+ 						WriteOut("%s=%s\n", p->propname.c_str(),
+ 							p->GetValue().ToString().c_str());
+ 					}
+-					if (!strcasecmp(pvars[0].c_str(), "config")||!strcasecmp(pvars[0].c_str(), "4dos")) {
++					if (!strcasecmp(pvars[0].c_str(), "config")) {
+ 						const char * extra = psec->data.c_str();
+ 						if (extra&&strlen(extra)) {
+ 							std::istringstream in(extra);
+@@ -2287,7 +2287,7 @@ void CONFIG::Run(void) {
+ 									strcpy(val, p+1);
+ 									val=trim(val);
+ 									lowcase(cmd);
+-									if (!strcasecmp(pvars[0].c_str(), "4dos")||!strncmp(cmd, "set ", 4)||!strcmp(cmd, "install")||!strcmp(cmd, "installhigh")||!strcmp(cmd, "device")||!strcmp(cmd, "devicehigh"))
++									if (!strncmp(cmd, "set ", 4)||!strcmp(cmd, "install")||!strcmp(cmd, "installhigh")||!strcmp(cmd, "device")||!strcmp(cmd, "devicehigh"))
+                                         if (!((!strcmp(cmd, "install")||!strcmp(cmd, "installhigh")||!strcmp(cmd, "device")||!strcmp(cmd, "devicehigh"))&&!strlen(val)&&!all))
+                                             WriteOut("%s=%s\n", cmd, val);
+ 								}
+diff --git a/src/misc/setup.cpp b/src/misc/setup.cpp
+index e6c434a..1957dc2 100644
+--- a/src/misc/setup.cpp
++++ b/src/misc/setup.cpp
+@@ -875,7 +875,7 @@ void Section_prop::PrintData(FILE* outfile,int everything,bool norem) {
+     size_t len = 0;
+     // Determine maximum length of the props in this section
+     for(const_it tel = properties.begin();tel != properties.end();++tel) {
+-        if (!(everything>0 || (everything==-1 && ((*tel)->basic() || (*tel)->modified())) || (!everything && ((!norem && (*tel)->propname == "rem" && (!strcasecmp(GetName(), "4dos") || !strcasecmp(GetName(), "config"))) || (*tel)->modified())))) continue;
++        if (!(everything>0 || (everything==-1 && ((*tel)->basic() || (*tel)->modified())) || (!everything && ((!norem && (*tel)->propname == "rem" && !strcasecmp(GetName(), "config")) || (*tel)->modified())))) continue;
+ 
+         if ((*tel)->propname.length() > len)
+             len = (*tel)->propname.length();
+@@ -886,7 +886,7 @@ void Section_prop::PrintData(FILE* outfile,int everything,bool norem) {
+     int intlen = (len > 100) ? 100 : static_cast<int>(len);
+     if (intlen == 100) return;
+     for(const_it tel = properties.begin();tel != properties.end();++tel) {
+-        if (!(everything>0 || (everything==-1 && ((*tel)->basic() || (*tel)->modified())) || (!everything && ((!norem && (*tel)->propname == "rem" && (!strcasecmp(GetName(), "4dos") || !strcasecmp(GetName(), "config"))) || (*tel)->modified())))) continue;
++        if (!(everything>0 || (everything==-1 && ((*tel)->basic() || (*tel)->modified())) || (!everything && ((!norem && (*tel)->propname == "rem" && !strcasecmp(GetName(), "config")) || (*tel)->modified())))) continue;
+ 
+         std::string pre=everything==2&&!(*tel)->basic()?"#DOSBOX-X-ADV:":"";
+         fprintf(outfile,"%s%-*s = %s\n", pre.c_str(), intlen, (*tel)->propname.c_str(), (*tel)->GetValue().ToString().c_str());
+@@ -947,7 +947,7 @@ bool Config::PrintConfig(char const * const configfilename,int everything,bool n
+             Property *p;
+             size_t i = 0, maxwidth = 0;
+             while ((p = sec->Get_prop(int(i++)))) {
+-                if (!(everything>0 || (everything==-1 && (p->basic() || p->modified())) || (!everything && ((p->propname == "rem" && (!strcmp(temp, "4dos") || !strcmp(temp, "config"))) || p->modified()))))
++                if (!(everything>0 || (everything==-1 && (p->basic() || p->modified())) || (!everything && ((p->propname == "rem" && !strcmp(temp, "config")) || p->modified()))))
+                     continue;
+ 
+                 size_t w = strlen(p->propname.c_str());
+@@ -970,7 +970,7 @@ bool Config::PrintConfig(char const * const configfilename,int everything,bool n
+             if (!norem)
+             while ((p = sec->Get_prop(int(i++)))) {
+                 std::string help = p->Get_help();
+-                if (!(everything==1 || (everything==-1 && (p->basic() || p->modified())) || (!everything && ((p->propname == "rem" && (!strcmp(temp, "4dos") || !strcmp(temp, "config"))) || p->modified())))) {
++                if (!(everything==1 || (everything==-1 && (p->basic() || p->modified())) || (!everything && ((p->propname == "rem" && !strcmp(temp, "config")) || p->modified())))) {
+                     if ((everything==-1 || everything==2) && !p->basic() && !p->modified() && help.size())
+                         advopts.push_back(p->propname);
+                     if (everything!=2) continue;
+@@ -1031,7 +1031,7 @@ bool Config::PrintConfig(char const * const configfilename,int everything,bool n
+         }
+ 
+         (*tel)->PrintData(outfile,everything,norem);
+-		if (!strcmp(temp, "config")||!strcmp(temp, "4dos")) {
++		if (!strcmp(temp, "config")) {
+ 			const char * extra = sec->data.c_str();
+ 			bool used1=false, used2=false;
+ 			char linestr[CROSS_LEN+1], *lin=linestr;
+@@ -1052,17 +1052,17 @@ bool Config::PrintConfig(char const * const configfilename,int everything,bool n
+ 						strcpy(val, p+1);
+ 						val=trim(val);
+ 						lowcase(cmd);
+-						if (!strcmp(temp, "4dos")||!strncmp(cmd, "set ", 4)||!strcmp(cmd, "install")||!strcmp(cmd, "installhigh")||!strcmp(cmd, "device")||!strcmp(cmd, "devicehigh")) {
++						if (!strncmp(cmd, "set ", 4)||!strcmp(cmd, "install")||!strcmp(cmd, "installhigh")||!strcmp(cmd, "device")||!strcmp(cmd, "devicehigh")) {
+ 							(!strncmp(cmd, "set ", 4)?used1:used2)=true;
+ 							if (!((!strcmp(cmd, "install")||!strcmp(cmd, "installhigh")||!strcmp(cmd, "device")||!strcmp(cmd, "devicehigh"))&&!strlen(val)&&!everything))
+-                                fprintf(outfile, strcmp(temp, "4dos")?"%-11s = %s\n":"%-14s = %s\n", cmd, val);
++                                fprintf(outfile, "%-11s = %s\n", cmd, val);
+ 						}
+ 					}
+ 				}
+ 			}
+ 			if (!strcmp(temp, "config")) {
+ 				if (everything&&!used1) {
+-					fprintf(outfile, "%-11s = %s\n", "set path", "Z:\\;Z:\\SYSTEM;Z:\\BIN;Z:\\DOS;Z:\\4DOS;Z:\\DEBUG;Z:\\TEXTUTIL");
++					fprintf(outfile, "%-11s = %s\n", "set path", "Z:\\;Z:\\SYSTEM;Z:\\BIN;Z:\\DOS;Z:\\DEBUG;Z:\\TEXTUTIL");
+ 					fprintf(outfile, "%-11s = %s\n", "set prompt", "$P$G");
+ 					fprintf(outfile, "%-11s = %s\n", "set temp", "");
+ 				}
+@@ -1271,11 +1271,11 @@ bool Config::ParseConfigFile(char const * const configfilename) {
+         default:
+             try {
+                 if (currentsection) {
+-					bool savedata=!strcasecmp(currentsection->GetName(), "pc98")||!strcasecmp(currentsection->GetName(), "ttf")||!strcasecmp(currentsection->GetName(), "4dos")||!strcasecmp(currentsection->GetName(), "config");
++					bool savedata=!strcasecmp(currentsection->GetName(), "pc98")||!strcasecmp(currentsection->GetName(), "ttf")||!strcasecmp(currentsection->GetName(), "config");
+ 					if (!currentsection->HandleInputline(gegevens)&&strcasecmp(currentsection->GetName(), "autoexec")) savedata=true;
+ 					if (savedata) {
+ 						Section_prop *section = static_cast<Section_prop *>(currentsection);
+-						if (section!=NULL&&!(!strcasecmp(currentsection->GetName(), "4dos")&&(!strncasecmp(gegevens.c_str(), "rem=", 4)||!strncasecmp(gegevens.c_str(), "rem ", 4)))) {
++						if (section!=NULL) {
+ 							if (!section->data.empty()) section->data += "\n";
+ 							section->data += gegevens;
+ 						}
+diff --git a/src/shell/shell.cpp b/src/shell/shell.cpp
+index 63ed14d..255d97a 100644
+--- a/src/shell/shell.cpp
++++ b/src/shell/shell.cpp
+@@ -174,8 +174,6 @@ static void SHELL_ProgramStart_Config_shell(DOS_Shell * * make) {
+ }
+ #endif
+ 
+-bool i4dos=false;
+-char i4dos_data[CONFIG_SIZE] = { 0 };
+ char config_data[CONFIG_SIZE] = { 0 };
+ char autoexec_data[AUTOEXEC_SIZE] = { 0 };
+ static std::list<std::string> autoexec_strings;
+@@ -1091,7 +1089,7 @@ const char *ParseMsg(const char *msg) {
+     }
+ }
+ 
+-static char const * const path_string="PATH=Z:\\;Z:\\SYSTEM;Z:\\BIN;Z:\\DOS;Z:\\4DOS;Z:\\DEBUG;Z:\\TEXTUTIL;Z:\\PATCHING";
++static char const * const path_string="PATH=Z:\\;Z:\\SYSTEM;Z:\\BIN;Z:\\DOS;Z:\\DEBUG;Z:\\TEXTUTIL";
+ static char const * const comspec_string="COMSPEC=Z:\\COMMAND.COM";
+ static char const * const prompt_string_config="PROMPT=CONFIG:$P$G";
+ static char const * const prompt_string="PROMPT=$P$G";
+@@ -1331,7 +1329,7 @@ void DOS_Shell::Prepare(void) {
+ 							strcpy(tmp, vstr.c_str());
+ 							char *name=StripArg(tmp);
+ 							if (!*name) continue;
+-							if (!DOS_FileExists(name)&&!DOS_FileExists((std::string("Z:\\SYSTEM\\")+name).c_str())&&!DOS_FileExists((std::string("Z:\\BIN\\")+name).c_str())&&!DOS_FileExists((std::string("Z:\\DOS\\")+name).c_str())&&!DOS_FileExists((std::string("Z:\\4DOS\\")+name).c_str())&&!DOS_FileExists((std::string("Z:\\DEBUG\\")+name).c_str())&&!DOS_FileExists((std::string("Z:\\TEXTUTIL\\")+name).c_str())) {
++							if (!DOS_FileExists(name)&&!DOS_FileExists((std::string("Z:\\SYSTEM\\")+name).c_str())&&!DOS_FileExists((std::string("Z:\\BIN\\")+name).c_str())&&!DOS_FileExists((std::string("Z:\\DOS\\")+name).c_str())&&!DOS_FileExists((std::string("Z:\\DEBUG\\")+name).c_str())&&!DOS_FileExists((std::string("Z:\\TEXTUTIL\\")+name).c_str())) {
+ 								WriteOut(MSG_Get("SHELL_MISSING_FILE"), name);
+ 								continue;
+ 							}
+@@ -1380,23 +1378,6 @@ void DOS_Shell::Prepare(void) {
+ 			if (strcmp(automountstr, "0") && strcmp(automountstr, "false")) MountAllDrives(!strcmp(automountstr, "quiet")||control->opt_fastlaunch);
+ 		}
+ #endif
+-		strcpy(i4dos_data, "");
+-		section = static_cast<Section_prop *>(control->GetSection("4dos"));
+-		if (section!=NULL) {
+-			const char * extra = section->data.c_str();
+-			if (extra) {
+-				std::istringstream in(extra);
+-				if (in)	for (std::string line; std::getline(in, line); ) {
+-					if (strncasecmp(line.c_str(), "rem=", 4)&&strncasecmp(line.c_str(), "rem ", 4)) {
+-						strcat(i4dos_data, line.c_str());
+-						strcat(i4dos_data, "\r\n");
+-					}
+-				}
+-			}
+-		}
+-		internal_program = true;
+-		VFILE_Register("4DOS.INI",(uint8_t *)i4dos_data,(uint32_t)strlen(i4dos_data), "/4DOS/");
+-		internal_program = false;
+ 		//unsigned int cp=dos.loaded_codepage;
+ 		//if (!dos.loaded_codepage) InitCodePage();
+ 		//initcodepagefont();
+@@ -2544,7 +2525,7 @@ void SHELL_Run() {
+ 			tmp=trim(shell);
+ 			name=StripArg(tmp);
+ 			upcase(name);
+-			if (*name&&(DOS_FileExists(name)||DOS_FileExists((std::string("Z:\\SYSTEM\\")+name).c_str())||DOS_FileExists((std::string("Z:\\BIN\\")+name).c_str())||DOS_FileExists((std::string("Z:\\DOS\\")+name).c_str())||DOS_FileExists((std::string("Z:\\4DOS\\")+name).c_str())||DOS_FileExists((std::string("Z:\\DEBUG\\")+name).c_str())||DOS_FileExists((std::string("Z:\\TEXTUTIL\\")+name).c_str()))) {
++			if (*name&&(DOS_FileExists(name)||DOS_FileExists((std::string("Z:\\SYSTEM\\")+name).c_str())||DOS_FileExists((std::string("Z:\\BIN\\")+name).c_str())||DOS_FileExists((std::string("Z:\\DOS\\")+name).c_str())||DOS_FileExists((std::string("Z:\\DEBUG\\")+name).c_str())||DOS_FileExists((std::string("Z:\\TEXTUTIL\\")+name).c_str()))) {
+ 				strreplace(name,'/','\\');
+ 				altshell=true;
+ 			} else if (*name)
+@@ -2566,14 +2547,11 @@ void SHELL_Run() {
+ #endif
+ 		return;
+ 	}
+-	i4dos=false;
+ 	if (altshell) {
+-		if (strstr(name, "4DOS.COM")) i4dos=true;
+ 		first_shell->SetEnv("COMSPEC",name);
+ 		if (!strlen(tmp)) {
+ 			char *p=strrchr(name, '\\');
+ 			if (!strcasecmp(p==NULL?name:p+1, "COMMAND.COM") || !strcasecmp(name, "Z:COMMAND.COM")) {strcpy(tmpstr, init_line);tmp=tmpstr;}
+-			else if (!strcasecmp(p==NULL?name:p+1, "4DOS.COM") || !strcasecmp(name, "Z:4DOS.COM")) {strcpy(tmpstr, "AUTOEXEC.BAT");tmp=tmpstr;}
+ 		}
+ 		first_shell->Execute(name, tmp);
+ 		return;
+@@ -3030,7 +3008,6 @@ void CONFIGSHELL_Run() {
+ 	if (first_shell != NULL) E_Exit("Attempt to start shell when shell already running");
+ 	SHELL_ProgramStart_Config_shell(&first_shell);
+ 	prepared = true;
+-	i4dos=false;
+ 	try {
+ 		first_shell->Run();
+ 		delete first_shell;
+diff --git a/src/shell/shell_cmds.cpp b/src/shell/shell_cmds.cpp
+index 25bf0c5..c1bb3fc 100644
+--- a/src/shell/shell_cmds.cpp
++++ b/src/shell/shell_cmds.cpp
+@@ -1208,7 +1208,7 @@ void DOS_Shell::CMD_HELP(char * args){
+ 		WriteOut(MSG_Get("SHELL_CMD_HELP_END1"));
+ 	else if (*args&&!show) {
+ 		std::string argc=std::string(StripArg(args));
+-		if (argc!=""&&argc!="CWSDPMI") DoCommand((char *)(argc+(argc=="DOS4GW"||argc=="DOS32A"||argc=="ZIP"||argc=="UNZIP"?"":" /?")).c_str());
++		if (argc!="") DoCommand((char *)(argc+" /?").c_str());
+ 	}
+ 	if (!*args&&show)
+ 		WriteOut(MSG_Get("SHELL_CMD_HELP_END2"));
