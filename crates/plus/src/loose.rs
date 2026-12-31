@@ -1,3 +1,4 @@
+use crate::needs::{Needs, Room};
 use crate::page::{size_of_room, Act, Held, Page, Size, EDGE};
 use std::sync::atomic::Ordering;
 use std::time::Instant;
@@ -84,6 +85,20 @@ fn sides_at((x, y): Size, (wide, high): Size, (edge, upper, corner): (i32, i32, 
     of(x, wide, LEFT, RIGHT) | of(y, high, TOP, BOTTOM)
 }
 
+fn at_a_side(game: (i32, i32), area: (i32, i32), room: Room) -> (bool, Option<(i32, i32)>) {
+    let (right, left) = (area.1 - game.1 - room.gap, game.0 - area.0 - room.gap);
+    let is_right = right >= room.wide || right >= left;
+    let free = if is_right { right } else { left };
+    let wide = room.wide.min(free);
+    let from = if is_right { game.1 + room.gap } else { game.0 - room.gap - wide };
+    (is_right, (free >= room.floor).then_some((from, from + wide)))
+}
+
+fn over_the_edge(is_right: bool, area: (i32, i32), floor: i32) -> (i32, i32) {
+    let wide = floor.min(area.1 - area.0);
+    if is_right { (area.1 - wide, area.1) } else { (area.0, area.0 + wide) }
+}
+
 pub(crate) fn shape(sides: u8) -> PCWSTR {
     match sides {
         LEFT | RIGHT => IDC_SIZEWE,
@@ -100,6 +115,17 @@ impl Page {
 
     fn least(&self) -> Size {
         (self.u(LEAST), self.u(LOWEST))
+    }
+
+    pub(crate) fn comes_here(&mut self) {
+        let is_whole = |own: Own| screen_under(own).is_some_and(|there| whole_on(own, four(&there.work), (0, 0)) == own);
+        self.kept.comes_to(&self.screens, is_whole);
+        self.kept.detached |= self.is_map;
+    }
+
+    pub(crate) fn asks_room(&self) -> Option<Needs> {
+        let has_place = self.kept.detached && self.kept.own.is_some();
+        (self.kept.open && !has_place).then(|| self.needs())
     }
 
     pub(crate) fn is_free(&self) -> bool {
@@ -138,13 +164,18 @@ impl Page {
         if !self.kept.detached {
             return beside;
         }
-        let away = self.u(AWAY);
+        let away = if self.shown { self.u(AWAY) } else { 0 };
         let own = match self.kept.own {
             Some(own) => own,
+            None if self.is_map && !self.link.is_placed.load(Ordering::Relaxed) => return None,
+            None if self.is_map => self.first_stand(&game, &at.work),
             None => loosened(four(&beside?), four(&at.work), (if self.widens_left { -away } else { away }, away)),
         };
         self.kept.own = Some(own);
         self.is_loose = self.is_free();
+        if self.is_map && !self.is_loose {
+            return None;
+        }
         let is_pulled = self.held.is_some_and(|held| held.act == Act::Grip);
         if !self.is_loose && !is_pulled {
             return beside;
@@ -158,26 +189,41 @@ impl Page {
     }
 
     fn beside(&mut self, game: &RECT, client: &RECT, corner: POINT, area: RECT) -> Option<RECT> {
-        let (gap, least) = (self.u(4), self.u(LEAST));
         let (top, bottom) = (game.top.max(area.top), game.bottom.min(area.bottom));
-        let wide = self.wanted(bottom - top);
-        let (right, left) = (area.right - game.right - gap, game.left - area.left - gap);
-        if right.max(left) >= least {
-            let is_right = right >= wide || right >= left;
-            self.widens_left = !is_right;
-            let wide = wide.min(if is_right { right } else { left });
-            let from = if is_right { game.right + gap } else { game.left - gap - wide };
-            return Some(RECT { left: from, top, right: from + wide, bottom });
+        let (across, room) = ((area.left, area.right), self.needs().room(bottom - top, self.unit));
+        let (is_right, place) = at_a_side((game.left, game.right), across, room);
+        self.widens_left = !is_right;
+        if let Some((left, right)) = place {
+            return Some(RECT { left, top, right, bottom });
         }
         let bar = client.right - self.told.edge.load(Ordering::Relaxed);
-        let has_bar = bar >= least;
+        let has_bar = bar >= if self.is_full { self.u(LEAST) } else { room.floor };
         if self.is_full && !has_bar {
             return None;
         }
-        self.widens_left = true;
-        let (right, top, bottom) = (corner.x + client.right, corner.y, (corner.y + client.bottom).min(area.bottom));
-        let wide = if has_bar { self.wanted(bottom - top).min(bar) } else { self.u(LEAST) };
-        Some(RECT { left: right - wide, top, right, bottom })
+        let (top, bottom) = (corner.y, (corner.y + client.bottom).min(area.bottom));
+        self.widens_left = has_bar || is_right;
+        let (left, right) = if has_bar {
+            let right = corner.x + client.right;
+            (right - self.wanted(bottom - top).min(bar), right)
+        } else {
+            over_the_edge(is_right, across, room.floor)
+        };
+        Some(RECT { left, top, right, bottom })
+    }
+
+    fn docks(&mut self) -> bool {
+        let (mut game, mut client, mut corner) = (RECT::default(), RECT::default(), POINT::default());
+        unsafe {
+            GetWindowRect(self.game, &mut game);
+            GetClientRect(self.game, &mut client);
+            ClientToScreen(self.game, &mut corner);
+        }
+        let Some(area) = screen_with(self.game) else { return false };
+        let (side, own) = (self.widens_left, self.kept.own.unwrap_or_default());
+        let place = if self.is_full { None } else { self.beside(&game, &client, corner, area.work) };
+        self.widens_left = side;
+        place.is_some_and(|room| (room.left - own[0]).abs().max((room.top - own[1]).abs()) <= self.u(AWAY))
     }
 
     pub(crate) fn widen(&mut self, wide: i32) {
@@ -223,6 +269,8 @@ impl Page {
                     self.changed = Instant::now();
                     self.stale |= !std::mem::replace(&mut self.kept.detached, true);
                 }
+                let is_near = if self.is_map { self.is_over_other(at) } else { self.has_chart() && self.docks() };
+                self.stale |= std::mem::replace(&mut self.is_near, is_near) != is_near;
                 return;
             }
         }
@@ -237,6 +285,11 @@ impl Page {
         if let Some((detached, own)) = held.before.filter(|_| !self.is_free()) {
             self.stale |= self.kept.detached != detached;
             (self.kept.detached, self.kept.own) = (detached, own);
+        } else if self.is_map && std::mem::take(&mut self.is_near) {
+            self.takes_map_out(false);
+        } else if std::mem::take(&mut self.is_near) {
+            (self.kept.detached, self.kept.own) = (false, None);
+            self.stale = true;
         } else if let Some((own, there)) = self.kept.own.and_then(|own| Some((own, screen_under(own)?))) {
             self.kept.own = Some(whole_on(own, four(&there.work), self.least()));
         }
@@ -283,6 +336,22 @@ mod tests {
         ] {
             assert_eq!(pulled(own, sides, to, SMALL, HIS), stands);
         }
+    }
+
+    #[test]
+    fn the_page_is_never_narrower_than_its_floor() {
+        let (screen, room) = ((0, 2560), Room { gap: 5, floor: 600, wide: 900 });
+        for (game, stands) in [
+            ((16, 1638), (true, Some((1643, 2543)))),
+            ((200, 1822), (true, Some((1827, 2560)))),
+            ((938, 2560), (false, Some((33, 933)))),
+            ((700, 2322), (false, Some((0, 695)))),
+            ((540, 2162), (false, None)),
+            ((400, 2022), (true, None)),
+        ] {
+            assert_eq!(at_a_side(game, screen, room), stands);
+        }
+        assert_eq!([over_the_edge(true, screen, 600), over_the_edge(false, screen, 600), over_the_edge(true, (0, 500), 600)], [(1960, 2560), (0, 600), (0, 500)]);
     }
 
     #[test]

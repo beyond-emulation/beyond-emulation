@@ -1,6 +1,8 @@
 use crate::ask::{listed, Question, Talk};
+use crate::atlas::{Atlas, USUAL};
 use crate::canvas::{seen, wide, Canvas, LEFT, MIDDLE};
 use crate::guide::{Guide, Now};
+use crate::link::Link;
 use crate::loose::{self, Own};
 use crate::manual::Booklet;
 use crate::change::Change;
@@ -10,6 +12,7 @@ use crate::rows::MINE;
 use crate::reader::Sheet;
 use crate::scale::scaled;
 use crate::scenario::{Answer, Scenario};
+use crate::screens::{screens, Stand};
 use crate::slider::Slider;
 use crate::typing::{Typed, TO_GAME, TO_TEXT};
 use crate::{Ask, Order, Round, Told};
@@ -64,6 +67,10 @@ pub(crate) type Size = (i32, i32);
 #[derive(Clone, Copy, Debug, Deserialize, PartialEq, Serialize)]
 #[serde(rename_all = "lowercase")]
 pub(crate) enum Tab {
+    Map,
+    Party,
+    Journal,
+    Spells,
     Manual,
     Now,
     Ask,
@@ -71,12 +78,13 @@ pub(crate) enum Tab {
     Play,
     Changes,
     Try,
+    Options,
 }
 
 impl Tab {
-    const NAMES: [&str; 7] = ["Manual", "What now?", "Ask", "Controls", "Play", "Changes", "Try out"];
+    const NAMES: [&str; 12] = ["Map", "Party", "Journal", "Spells", "Manual", "What now?", "Ask", "Controls", "Play", "Changes", "Try out", "Options"];
 
-    fn name(self) -> &'static str {
+    pub(crate) fn name(self) -> &'static str {
         Self::NAMES[self as usize]
     }
 }
@@ -93,12 +101,28 @@ pub(crate) struct Kept {
     pub tab: Option<Tab>,
     pub detached: bool,
     pub own: Option<Own>,
+    #[serde(skip_serializing_if = "is_usual")]
+    pub text: i32,
+    #[serde(skip_serializing_if = "is_shown")]
+    pub dots: bool,
+    pub level: Option<i32>,
+    pub only: Option<i32>,
     pub places: BTreeMap<String, (usize, f32)>,
+    #[serde(skip_serializing_if = "BTreeMap::is_empty")]
+    pub screens: BTreeMap<String, Stand>,
+}
+
+fn is_shown(dots: &bool) -> bool {
+    *dots
+}
+
+fn is_usual(size: &i32) -> bool {
+    *size == USUAL
 }
 
 impl Default for Kept {
     fn default() -> Self {
-        Self { open: true, book: String::new(), page: 1, down: 0.0, width: 0, follows: true, tab: None, detached: false, own: None, places: BTreeMap::new() }
+        Self { open: true, book: String::new(), page: 1, down: 0.0, width: 0, follows: true, tab: None, detached: false, own: None, text: USUAL, dots: true, level: None, only: None, places: BTreeMap::new(), screens: BTreeMap::new() }
     }
 }
 
@@ -121,6 +145,22 @@ pub(crate) enum Act {
     Size,
     Detach,
     Close,
+    Level(i32),
+    PartyLevel,
+    Only(Option<i32>),
+    Square(i32, i32),
+    Line(usize),
+    Entry(u32),
+    Text(i32),
+    Usual,
+    Options,
+    Dots,
+    Reset,
+    MapOut(bool),
+    Picture,
+    Press(usize),
+    Caster(usize),
+    Cast(usize),
     Slide,
     Roll,
     Edge(u8),
@@ -163,6 +203,10 @@ pub(crate) struct Page {
     pub pressed: Option<(u32, Instant)>,
     pub now: Now,
     pub talk: Talk,
+    pub atlas: Atlas,
+    pub link: Arc<Link>,
+    pub is_map: bool,
+    pub is_charted: bool,
     pub is_full: bool,
     is_between: bool,
     pub is_leaving: bool,
@@ -184,6 +228,8 @@ pub(crate) struct Page {
     pub answered: Option<Instant>,
     pub kept: Kept,
     saved: Kept,
+    pub screens: String,
+    pub looked_at: Instant,
     pub changed: Instant,
     turned: Instant,
     pub room: RECT,
@@ -197,8 +243,12 @@ pub(crate) struct Page {
     pub is_turned: bool,
     pub listed: i32,
     pub list: Option<Slider>,
-    downs: [i32; Tab::NAMES.len()],
+    pub downs: [i32; Tab::NAMES.len()],
     pub tall: i32,
+    pub scrolls: Option<RECT>,
+    pub crown_rows: i32,
+    pub is_near: bool,
+    is_optional: bool,
     pub column: i32,
     pub folds: Vec<String>,
     pub unfolded: Vec<String>,
@@ -246,39 +296,47 @@ unsafe extern "system" fn leaf(window: HWND, message: u32, w: WPARAM, l: LPARAM)
     }
 }
 
-fn opened() -> HWND {
+fn opened(name: &str) -> HWND {
     unsafe {
         let (class, instance) = (wide("PortKitPlus"), GetModuleHandleW(null()));
         let kind = WNDCLASSW { hInstance: instance, lpfnWndProc: Some(leaf), lpszClassName: class.as_ptr(), ..Default::default() };
         RegisterClassW(&kind);
-        let window = CreateWindowExW(WS_EX_NOACTIVATE | WS_EX_TOOLWINDOW, class.as_ptr(), wide("Plus page").as_ptr(), WS_POPUP, 0, 0, 0, 0, null_mut(), null_mut(), instance, null());
+        let window = CreateWindowExW(WS_EX_NOACTIVATE | WS_EX_TOOLWINDOW, class.as_ptr(), wide(name).as_ptr(), WS_POPUP, 0, 0, 0, 0, null_mut(), null_mut(), instance, null());
         let round = DWMWCP_ROUND;
         DwmSetWindowAttribute(window, DWMWA_WINDOW_CORNER_PREFERENCE as u32, (&raw const round).cast(), 4);
         window
     }
 }
 
-pub fn live(game: HWND, told: Arc<Told>, guide: Guide, asked: &Receiver<Ask>) {
+pub fn live(game: HWND, told: Arc<Told>, guide: Guide, asked: &Receiver<Ask>, link: Arc<Link>, is_map: bool) {
     unsafe {
         SetThreadDpiAwarenessContext(DPI_AWARENESS_CONTEXT_PER_MONITOR_AWARE_V2);
         SetThreadPriority(GetCurrentThread(), THREAD_PRIORITY_BELOW_NORMAL);
     }
-    let window = opened();
+    let window = opened(if is_map { "Map" } else { crate::bar::NAME });
     if window.is_null() {
         return;
     }
-    let mut page = Page::new(game, window, told, guide);
+    link.windows[usize::from(is_map)].store(window as isize, Ordering::Relaxed);
+    let mut page = Page::new(game, window, told, guide, link, is_map);
+    let _ = page.told.needs.set(page.asks_room());
     while unsafe { IsWindow(game) } != 0 && page.hears(asked) {
         page.answers();
-        page.passes();
-        page.reads();
-        page.heeds();
-        page.listens();
-        page.does();
-        page.lists();
+        page.charts();
+        page.hears_other();
+        if !is_map {
+            page.passes();
+            page.reads();
+            page.heeds();
+            page.listens();
+            page.does();
+            page.lists();
+        }
         page.follow();
         page.draw();
-        page.passes_on();
+        if !is_map {
+            page.passes_on();
+        }
         page.keep(false);
         if !page.looks_ahead() {
             let wait = if page.shown { FOLLOWS } else { RESTS };
@@ -286,14 +344,23 @@ pub fn live(game: HWND, told: Arc<Told>, guide: Guide, asked: &Receiver<Ask>) {
         }
     }
     page.keep(true);
-    page.talk.close();
+    if !is_map {
+        page.talk.close();
+    }
     unsafe { DestroyWindow(window) };
 }
 
 impl Page {
-    fn new(game: HWND, window: HWND, told: Arc<Told>, guide: Guide) -> Self {
+    fn new(game: HWND, window: HWND, told: Arc<Told>, guide: Guide, link: Arc<Link>, is_map: bool) -> Self {
         let text = std::fs::read_to_string(&guide.kept).unwrap_or_default();
-        let mut kept: Kept = toml::from_str(&text).unwrap_or_default();
+        let first = if is_map { Kept { open: false, ..Kept::default() } } else { Kept::default() };
+        let mut kept: Kept = if text.is_empty() { first } else { toml::from_str(&text).unwrap_or(first) };
+        if is_map {
+            link.is_out.store(kept.open, Ordering::Relaxed);
+        }
+        if !text.is_empty() {
+            kept.comes_from_before();
+        }
         kept.down = if kept.down.is_finite() { kept.down.clamp(0.0, 1.0) } else { 0.0 };
         let now = Instant::now();
         let mut page = Self {
@@ -302,7 +369,11 @@ impl Page {
             told,
             manual: Booklet::default(),
             book: 0,
-            talk: Talk::open(guide.kept.with_file_name("ask")),
+            talk: if is_map { Talk::none() } else { Talk::open(guide.kept.with_file_name("ask")) },
+            atlas: Atlas::open(),
+            link,
+            is_map,
+            is_charted: guide.charts(),
             is_full: false,
             is_between: false,
             is_leaving: false,
@@ -312,8 +383,8 @@ impl Page {
             refused: None,
             listed_at: None,
             his_page: None,
-            changes: guide.kept.parent().map(mine::list).unwrap_or_default(),
-            own: guide.kept.parent().and_then(Change::on_trial).map(|change| Mine { change, is_ordered: false, from: None }),
+            changes: guide.kept.parent().filter(|_| !is_map).map(mine::list).unwrap_or_default(),
+            own: guide.kept.parent().filter(|_| !is_map).and_then(Change::on_trial).map(|change| Mine { change, is_ordered: false, from: None }),
             note: None,
             typed: Typed::default(),
             asked: None,
@@ -331,6 +402,8 @@ impl Page {
             answered: None,
             saved: kept.clone(),
             kept,
+            screens: screens(),
+            looked_at: now,
             changed: now,
             turned: now,
             room: RECT::default(),
@@ -346,6 +419,10 @@ impl Page {
             list: None,
             downs: Default::default(),
             tall: 0,
+            scrolls: None,
+            crown_rows: 2,
+            is_near: false,
+            is_optional: false,
             column: 0,
             folds: Vec::new(),
             unfolded: Vec::new(),
@@ -358,6 +435,7 @@ impl Page {
         let first = page.guide.manual.there().next().map(|(_, booklet)| booklet);
         let shape = first.and_then(|booklet| booklet.shape().or_else(|| booklet.picture(0, 0).ok().map(|cover| (cover.width.max(1), cover.height.max(1)))));
         page.shape = shape.unwrap_or(page.shape);
+        page.comes_here();
         page.takes_booklet();
         page
     }
@@ -367,14 +445,18 @@ impl Page {
     }
 
     pub(crate) fn tab(&self) -> Tab {
+        if self.is_optional {
+            return Tab::Options;
+        }
         let tabs = self.tabs();
-        let first = if self.guide.manual.has_pages() || tabs.len() < 2 { Tab::Manual } else { tabs[1] };
+        let first = if self.has_chart() { Tab::Map } else if self.guide.manual.has_pages() || tabs.len() < 2 { Tab::Manual } else { tabs[1] };
         self.kept.tab.filter(|tab| tabs.contains(tab)).unwrap_or(first)
     }
 
-    fn turn_tab(&mut self, tab: Tab) {
+    pub(crate) fn turn_tab(&mut self, tab: Tab) {
         self.kept.open = true;
         self.kept.tab = Some(tab);
+        self.is_optional = false;
         self.picks = false;
         self.touched();
     }
@@ -390,6 +472,7 @@ impl Page {
                 }
                 Ok(Ask::Question(text)) if self.tries_here() => self.tells(|answer| answer.said.push(text)),
                 Ok(Ask::Question(text)) => self.asked = Some(text),
+                Ok(Ask::Round(round)) if self.is_map => self.guide = round.guide,
                 Ok(Ask::Round(round)) => self.begins(*round),
                 Ok(Ask::Turn) => self.kept.open = !self.kept.open,
                 Ok(Ask::Follow) => {
@@ -468,7 +551,11 @@ impl Page {
     }
 
     pub(crate) fn here(&self) -> &str {
-        if self.trial.is_some() { "Try-out. Your own game is saved" } else { &self.now.here }
+        match &self.now {
+            _ if self.trial.is_some() => "Try-out. Your own game is saved",
+            now if now.here.is_empty() && self.has_chart() => &now.spot.name,
+            now => &now.here,
+        }
     }
 
     fn reads(&mut self) {
@@ -654,6 +741,7 @@ impl Page {
         if self.trial.is_some() || self.kept == self.saved || !now && self.changed.elapsed() < SETTLED {
             return;
         }
+        self.kept.stands_here(&self.screens);
         let done = toml::to_string(&self.kept).map_err(|e| e.to_string()).and_then(|text| game::write(&self.guide.kept, text.as_bytes()));
         if let Err(why) = done {
             eprintln!("the plus page does not remember: {why}");
@@ -661,8 +749,12 @@ impl Page {
         self.saved = self.kept.clone();
     }
 
+    pub(crate) fn shown_canvas(&self) -> Option<&Canvas> {
+        self.canvas.as_ref()
+    }
+
     pub(crate) fn above(&self) -> i32 {
-        1 + i32::from(self.is_apart)
+        if self.has_chart() { self.crown_rows } else { 1 + i32::from(self.is_apart) }
     }
 
     pub(crate) fn heads(&self) -> i32 {
@@ -682,11 +774,15 @@ impl Page {
     }
 
     pub(crate) fn wanted(&self, high: i32) -> i32 {
-        if self.kept.width > 0 { self.u(self.kept.width) } else { self.natural(high) }
+        self.needs().room(high, self.unit).wide
+    }
+
+    fn scrolled(&self) -> RECT {
+        self.scrolls.unwrap_or_else(|| self.view())
     }
 
     fn most(&self) -> i32 {
-        let more = if self.tab() == Tab::Manual { self.too_high() } else { self.tall - size_of_room(&self.view()).1 };
+        let more = if self.tab() == Tab::Manual { self.too_high() } else { self.tall - size_of_room(&self.scrolled()).1 };
         more.max(0)
     }
 
@@ -781,9 +877,46 @@ impl Page {
             Act::Chapters => self.picks = !self.picks,
             Act::Close => {
                 self.kept.open = false;
-                println!("the plus page is closed");
+                if self.is_map {
+                    self.takes_map_out(false);
+                } else {
+                    println!("the plus page is closed");
+                }
             }
-            Act::Slide | Act::Roll | Act::Edge(_) | Act::Grip => {}
+            Act::Level(level) => self.kept.level = Some(level),
+            Act::PartyLevel => self.kept.level = None,
+            Act::Only(level) => {
+                self.kept.only = level;
+                self.downs[Tab::Journal as usize] = 0;
+            }
+            Act::Text(by) => self.kept.text = self.sized(by).unwrap_or(self.kept.text),
+            Act::Usual => self.kept.text = USUAL,
+            Act::Options => self.is_optional = !self.is_optional,
+            Act::Dots => self.kept.dots = !self.kept.dots,
+            Act::Reset => (self.kept.width, self.kept.own, self.kept.detached, self.kept.text) = (0, None, self.is_map, USUAL),
+            Act::Square(x, y) if self.is_map => {
+                if self.is_told(x, y) {
+                    *self.link.opens.lock().unwrap() = Some((self.level_shown(), x, y));
+                }
+            }
+            Act::Square(x, y) => self.reads_at(self.level_shown(), x, y),
+            Act::Entry(number) if self.is_out() => *self.link.shows.lock().unwrap() = Some(number),
+            Act::Entry(number) => self.shows_place(number),
+            Act::MapOut(is_out) => self.takes_map_out(is_out),
+            Act::Picture => self.saves_picture(),
+            Act::Press(key) => {
+                self.told.presses.lock().unwrap().push_back((key, None));
+                println!("the plus page presses key {key}");
+            }
+            Act::Caster(who) => {
+                self.atlas.caster = Some(who);
+                self.downs[Tab::Spells as usize] = 0;
+            }
+            Act::Cast(which) => self.casts(which),
+            Act::Line(_) | Act::Slide | Act::Roll | Act::Edge(_) | Act::Grip => {}
+        }
+        if matches!(act, Act::Tab(_) | Act::Level(_) | Act::PartyLevel | Act::Only(_)) {
+            self.atlas.marked = None;
         }
         self.touched();
     }
@@ -841,6 +974,7 @@ impl Page {
                 self.stale = true;
             }
             Act::Edge(_) | Act::Grip => self.pull(held, at),
+            Act::Tab(Tab::Map) if self.has_chart() => self.pulls_map(at),
             _ => {}
         }
     }
@@ -857,18 +991,22 @@ impl Page {
                 let over = self.held.map(|held| held.act).or_else(|| self.spot(at));
                 let shape = match over {
                     Some(Act::Edge(sides)) => loose::shape(sides),
-                    Some(Act::Slide | Act::Roll | Act::Grip) | None => IDC_ARROW,
+                    Some(Act::Slide | Act::Roll | Act::Grip | Act::Line(_)) | None => IDC_ARROW,
+                    Some(Act::Square(x, y)) if !self.is_told(x, y) => IDC_ARROW,
                     Some(_) => IDC_HAND,
                 };
                 unsafe {
                     SetCursor(LoadCursorW(null_mut(), shape));
-                    let mut leaves = TRACKMOUSEEVENT { cbSize: size_of::<TRACKMOUSEEVENT>() as u32, dwFlags: TME_LEAVE, hwndTrack: self.window, dwHoverTime: 0 };
-                    TrackMouseEvent(&mut leaves);
+                    if self.spots_file.is_none() {
+                        let mut leaves = TRACKMOUSEEVENT { cbSize: size_of::<TRACKMOUSEEVENT>() as u32, dwFlags: TME_LEAVE, hwndTrack: self.window, dwHoverTime: 0 };
+                        TrackMouseEvent(&mut leaves);
+                    }
                 }
                 self.stale |= over != self.over;
                 self.over = over;
             }
             WM_LBUTTONDOWN => {
+                self.rises();
                 let Some(act) = self.spot(at) else { return };
                 unsafe { SetCapture(self.window) };
                 match act {
@@ -902,6 +1040,7 @@ impl Page {
             let at = (msg.lParam as i16 as i32, (msg.lParam >> 16) as i16 as i32);
             match msg.message {
                 WM_MOUSEMOVE | WM_LBUTTONDOWN | WM_LBUTTONUP => self.mouse(msg.message, msg.wParam, at),
+                WM_RBUTTONUP if self.has_chart() => self.act(Act::Options),
                 WM_MOUSEWHEEL => {
                     let mut at = POINT { x: at.0, y: at.1 };
                     unsafe { ScreenToClient(self.window, &mut at) };
@@ -919,6 +1058,10 @@ impl Page {
     }
 
     fn follow(&mut self) {
+        self.heeds_screens();
+        if !self.is_map && (self.shown || !self.kept.open) {
+            self.link.is_placed.store(true, Ordering::Relaxed);
+        }
         self.tells_room();
         let is_seen = self.kept.open && unsafe { IsWindowVisible(self.game) != 0 && IsIconic(self.game) == 0 };
         let was = (self.unit, self.is_loose, self.is_full);
@@ -941,7 +1084,7 @@ impl Page {
             self.stale = true;
             self.draw();
         }
-        let over = unsafe { GetWindow(self.game, GW_HWNDPREV) };
+        let over = self.over_the_game();
         if self.shown && !moved && !sized && over == self.window {
             return;
         }
@@ -961,7 +1104,7 @@ impl Page {
     }
 
     fn slider(&self) -> Slider {
-        Slider { lane: self.lane_at(&self.view()), at: self.top(), most: self.most() }
+        Slider { lane: self.lane_at(&self.scrolled()), at: self.top(), most: self.most() }
     }
 
     pub(crate) fn draw_slider(&mut self, canvas: &Canvas, slider: &Slider, act: Act) {
@@ -990,23 +1133,39 @@ impl Page {
         };
         unsafe { SetWindowLongPtrW(self.window, GWLP_USERDATA, canvas.dc as isize) };
         self.spots.clear();
+        self.scrolls = None;
         let all = RECT { left: 0, top: 0, right: size.0, bottom: size.1 };
         canvas.fill(all, DARK);
+        let crown = self.has_chart().then(|| self.crown(&canvas, size.0));
         let row = self.tab_row(&canvas, size.0);
         self.is_apart = row.here + row.part > row.free;
+        self.crown_rows = crown.as_ref().map_or(self.crown_rows, |crown| crown.rows);
         match self.tab() {
             Tab::Manual => self.draw_manual(&mut canvas),
             Tab::Ask => self.draw_ask(&canvas),
+            Tab::Map if self.is_out() && !self.is_map => self.draw_gone(&canvas),
+            Tab::Map if self.has_chart() => {
+                self.draw_map(&canvas);
+                self.tips(&canvas);
+            }
+            Tab::Party if self.has_chart() => self.draw_party(&canvas),
+            Tab::Journal if self.has_chart() => self.draw_journal(&canvas),
             _ => self.draw_rows(&canvas),
         }
-        self.draw_tabs(&canvas, size.0, &row);
+        match crown {
+            Some(crown) => self.draw_crown(&canvas, size.0, &crown),
+            None => self.draw_tabs(&canvas, size.0, &row),
+        }
         if !self.is_loose {
             let (edge, side) = if self.widens_left { (RECT { right: self.u(EDGE), ..all }, loose::LEFT) } else { (RECT { left: size.0 - self.u(EDGE), ..all }, loose::RIGHT) };
             self.spots.push((RECT { top: self.u(HEAD), ..edge }, Act::Edge(side)));
         }
         self.canvas = Some(canvas);
         unsafe { InvalidateRect(self.window, null(), 0) };
-        if let Some(file) = &self.spots_file {
+        if let Some(file) = self.spots_file.clone().map(|mut file| {
+            file.push(if self.is_map { ".map" } else { "" });
+            file
+        }) {
             let told: String = self.spots.iter().map(|(room, act)| format!("{} {} {} {} {act:?}\n", room.left, room.top, room.right, room.bottom)).collect();
             let _ = std::fs::write(file, told);
         }
@@ -1018,6 +1177,10 @@ impl Page {
         canvas.fill(face, if self.over == Some(act) { QUIET } else { LIT });
         canvas.write(text, face, (letters, FW_NORMAL), if self.over == Some(act) { PAPER } else { INK }, MIDDLE);
         self.spots.push((room, act));
+    }
+
+    pub(crate) fn is_unread(&self, tab: Tab) -> bool {
+        tab == Tab::Spells && self.casting().is_some() || tab == Tab::Ask && self.talk.is_unread || tab == Tab::Changes && self.changes.iter().any(|one| one.state == State::Off) || tab == Tab::Try && self.tries.iter().any(|scenario| scenario.answer == Answer::default())
     }
 
     fn part(&self) -> Option<&'static str> {
@@ -1055,7 +1218,7 @@ impl Page {
         for &tab in &row.tabs {
             let room = RECT { left, top: 0, right: left + canvas.width(tab.name(), (letters, FW_SEMIBOLD)) + gap, bottom: head };
             let act = Act::Tab(tab);
-            let is_unread = tab == Tab::Ask && self.talk.is_unread || tab == Tab::Changes && self.changes.iter().any(|one| one.state == State::Off) || tab == Tab::Try && self.tries.iter().any(|scenario| scenario.answer == Answer::default());
+            let is_unread = self.is_unread(tab);
             let (paper, ink) = if tab == now { (DARK, INK) } else if self.over == Some(act) { (LIT, INK) } else { (PAPER, if is_unread { OWN } else { QUIET }) };
             canvas.fill(room, paper);
             if tab == now {
@@ -1067,3 +1230,7 @@ impl Page {
         }
     }
 }
+
+#[cfg(test)]
+#[path = "proof.rs"]
+mod proof;

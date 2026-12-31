@@ -1,0 +1,403 @@
+revision = 1
+depth = 10
+
+[place]
+level = 1
+x = 16
+y = 13
+facing = "east"
+name = "The maze"
+
+[[levels]]
+number = 1
+width = 20
+height = 20
+squares = [
+  { x = 0, y = 0, faces = "ooww", kind = "start" },
+  { x = 3, y = 0, faces = "ooww" },
+  { x = 4, y = 0, faces = "odwo" },
+  { x = 5, y = 0, faces = "oowd" },
+  { x = 6, y = 0, faces = "oowo" },
+  { x = 7, y = 0, faces = "oowo" },
+  { x = 8, y = 0, faces = "wowo" },
+  { x = 9, y = 0, faces = "wdwo" },
+  { x = 10, y = 0, faces = "oowd" },
+  { x = 11, y = 0, faces = "wowo" },
+  { x = 12, y = 0, faces = "wowo" },
+  { x = 13, y = 0, faces = "wowo" },
+  { x = 14, y = 0, faces = "dowo" },
+  { x = 15, y = 0, faces = "owwo" },
+  { x = 16, y = 0, faces = "ooww" },
+  { x = 17, y = 0, faces = "oowo" },
+  { x = 18, y = 0, faces = "odwo" },
+  { x = 19, y = 0, faces = "owwd" },
+  { x = 0, y = 1, faces = "doow" },
+  { x = 3, y = 1, faces = "ooow" },
+  { x = 4, y = 1, faces = "owoo", kind = "message" },
+  { x = 5, y = 1, faces = "ooow" },
+  { x = 6, y = 1, faces = "oooo" },
+  { x = 7, y = 1, faces = "odoo" },
+  { x = 8, y = 1, faces = "wowd" },
+  { x = 9, y = 1, faces = "wowo" },
+  { x = 10, y = 1, faces = "wooo" },
+  { x = 11, y = 1, faces = "wdwo" },
+  { x = 12, y = 1, faces = "wowd" },
+  { x = 13, y = 1, faces = "sowo" },
+  { x = 14, y = 1, faces = "wwdo" },
+  { x = 15, y = 1, faces = "owow" },
+  { x = 16, y = 1, faces = "ooow" },
+  { x = 17, y = 1, faces = "oooo" },
+  { x = 18, y = 1, faces = "owoo" },
+  { x = 19, y = 1, faces = "owow" },
+  { x = 0, y = 2, faces = "oodw" },
+  { x = 3, y = 2, faces = "ooow" },
+  { x = 4, y = 2, faces = "owoo" },
+  { x = 5, y = 2, faces = "woow" },
+  { x = 6, y = 2, faces = "wooo" },
+  { x = 7, y = 2, faces = "wdoo" },
+  { x = 8, y = 2, faces = "oowd" },
+  { x = 9, y = 2, faces = "oowo" },
+  { x = 10, y = 2, faces = "oowo" },
+  { x = 11, y = 2, faces = "owwo" },
+  { x = 12, y = 2, faces = "woww" },
+  { x = 13, y = 2, faces = "woso" },
+  { x = 14, y = 2, faces = "wwwo" },
+  { x = 15, y = 2, faces = "doow" },
+  { x = 16, y = 2, faces = "wooo" },
+  { x = 17, y = 2, faces = "wooo" },
+  { x = 18, y = 2, faces = "dwoo" },
+  { x = 19, y = 2, faces = "wwow" },
+  { x = 0, y = 3, faces = "doow" },
+  { x = 3, y = 3, faces = "woow" },
+  { x = 4, y = 3, faces = "wooo" },
+  { x = 5, y = 3, faces = "wowo" },
+  { x = 6, y = 3, faces = "wowo" },
+  { x = 7, y = 3, faces = "wwwo" },
+  { x = 8, y = 3, faces = "owow" },
+  { x = 9, y = 3, faces = "ooow" },
+  { x = 10, y = 3, faces = "oooo" },
+  { x = 11, y = 3, faces = "owoo" },
+  { x = 12, y = 3, faces = "ooww" },
+  { x = 13, y = 3, faces = "oowo" },
+  { x = 14, y = 3, faces = "oowo" },
+  { x = 15, y = 3, faces = "dodo" },
+  { x = 16, y = 3, faces = "wwwo" },
+  { x = 17, y = 3, faces = "ooww" },
+  { x = 18, y = 3, faces = "oodo" },
+  { x = 19, y = 3, faces = "owwo" },
+  { x = 0, y = 4, faces = "oodw" },
+  { x = 1, y = 4, faces = "oowo" },
+  { x = 2, y = 4, faces = "owwo" },
+  { x = 3, y = 4, faces = "owww" },
+  { x = 4, y = 4, faces = "ooww" },
+  { x = 5, y = 4, faces = "oowo" },
+  { x = 6, y = 4, faces = "oowo" },
+  { x = 7, y = 4, faces = "owwo" },
+  { x = 8, y = 4, faces = "owow" },
+  { x = 9, y = 4, faces = "woow" },
+  { x = 10, y = 4, faces = "wooo" },
+  { x = 11, y = 4, faces = "dwoo" },
+  { x = 12, y = 4, faces = "ooow" },
+  { x = 13, y = 4, faces = "oooo" },
+  { x = 14, y = 4, faces = "owoo" },
+  { x = 15, y = 4, faces = "oodw" },
+  { x = 16, y = 4, faces = "odwo" },
+  { x = 17, y = 4, faces = "oood" },
+  { x = 18, y = 4, faces = "oooo" },
+  { x = 19, y = 4, faces = "owoo" },
+  { x = 0, y = 5, faces = "ooow" },
+  { x = 1, y = 5, faces = "oooo" },
+  { x = 2, y = 5, faces = "owoo" },
+  { x = 3, y = 5, faces = "owow" },
+  { x = 4, y = 5, faces = "woow" },
+  { x = 5, y = 5, faces = "dooo" },
+  { x = 6, y = 5, faces = "wooo" },
+  { x = 7, y = 5, faces = "odoo", kind = "pit" },
+  { x = 8, y = 5, faces = "owod" },
+  { x = 9, y = 5, faces = "ooww" },
+  { x = 10, y = 5, faces = "oowo" },
+  { x = 11, y = 5, faces = "owdo" },
+  { x = 12, y = 5, faces = "woow", kind = "down", text = "to level 2" },
+  { x = 13, y = 5, faces = "wooo", kind = "spinner" },
+  { x = 14, y = 5, faces = "dwoo" },
+  { x = 15, y = 5, faces = "ooow" },
+  { x = 16, y = 5, faces = "owoo" },
+  { x = 17, y = 5, faces = "ooow" },
+  { x = 18, y = 5, faces = "oooo" },
+  { x = 19, y = 5, faces = "owoo" },
+  { x = 0, y = 6, faces = "ooow" },
+  { x = 3, y = 6, faces = "odow" },
+  { x = 4, y = 6, faces = "oowd" },
+  { x = 5, y = 6, faces = "owdo" },
+  { x = 6, y = 6, faces = "ooww" },
+  { x = 7, y = 6, faces = "owoo" },
+  { x = 8, y = 6, faces = "wwow" },
+  { x = 9, y = 6, faces = "ooow", kind = "dark" },
+  { x = 10, y = 6, faces = "oooo" },
+  { x = 11, y = 6, faces = "odoo" },
+  { x = 12, y = 6, faces = "oowd" },
+  { x = 13, y = 6, faces = "oowo" },
+  { x = 14, y = 6, faces = "oodo" },
+  { x = 15, y = 6, faces = "wooo" },
+  { x = 16, y = 6, faces = "dwoo" },
+  { x = 17, y = 6, faces = "ooow" },
+  { x = 18, y = 6, faces = "wooo" },
+  { x = 19, y = 6, faces = "dwoo" },
+  { x = 0, y = 7, faces = "dooo" },
+  { x = 3, y = 7, faces = "wwow" },
+  { x = 4, y = 7, faces = "ooow" },
+  { x = 5, y = 7, faces = "odoo", kind = "dark" },
+  { x = 6, y = 7, faces = "oood" },
+  { x = 7, y = 7, faces = "osoo" },
+  { x = 8, y = 7, faces = "owws" },
+  { x = 9, y = 7, faces = "ooow" },
+  { x = 10, y = 7, faces = "wooo" },
+  { x = 11, y = 7, faces = "wwoo" },
+  { x = 12, y = 7, faces = "doow" },
+  { x = 13, y = 7, faces = "wooo", kind = "teleporter", text = "to 14 east, 3 north" },
+  { x = 14, y = 7, faces = "dwoo" },
+  { x = 15, y = 7, faces = "ooww" },
+  { x = 16, y = 7, faces = "owdo" },
+  { x = 17, y = 7, faces = "ooow" },
+  { x = 18, y = 7, faces = "owwo" },
+  { x = 19, y = 7, faces = "oodw" },
+  { x = 0, y = 8, faces = "dodw" },
+  { x = 1, y = 8, faces = "wowo" },
+  { x = 2, y = 8, faces = "wowo" },
+  { x = 3, y = 8, faces = "wwwo" },
+  { x = 4, y = 8, faces = "doow" },
+  { x = 5, y = 8, faces = "wwoo" },
+  { x = 6, y = 8, faces = "woow" },
+  { x = 7, y = 8, faces = "wwoo" },
+  { x = 8, y = 8, faces = "wdow", kind = "message" },
+  { x = 9, y = 8, faces = "dood" },
+  { x = 10, y = 8, faces = "wowo" },
+  { x = 11, y = 8, faces = "wowo" },
+  { x = 12, y = 8, faces = "wwdo" },
+  { x = 15, y = 8, faces = "ooow" },
+  { x = 16, y = 8, faces = "owoo" },
+  { x = 17, y = 8, faces = "ooow" },
+  { x = 18, y = 8, faces = "owoo" },
+  { x = 19, y = 8, faces = "owow" },
+  { x = 0, y = 9, faces = "oodw" },
+  { x = 1, y = 9, faces = "oowo" },
+  { x = 2, y = 9, faces = "owwo" },
+  { x = 3, y = 9, faces = "ooww" },
+  { x = 4, y = 9, faces = "owdo" },
+  { x = 15, y = 9, faces = "ooow" },
+  { x = 16, y = 9, faces = "owoo" },
+  { x = 17, y = 9, faces = "ooow" },
+  { x = 18, y = 9, faces = "owoo" },
+  { x = 19, y = 9, faces = "owow" },
+  { x = 0, y = 10, faces = "ooow" },
+  { x = 1, y = 10, faces = "wooo", kind = "fight" },
+  { x = 2, y = 10, faces = "owoo" },
+  { x = 3, y = 10, faces = "doow" },
+  { x = 15, y = 10, faces = "doow" },
+  { x = 17, y = 10, faces = "woow" },
+  { x = 18, y = 10, faces = "owoo" },
+  { x = 19, y = 10, faces = "wwow" },
+  { x = 0, y = 11, faces = "woow" },
+  { x = 1, y = 11, faces = "wwwo" },
+  { x = 2, y = 11, faces = "ooow" },
+  { x = 3, y = 11, faces = "owdo" },
+  { x = 15, y = 11, faces = "oodw" },
+  { x = 16, y = 11, faces = "oowo" },
+  { x = 17, y = 11, faces = "odwo" },
+  { x = 15, y = 12, faces = "ooow" },
+  { x = 16, y = 12, faces = "oooo" },
+  { x = 17, y = 12, faces = "owoo" },
+  { x = 16, y = 13, faces = "oooo" },
+  { x = 17, y = 13, faces = "owoo" },
+]
+
+[[levels]]
+number = 2
+width = 20
+height = 20
+squares = [
+  { x = 4, y = 3, faces = "ooww", kind = "up", text = "to level 1" },
+  { x = 5, y = 3, faces = "oowo" },
+  { x = 6, y = 3, faces = "oowo" },
+  { x = 7, y = 3, faces = "oowo" },
+  { x = 8, y = 3, faces = "oowo" },
+  { x = 9, y = 3, faces = "owwo" },
+  { x = 11, y = 3, faces = "owdw", kind = "elevator", text = "levels 1 to 4" },
+  { x = 4, y = 4, faces = "ooow" },
+  { x = 5, y = 4, faces = "oooo" },
+  { x = 6, y = 4, faces = "oooo" },
+  { x = 7, y = 4, faces = "oooo" },
+  { x = 8, y = 4, faces = "oooo" },
+  { x = 9, y = 4, faces = "odoo" },
+  { x = 10, y = 4, faces = "wowd" },
+  { x = 11, y = 4, faces = "wwoo" },
+  { x = 4, y = 5, faces = "ooow" },
+  { x = 5, y = 5, faces = "oooo" },
+  { x = 6, y = 5, faces = "oooo" },
+  { x = 7, y = 5, faces = "oooo", kind = "chute", text = "to level 3" },
+  { x = 8, y = 5, faces = "oooo" },
+  { x = 9, y = 5, faces = "owoo" },
+  { x = 4, y = 6, faces = "woow" },
+  { x = 5, y = 6, faces = "wooo" },
+  { x = 6, y = 6, faces = "wooo" },
+  { x = 7, y = 6, faces = "wooo" },
+  { x = 8, y = 6, faces = "wooo" },
+  { x = 9, y = 6, faces = "wwoo", kind = "antimagic" },
+]
+
+[[party]]
+name = "Berta"
+race = "Human"
+class = "Fighter"
+alignment = "Good"
+level = 3
+age = 21
+hp = 24
+hp_max = 30
+status = "OK"
+ac = 3
+gold = 312
+xp = 4120
+xp_next = 5210
+spells = []
+scores = [{ name = "Strength", value = 17 }, { name = "I.Q.", value = 8 }, { name = "Piety", value = 7 }, { name = "Vitality", value = 15 }, { name = "Agility", value = 11 }, { name = "Luck", value = 10 }]
+items = [{ name = "Long Sword", is_equipped = true }, { name = "Large Shield", is_equipped = true }, { name = "Breast Plate", is_equipped = true }, { name = "Helm", is_equipped = true }, { name = "?Potion", is_unknown = true }]
+points = []
+
+[[party]]
+name = "Osric"
+race = "Dwarf"
+class = "Fighter"
+alignment = "Good"
+level = 2
+age = 34
+hp = 9
+hp_max = 22
+status = "OK"
+is_poisoned = true
+ac = 5
+gold = 88
+xp = 2310
+xp_next = 2890
+spells = []
+scores = [{ name = "Strength", value = 18 }, { name = "I.Q.", value = 7 }, { name = "Piety", value = 10 }, { name = "Vitality", value = 17 }, { name = "Agility", value = 8 }, { name = "Luck", value = 7 }]
+items = [{ name = "Mace", is_equipped = true }, { name = "Small Shield", is_equipped = true, is_cursed = true }, { name = "Chain Mail", is_equipped = true }]
+points = []
+
+[[party]]
+name = "Maren"
+race = "Human"
+class = "Priest"
+alignment = "Good"
+level = 3
+age = 25
+hp = 16
+hp_max = 18
+status = "OK"
+ac = 6
+gold = 145
+xp = 3990
+xp_next = 4980
+spells = ["Milwa", "Dios", "Badios", "Kalki", "Porfic", "Matu", "Manifo"]
+scores = [{ name = "Strength", value = 11 }, { name = "I.Q.", value = 9 }, { name = "Piety", value = 15 }, { name = "Vitality", value = 14 }, { name = "Agility", value = 10 }, { name = "Luck", value = 9 }]
+items = [{ name = "Staff", is_equipped = true }, { name = "Robes", is_equipped = true }]
+points = [{ school = "Priest", left = [3, 2, 0, 0, 0, 0, 0] }]
+
+[[party]]
+name = "Tilo"
+race = "Hobbit"
+class = "Thief"
+alignment = "Neutral"
+level = 3
+age = 19
+hp = 11
+hp_max = 14
+status = "Asleep"
+is_down = true
+ac = 7
+gold = 260
+xp = 3470
+xp_next = 4210
+spells = []
+scores = [{ name = "Strength", value = 10 }, { name = "I.Q.", value = 8 }, { name = "Piety", value = 7 }, { name = "Vitality", value = 11 }, { name = "Agility", value = 17 }, { name = "Luck", value = 15 }]
+items = [{ name = "Dagger", is_equipped = true }, { name = "Leather Armor", is_equipped = true }]
+points = []
+
+[[party]]
+name = "Quill"
+race = "Elf"
+class = "Mage"
+alignment = "Neutral"
+level = 2
+age = 102
+hp = 5
+hp_max = 7
+status = "OK"
+ac = 10
+gold = 41
+xp = 2600
+xp_next = 2940
+spells = ["Halito", "Mogref", "Katino", "Dumapic"]
+scores = [{ name = "Strength", value = 8 }, { name = "I.Q.", value = 17 }, { name = "Piety", value = 10 }, { name = "Vitality", value = 9 }, { name = "Agility", value = 13 }, { name = "Luck", value = 9 }]
+items = [{ name = "Staff", is_equipped = true }, { name = "?Scroll", is_unknown = true }]
+points = [{ school = "Mage", left = [2, 0, 0, 0, 0, 0, 0] }]
+
+[[party]]
+name = "Fenn"
+race = "Gnome"
+class = "Bishop"
+alignment = "Good"
+level = 1
+age = 48
+hp = 0
+hp_max = 6
+status = "Dead"
+is_down = true
+ac = 9
+gold = 0
+xp = 1180
+xp_next = 1000
+spells = ["Halito", "Dumapic"]
+scores = [{ name = "Strength", value = 9 }, { name = "I.Q.", value = 12 }, { name = "Piety", value = 13 }, { name = "Vitality", value = 8 }, { name = "Agility", value = 10 }, { name = "Luck", value = 6 }]
+items = [{ name = "Robes", is_equipped = true }]
+points = [{ school = "Mage", left = [1, 0, 0, 0, 0, 0, 0] }, { school = "Priest", left = [0, 0, 0, 0, 0, 0, 0] }]
+
+[[journal]]
+number = 1
+level = 1
+x = 0
+y = 0
+what = "depth"
+text = 'The party went into the maze for the first time.'
+
+[[journal]]
+number = 2
+level = 1
+x = 4
+y = 1
+what = "message"
+text = 'A plate on the wall: "Visitors are asked to leave by the way they came."'
+
+[[journal]]
+number = 3
+level = 0
+x = 0
+y = 0
+what = "level"
+text = 'Berta reached level 3.'
+
+[[journal]]
+number = 4
+level = 1
+x = 8
+y = 8
+what = "message"
+text = 'A voice in the dark counted the party and laughed at the number.'
+
+[[journal]]
+number = 5
+level = 1
+x = 14
+y = 2
+what = "death"
+text = 'Fenn was killed.'

@@ -8,7 +8,7 @@ Left out by `core/without-dos-programs.patch` and `core/left-out.txt`: the DOS p
 
 ## DOSBox-X and the parts in its source tree
 
-From https://github.com/joncampbell123/dosbox-x, commit `5ca87b10d73a5d1ed497ce0512f2db7992bcffcb`, version 2026.12.01.
+From https://github.com/joncampbell123/dosbox-x, branch `main-ai`, commit `a1c8acb649eb224f92c78fdac580082a5aba8fce` of December 30, 2026. The [previous build](../core-2026.12.01/README.md) uses `5ca87b10d73a5d1ed497ce0512f2db7992bcffcb`, version 2026.12.01.
 
 | Part | Copyright | Licence | Place |
 |---|---|---|---|
@@ -42,6 +42,23 @@ From https://github.com/joncampbell123/dosbox-x, commit `5ca87b10d73a5d1ed497ce0
 | whereami | Gregory Pakosz | MIT or WTFPL | `src/gui/whereami.c` |
 | ppscale | 2018-2020 Anton Shepelev | its own short permission | `src/output/ppscale.c` |
 | CRC-32 table | 1986 Gary S. Brown | free use | `src/dos/crc32.h` |
+
+### Files added on main-ai since December 1
+
+The table covers the new source files and headers under `src` and `include`, including platform-specific files that are outside the build. Of 51 new source files outside `src/tools`, `core/build.py` compiles 46. The tools and their test programs are separate from the emulator.
+
+| Part | Copyright as stated in the new files | Licence | Place |
+|---|---|---|---|
+| Wine replacements for the Windows System and MS Sans Serif fonts | 2004 Huw D M Davies, Dmitry Timoshkov | LGPL-2.1-or-later | `include/gui_sysfont.h` |
+| Windows 3.1 publishing interface | 2026 Matthew Hiltner | GPL-2.0-or-later | `include/win31_publish.h` |
+| CPU state, KVM, long mode, Voodoo hardware renderers | 2002-2021 The DOSBox Team | GPL-2.0-or-later | `include/core_kvm.h`, `include/cpu_state.h`, `src/cpu/{core_kvm,core_long,cpu_state}.cpp`, `src/hardware/voodoo_{d3d,d3d11,hw,metal,vulkan}.*` |
+| 3DNow!, V20, media instructions, segment limits, profiling and HX imports | 2026 The DOSBox-X Team | GPL-2.0-or-later | `include/media_insn.h`, `src/cpu/{amd3dnow,core_v20,media_insn,perf_jit}.*`, `core_dynrec/dyn_media_neon.h`, `core_normal/seglimit.h`, `src/misc/hx_dos_imports.cpp` |
+| AHCI, APIC and HPET | 2002-2026 The DOSBox-X Team | GPL-2.0-or-later | `src/hardware/{ahci,apic,hpet}.cpp` |
+| Mach8 video | 2026 The DOSBox Team | GPL-2.0-or-later | `src/hardware/vga_mach8.cpp` |
+| Microphone input, common code and ALSA and Core Audio backends | 2024 DOSBox-X Team | DOSBox-X project licence, no separate terms in these files | `src/hardware/mic_input.{cpp,h}`, `mic_input_alsa.cpp`, `mic_input_coreaudio.cpp` |
+| Z80, SSE, Weitek, PC-88, PC-98 BASIC, audio, storage, networking and USB | no separate author named | GPL-2.0-or-later | files bearing the GPL notice in `include`, `src/cpu`, `src/hardware` and `src/ints/pc98_n88basic*` |
+
+The remaining new files have no separate licence header. These include the long-mode and SSE4 instruction headers, device declarations, `src/debug/debug_long.h`, `src/fpu/fpu_soft80*` and `src/output/output_vulkan*`. The replacement ROM in `include/pc88_rom.h` is generated from [DOSBox-X's assembler sources](https://github.com/joncampbell123/dosbox-x/tree/a1c8acb649eb224f92c78fdac580082a5aba8fce/src/tools/pc88rom). The project describes its origin in the README there.
 
 ## Libraries linked in
 

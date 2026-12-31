@@ -193,7 +193,8 @@ impl Axes {
 
     fn away(&self, w: &World, axis: &Axis) -> Option<i32> {
         let home = axis.home.as_ref()?;
-        if home.with.as_ref().is_some_and(|id| !self.shared.flags[id].on.get()) {
+        let rests = !home.unless.is_empty() && self.shared.fields.matches(w, &home.unless);
+        if rests || home.with.as_ref().is_some_and(|id| !self.shared.flags[id].on.get()) {
             return None;
         }
         self.shared.fields.get(w, &home.value).map(|now| now as u16 as i16 as i32 - home.to)

@@ -4,6 +4,7 @@ use crate::input::{self, Controls, Input};
 use crate::shrink::Shrunk;
 use crate::Config;
 use session::{Layout, Live, Picture, Session};
+use std::collections::BTreeMap;
 use std::ops::Range;
 use std::ptr::{null, null_mut};
 use std::sync::atomic::{AtomicBool, AtomicU32, Ordering};
@@ -383,6 +384,8 @@ pub struct Window {
     places: Vec<String>,
     first: usize,
     beside: Option<plus::Companion>,
+    stands: BTreeMap<String, Placement>,
+    screens: String,
     rests: bool,
     plate: sign::Plate,
     strip: Option<strip::Strip>,
@@ -471,6 +474,8 @@ impl Window {
                 places: Vec::new(),
                 first: 0,
                 beside: (play && cfg.stage.is_none()).then(|| plus::Companion::beside(hwnd, &cfg.guide)).flatten(),
+                stands: cfg.settings.stands(),
+                screens: String::new(),
                 rests: cfg.away.is_some(),
                 plate: Default::default(),
                 strip: cfg.line.then(Default::default),
@@ -655,6 +660,11 @@ impl Window {
     }
 
     pub fn pump(&mut self, ctl: &mut Controls, test: bool) -> bool {
+        if let Some((key, down)) = self.beside.as_ref().and_then(|beside| beside.stroke()) {
+            if !self.beside.as_ref().is_some_and(|beside| beside.takes(key, down)) {
+                ctl.keyboard(key, down, false);
+            }
+        }
         if self.beside.iter().any(|beside| beside.beat(self.menu as isize)) {
             return false;
         }

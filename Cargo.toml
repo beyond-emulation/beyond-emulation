@@ -1,7 +1,7 @@
 [workspace]
 resolver = "2"
 members = ["crates/*", "tool"]
-exclude = ["core/work"]
+exclude = ["core/work", "core-2026.12.01/work"]
 
 [workspace.package]
 version = "0.1.0"
@@ -27,6 +27,7 @@ names = { path = "crates/names" }
 exam = { path = "crates/exam" }
 maker = { path = "crates/maker" }
 wish = { path = "crates/wish" }
+chart = { path = "crates/chart" }
 toml = "=0.8.2"
 toml_edit = "=0.20.2"
 picture = { path = "crates/picture" }

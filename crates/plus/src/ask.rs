@@ -21,6 +21,7 @@ const PUT_BACK: &str = "+ Put back as it was before";
 const TAKEN_BACK: &str = "- Taken back: the game stopped with this change";
 pub(crate) const CHANGING: &str = "Changing the game, one moment";
 const EXAMPLES: &str = "For example: What is this screen for? What do I do next? How do I get out of here?";
+const IN_A_MAZE: &str = "For example: What can I do here? What do I do next? How do I get out of here?";
 
 #[derive(Default, Deserialize, Serialize)]
 #[serde(default)]
@@ -89,7 +90,7 @@ fn line(text: &str) -> Row {
         return Row::Gap;
     }
     if let Some((key, what)) = bare.split_once(" | ") {
-        return Row::Key([key.trim_start_matches(['-', '|', ' ']).to_string(), String::new(), what.trim_end_matches(['|', ' ']).to_string()], false);
+        return Row::Key([key.trim_start_matches(['-', '|', ' ']).to_string(), String::new(), what.trim_end_matches(['|', ' ']).to_string()], false, None);
     }
     match bare.strip_prefix('#') {
         Some(head) => Row::Said(head.trim_start_matches(['#', ' ']).to_string()),
@@ -193,6 +194,11 @@ impl Said {
 }
 
 impl Talk {
+    pub fn none() -> Self {
+        let folder = PathBuf::new();
+        Self { all: Vec::new(), last: 0, caller: Caller::of(&folder), folder, looked: None, helper: None, is_unread: false, high: 0 }
+    }
+
     pub fn open(folder: PathBuf) -> Self {
         let told = std::fs::create_dir_all(&folder).and_then(|()| std::fs::write(folder.join(OPEN), std::process::id().to_string()));
         if let Err(why) = told {
@@ -304,11 +310,11 @@ impl Talk {
         }
     }
 
-    pub fn rows(&self, mine: &[One]) -> Vec<Row> {
+    pub fn rows(&self, mine: &[One], has_chart: bool) -> Vec<Row> {
         let mut rows = Vec::new();
         match (&self.helper, self.all.is_empty()) {
             (None, _) => rows.extend([Row::Plain(self.caller.says()), Row::Gap]),
-            (_, true) => rows.push(Row::Plain(EXAMPLES.into())),
+            (_, true) => rows.push(Row::Plain(if has_chart { IN_A_MAZE } else { EXAMPLES }.into())),
             _ => {}
         }
         for said in &self.all {
@@ -354,9 +360,9 @@ mod tests {
         std::fs::write(own.join("answer.md"), "At the **training** menu.\n\nF10 | leaves it").unwrap();
         assert!(looks(&mut talk) && talk.is_unread && !looks(&mut talk));
         for talk in [talk, Talk::open(folder.clone())] {
-            let rows = talk.rows(&[]);
+            let rows = talk.rows(&[], false);
             let is_said = |row: &Row| matches!(row, Row::Said(text) if text == "At the training menu.");
-            let is_key = |row: &Row| matches!(row, Row::Key([key, _, what], _) if key == "F10" && what == "leaves it");
+            let is_key = |row: &Row| matches!(row, Row::Key([key, _, what], ..) if key == "F10" && what == "leaves it");
             assert!(rows.iter().any(is_said) && rows.iter().any(is_key));
             assert_eq!(talk.last, 1);
             talk.close();
@@ -402,7 +408,7 @@ mod tests {
         change.back(&folder.join("game"), "it stopped");
         std::fs::write(own.join("answer.md"), "They are bigger.").unwrap();
         assert!(looks(&mut talk) && talk.all[0].done == [TAKEN, TAKEN_BACK]);
-        let rows = Talk::open(folder.clone()).rows(&[]);
+        let rows = Talk::open(folder.clone()).rows(&[], false);
         let done = |text: &str, worked| rows.iter().any(|row| matches!(row, Row::Done(own, is_so) if own == text && *is_so == worked));
         assert!(done("Sharp picture: now off", true) && done("Not done: the game was closed before", false));
         assert!(done("Passed on, true", true) && done("Passed on, false", true));

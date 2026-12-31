@@ -13,6 +13,7 @@ HERE = Path(__file__).resolve().parent
 STORE = HERE / "store"
 PORT = HERE / "target/release/port.exe"
 CORE = ("dosbox.wbx", "recording.wbx", "waterboxhost.dll", "settings.conf", "blank.img")
+CORE_SHA256 = "50a3cc592a2e7c91840addff727056a9bd5a3276429791ff5fe0eb809525547e"
 DEEPEST = 6
 
 
@@ -115,22 +116,28 @@ def blocked_here():
         return False
 
 
-def missing_core():
-    return [name for name in CORE if not (STORE / "core" / name).is_file()]
+def current_core():
+    folder = STORE / "core"
+    return all((folder / name).is_file() for name in CORE) and all(
+        hashlib.sha256((folder / name).read_bytes()).hexdigest() == CORE_SHA256
+        for name in ("dosbox.wbx", "recording.wbx")
+    )
 
 
-def cores(folder):
-    found = [path.read_bytes() for path in (folder / "store/core").glob("*.wbx")]
-    return {hashlib.sha256(data).hexdigest(): data for data in found}
-
-
-def install(game, to):
-    older = cores(to)
-    step([PORT, "install", game, "--to", to], "The playable folder")
-    kept = to / "Player"
-    if any(kept.glob("*.moment")):
-        for value in older.keys() - cores(to).keys():
-            (to / "store/core" / f"{value}.wbx").write_bytes(older[value])
+def build_core():
+    folder = STORE / "core"
+    # A saved moment identifies its core by this digest. Keep older copies
+    # available to the installer even when updating the build in place.
+    for name in ("dosbox.wbx", "recording.wbx"):
+        path = folder / name
+        if path.is_file():
+            data = path.read_bytes()
+            digest = hashlib.sha256(data).hexdigest()
+            if digest != CORE_SHA256 and not (folder / f"{digest}.wbx").exists():
+                (folder / f"{digest}.wbx").write_bytes(data)
+    step([sys.executable, HERE / "core" / "build.py", "--out", folder], "The core: fetching its sources and building it")
+    if not current_core():
+        sys.exit("The built core differs from the one described in core/README.md.")
 
 
 def main():
@@ -145,7 +152,7 @@ def main():
         for game in known_games():
             title = tomllib.loads((HERE / "games" / game / "game.toml").read_text(encoding="utf-8"))["title"]
             print(f"{game:14}{title:36}{'taken' if (STORE / 'games' / game).is_dir() else 'not yet':12}{'made/' + game if (HERE / 'made' / game / 'Play.exe').is_file() else 'not yet'}")
-        print(f"\nThe core: {'not built yet, made at the first game' if missing_core() else 'built'}")
+        print(f"\nThe core: {'main-ai built' if current_core() else 'main-ai will be built at the next game'}")
         return
     if not PORT.is_file() and blocked_here():
         sys.exit("Smart App Control is on in this Windows. It blocks programs that were just built on this PC, so the build would stop halfway. See docs/BUILDING.md, the paragraph on Smart App Control.")
@@ -153,11 +160,11 @@ def main():
         take(options.game, options.copy)
     elif not (STORE / "games" / options.game).is_dir():
         sys.exit(f"Say where your own copy is: python make.py {options.game} --copy FOLDER")
-    if missing_core():
-        step([sys.executable, HERE / "core" / "build.py", "--out", STORE / "core"], "The core: fetching its sources and building it")
+    if not current_core():
+        build_core()
     step(["cargo", "build", "--release", "--locked"], "The program")
     to = (options.to or HERE / "made" / options.game).resolve()
-    install(options.game, to)
+    step([PORT, "install", options.game, "--to", to], "The playable folder")
     print(f"\nDone. Start {to / 'Play.exe'}")
 
 

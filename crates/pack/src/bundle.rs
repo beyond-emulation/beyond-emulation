@@ -1,4 +1,6 @@
 use game::{read, write, Game};
+use session::Moment;
+use std::collections::BTreeMap;
 use std::fs::{self, OpenOptions};
 use std::os::windows::fs::OpenOptionsExt;
 use std::path::{Component, Path};
@@ -198,6 +200,41 @@ Do not publish this private installation as a public distribution.
     write(&root.join("Readme.txt"), readme.replace('\n', "\r\n").as_bytes())
 }
 
+fn saves(folder: &Path, by_core: &mut BTreeMap<String, usize>) -> Result<(), String> {
+    for entry in fs::read_dir(folder).into_iter().flatten().flatten() {
+        let path = entry.path();
+        if path.is_dir() {
+            saves(&path, by_core)?;
+        } else if path.extension().is_some_and(|end| end == "moment") {
+            if let Ok(moment) = Moment::from_bytes(&read(&path)?) {
+                *by_core.entry(moment.origin.core).or_default() += 1;
+            }
+        }
+    }
+    Ok(())
+}
+
+fn keep_cores(dest: &Path, stage: &Path) -> Result<(), String> {
+    let (cores, mut by_core) = (stage.join("store/core"), BTreeMap::new());
+    for folder in ["Player", "Scenarios"] {
+        saves(&dest.join(folder), &mut by_core)?;
+    }
+    for (print, count) in by_core {
+        if Game::core_file(&cores, &print).is_some() {
+            continue;
+        }
+        let kept = [game::store().join("core"), dest.join("store/core")].iter().find_map(|from| Game::core_file(from, &print));
+        match kept {
+            Some(path) => {
+                copy(&path, &cores.join(format!("{print}.wbx")))?;
+                println!("Saved games on an older core: {count}, its core {print} comes along");
+            }
+            None => println!("WARNING Saved games that cannot be opened: {count}, their core {print} is neither in the store nor in the installed copy"),
+        }
+    }
+    Ok(())
+}
+
 fn only_entry(dir: &Path, name: &str) -> Result<Option<fs::Metadata>, String> {
     let mut entries = fs::read_dir(dir).map_err(error)?;
     let Some(entry) = entries.next().transpose().map_err(error)? else { return Ok(None) };
@@ -245,7 +282,7 @@ pub fn install(game: &Game, kit: &Path, dest: &Path, without: &[String]) -> Resu
     let old = stage.join("previous");
     fs::create_dir(&old).map_err(error)?;
     let mut moved = Vec::new();
-    let result = assemble(game, kit, &stage, without).and_then(|()| {
+    let result = assemble(game, kit, &stage, without).and_then(|()| keep_cores(dest, &stage)).and_then(|()| {
         for name in CONTENTS {
             let target = dest.join(name);
             if target.exists() {

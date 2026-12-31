@@ -44,7 +44,7 @@ impl Window {
             add(menu, MF_STRING, PAGE, "What now?")?;
         }
         if self.beside.is_some() {
-            add(menu, MF_STRING, BESIDE, "Plus page")?;
+            add(menu, MF_STRING, BESIDE, "Plus Page")?;
         }
         Ok(())
     }
@@ -61,7 +61,8 @@ impl Window {
                 add(help, MF_GRAYED, 0, &manual.missing(0))?;
                 first += 1;
             } else if let Some(key) = cfg.guide.key() {
-                add(help, MF_STRING, FOLLOW, &format!("Show the manual page for this screen\t{}", key.to_uppercase()))?;
+                let what = if cfg.guide.charts() { "Turn the manual to what the game shows" } else { "Show the manual page for this screen" };
+                add(help, MF_STRING, FOLLOW, &format!("{what}\t{}", key.to_uppercase()))?;
                 first += 1;
             }
             for booklet in &manual.0 {

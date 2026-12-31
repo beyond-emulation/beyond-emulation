@@ -1,4 +1,5 @@
 use crate::fields::{At, Fields, Test};
+use crate::guide::Guide;
 use crate::paint::Theme;
 use crate::way::Marks;
 use serde::Deserialize;
@@ -47,6 +48,7 @@ pub struct Config {
     pub theme: Option<Theme>,
     pub bench: Option<crate::bench::Format>,
     pub hands: BTreeMap<String, Hands>,
+    pub chart: Option<crate::trail::Spec>,
 }
 
 #[derive(Clone, Deserialize, Default)]
@@ -217,6 +219,7 @@ pub enum Action {
         lines: Vec<String>,
     },
     Marks(Marks),
+    Guide(Guide),
     Notes {
         notes: Vec<Note>,
     },
@@ -308,6 +311,9 @@ pub struct Home {
     #[serde(default)]
     pub reach: i32,
     pub with: Option<String>,
+    /// While this holds it stays where he left it.
+    #[serde(default)]
+    pub unless: Vec<Test>,
 }
 
 #[derive(Deserialize)]
@@ -441,7 +447,7 @@ impl Spec {
         check(&self.when)?;
         check(&self.unless)?;
         match &self.action {
-            Action::Reticle { .. } | Action::Notes { .. } if !self.enter.is_empty() || !self.leave.is_empty() => {
+            Action::Reticle { .. } | Action::Notes { .. } | Action::Guide(_) if !self.enter.is_empty() || !self.leave.is_empty() => {
                 return Err("use field conditions for a reticle and for notes".into())
             }
             Action::Notes { notes } => {
@@ -450,6 +456,7 @@ impl Spec {
                 }
                 notes.iter().try_for_each(|note| check(&note.when).and_then(|()| check(&note.keep)))?;
             }
+            Action::Guide(guide) => guide.validate(fields)?,
             Action::Number { old, new, .. } if old.len() != new.len() || old.is_empty() => {
                 return Err("the byte lists must be the same nonzero length".into())
             }
@@ -466,7 +473,7 @@ impl Spec {
                 for a in axis.iter().chain(sets.iter().flat_map(|set| &set.axis)) {
                     fields.require(&a.value)?;
                     a.below.iter().try_for_each(|name| fields.require(name))?;
-                    a.home.iter().try_for_each(|home| fields.require(&home.value))?;
+                    a.home.iter().flat_map(|home| home.unless.iter().map(|test| &test.name).chain([&home.value])).try_for_each(|name| fields.require(name))?;
                     a.finer.iter().chain(&a.of).try_for_each(|name| fields.require(name))?;
                     if a.grain < 1. || a.add && a.grain.fract() != 0. || !a.whole() {
                         return Err(format!("the values of {} must be whole grains apart", a.value));
@@ -564,6 +571,13 @@ impl Spec {
             _ => Vec::new(),
         };
         self.help_line().map(|line| (self.when.clone(), line)).into_iter().chain(more).collect()
+    }
+
+    pub fn page_lines(&self) -> Vec<(Vec<Test>, String)> {
+        match (&self.action, self.help.as_deref().and_then(|help| help.split_once(", "))) {
+            (Action::Slots { save, load, .. }, Some((saves, loads))) => [(save, saves), (load, loads)].map(|(key, text)| (self.when.clone(), format!("{}  {text}", told(&key.0)))).into(),
+            _ => self.help_lines(),
+        }
     }
 
     pub fn help_line(&self) -> Option<String> {

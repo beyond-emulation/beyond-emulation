@@ -1,5 +1,6 @@
 use crate::canvas::{Canvas, Letters, LEFT, LINES, MIDDLE, RIGHT};
 use crate::ask::CHANGING;
+use crate::keys;
 use crate::menu::{lines, parted, Item, Line, PUT_BACK};
 use crate::mine::State;
 use crate::page::{size_of_room, Act, Page, Tab, DARK, DIM, EDGE, FOLLOWED, HEAD, INK, LANE, LIT, OVER, OWN, PAPER, QUIET};
@@ -9,9 +10,10 @@ use windows_sys::Win32::Foundation::*;
 use windows_sys::Win32::Graphics::Gdi::{FW_NORMAL, FW_SEMIBOLD};
 
 const KNOWN: [&str; 5] = ["Changes", "Help", "Play", "Cheats", "Saves"];
-const OURS: &str = "Plus page";
+const OURS: &str = crate::bar::NAME;
 const WHAT_NOW: &str = "What now?";
 const FULL: &str = "Full screen";
+const FULL_KEY: &str = "Alt+Enter";
 const NOT_HIS: &str = "Short tests, separate from your game. Your game is saved first, and nothing in it changes. One click takes you back to exactly where you were.";
 const BACK: &str = "Back to my game, exactly where I was";
 const TO_ASK: &str = "Click here and type a question about the game";
@@ -34,7 +36,7 @@ pub(crate) enum Row {
     Said(String),
     Asked(String),
     Done(String, bool),
-    Key([String; 3], bool),
+    Key([String; 3], bool, Option<Act>),
     Buttons(Vec<(String, String, Act)>),
     Entry(String, String, Act, bool),
     Made(String, &'static str, Act),
@@ -126,7 +128,11 @@ impl Page {
 
     pub(crate) fn tabs(&self) -> Vec<Tab> {
         let comes = |tab: Tab| !self.guide.runs() && self.kept.tab == Some(tab);
-        let mut tabs = vec![Tab::Manual];
+        let mut tabs = self.charted();
+        if self.is_map {
+            return tabs;
+        }
+        tabs.push(Tab::Manual);
         tabs.extend(self.guide.has_cards().then_some(Tab::Now));
         tabs.extend([Tab::Ask, Tab::Keys]);
         tabs.extend((comes(Tab::Play) || !self.menu.is_empty()).then_some(Tab::Play));
@@ -209,13 +215,21 @@ impl Page {
     }
 
     fn keys(&self) -> Vec<Row> {
-        let has_pad = self.now.keys.iter().any(|[_, pad, _]| !pad.is_empty());
+        let told = self.atlas.chart.iter().flat_map(|chart| &chart.keys).map(|key| [keys::named(&key.key), String::new(), key.text.clone()]);
+        let now: Vec<_> = told.chain(self.now.keys.iter().cloned()).collect();
+        let has_pad = now.iter().any(|[_, pad, _]| !pad.is_empty());
         let mut rows = Vec::new();
-        if !self.now.keys.is_empty() {
-            rows.push(Row::Head("Controls for this screen".into()));
-            rows.extend(self.now.keys.iter().map(|cells| match cells {
-                [key, pad, what] if key.is_empty() && pad.is_empty() => Row::Said(what.clone()),
-                _ => Row::Key(cells.clone(), has_pad),
+        if !now.is_empty() {
+            rows.push(Row::Head(if !self.has_chart() { "Controls for this screen".into() } else if self.here().is_empty() { "Controls right now".into() } else { format!("Controls: {}", self.here()) }));
+            if now.iter().any(|[key, ..]| self.pressing(key).is_some()) {
+                rows.push(Row::Plain("Click a line and the game gets that key.".into()));
+            }
+            rows.extend(now.into_iter().map(|cells| match cells {
+                [key, pad, what] if key.is_empty() && pad.is_empty() => Row::Said(what),
+                _ => {
+                    let act = self.pressing(&cells[0]);
+                    Row::Key(cells, has_pad, act)
+                }
             }));
         }
         let is_switch = |item: &Item| self.bar("Changes").iter().any(|change| change.label == parted(&item.label).0);
@@ -225,13 +239,24 @@ impl Page {
             rows.push(Row::Head("At any time".into()));
         }
         if let Some(key) = self.guide.key() {
-            rows.push(Row::Key([key.to_uppercase(), String::new(), "Show the manual page for this screen".into()], has_pad));
+            let what = if self.has_chart() { "Turn the manual to what the game shows" } else { "Show the manual page for this screen" };
+            rows.push(Row::Key([key.to_uppercase(), String::new(), what.into()], has_pad, self.pressing(key)));
         }
         for item in always {
             let (left, right) = parted(&item.label);
-            rows.push(if right.is_empty() { Row::Plain(left) } else { Row::Key([left, String::new(), right], has_pad) });
+            let act = self.pressing(&left);
+            rows.push(if right.is_empty() { Row::Plain(left) } else { Row::Key([left, String::new(), right], has_pad, act) });
         }
         rows
+    }
+
+    fn pressing(&self, key: &str) -> Option<Act> {
+        if !self.has_chart() {
+            return None;
+        }
+        let has_key = |item: &&Item| item.id != 0 && (item.right == key || key == FULL_KEY && item.label == FULL);
+        let item = || self.menu.iter().find(has_key).map(|item| Act::Do(item.id));
+        keys::single(key).map(Act::Press).or_else(item)
     }
 
     fn cards(&self) -> Vec<Vec<Row>> {
@@ -242,20 +267,22 @@ impl Page {
         };
         let card = |card: &layer::Card| std::iter::once(Row::Head(card.title.clone())).chain(card.lines.iter().map(row)).chain([Row::Gap]).collect();
         if self.now.cards.is_empty() {
-            return vec![vec![Row::Plain("There is no help for this screen yet.".into())]];
+            return vec![vec![Row::Plain(if self.has_chart() { "There is no help for this moment yet." } else { "There is no help for this screen yet." }.into())]];
         }
         self.now.cards.iter().map(card).collect()
     }
 
     fn blocks(&self) -> Vec<Vec<Row>> {
         match self.tab() {
-            Tab::Manual => Vec::new(),
+            Tab::Map | Tab::Party | Tab::Journal | Tab::Manual => Vec::new(),
             Tab::Now => self.cards(),
-            Tab::Ask => vec![self.talk.rows(&self.changes)],
+            Tab::Spells => vec![self.spells()],
+            Tab::Ask => vec![self.talk.rows(&self.changes, self.has_chart())],
             Tab::Keys => vec![self.keys()],
             Tab::Play => vec![self.play()],
             Tab::Changes => vec![self.changes()],
             Tab::Try => vec![self.tries()],
+            Tab::Options => vec![self.options()],
         }
     }
 
@@ -276,7 +303,7 @@ impl Page {
         rows.push(Row::Gap);
         rows.extend(card.keys.iter().map(|line| {
             let (key, what) = line.split_once(" : ").unwrap_or(("", line));
-            Row::Key([key.trim().to_string(), String::new(), what.trim().to_string()], false)
+            Row::Key([key.trim().to_string(), String::new(), what.trim().to_string()], false, None)
         }));
         rows.push(Row::Gap);
         if !card.question.is_empty() {
@@ -308,7 +335,7 @@ impl Page {
         let many = fitting.clamp(1, blocks.len().max(1) as i32);
         let each = (wide - gap * (many - 1)) / many;
         let mut tall = vec![0; many as usize];
-        let widest = |row: &Row| if let Row::Key([key, ..], _) = row { canvas.width(key, (self.u(15), FW_SEMIBOLD)) + self.u(EDGE) * 3 } else { 0 };
+        let widest = |row: &Row| if let Row::Key([key, ..], _, act) = row { canvas.width(key, (self.t(15), FW_SEMIBOLD)) + self.u(EDGE) * if act.is_some() { 6 } else { 3 } } else { 0 };
         self.column = blocks.iter().flatten().map(widest).max().unwrap_or(0);
         let mut places = Vec::new();
         for block in &blocks {
@@ -332,7 +359,7 @@ impl Page {
     }
 
     fn touch(&mut self, canvas: &Canvas, face: RECT, act: Act, plain: COLORREF, view: &RECT) -> COLORREF {
-        let is_pressed = matches!((act, self.pressed), (Act::Do(id), Some((which, _))) if id == which);
+        let is_pressed = matches!((act, self.pressed), (Act::Do(id), Some((which, _))) if id == which) || matches!(act, Act::Caster(who) if self.caster() == Some(who));
         let is_over = self.over == Some(act);
         let (paper, ink) = match (is_pressed, is_over) {
             (true, _) => (FOLLOWED, PAPER),
@@ -354,13 +381,13 @@ impl Page {
 
     fn row(&mut self, canvas: &Canvas, row: &Row, room: RECT, view: Option<&RECT>) -> i32 {
         let (wide, edge) = (room.right - room.left, self.u(EDGE));
-        let (plain, bold) = ((self.u(15), FW_NORMAL), (self.u(15), FW_SEMIBOLD));
+        let (plain, bold) = ((self.t(15), FW_NORMAL), (self.t(15), FW_SEMIBOLD));
         let seen = |high: i32| view.filter(|view| room.top + high > view.top && room.top < view.bottom);
         let line = |high: i32| RECT { bottom: room.top + high, ..room };
         match row {
             Row::Gap => self.u(12),
             Row::Head(text) => {
-                let letters = (self.u(17), FW_SEMIBOLD);
+                let letters = (self.t(17), FW_SEMIBOLD);
                 let high = canvas.high(text, wide, letters) + edge * 2;
                 if seen(high).is_some() {
                     canvas.write(text, RECT { top: room.top + edge, ..line(high) }, letters, FOLLOWED, LINES);
@@ -369,14 +396,14 @@ impl Page {
                 high + edge
             }
             Row::Lit(text) => {
-                let high = self.u(23);
+                let high = self.s(23);
                 if seen(high).is_some() {
                     canvas.write(text, line(high), bold, FOLLOWED, LEFT);
                 }
                 high
             }
             Row::Line(text) => {
-                let step = (self.u(15) * 62 / 100).min(wide / LETTERS).max(1);
+                let step = (self.t(15) * 62 / 100).min(wide / LETTERS).max(1);
                 let (high, letters) = (step * 100 / 62 * 3 / 2, (step * 100 / 62, FW_NORMAL));
                 if seen(high).is_some() {
                     let (mut at, mut end) = (0, 0);
@@ -401,7 +428,7 @@ impl Page {
                 high
             }
             Row::Done(text, worked) => {
-                let split = self.u(24);
+                let split = self.s(24);
                 let high = canvas.high(text, wide - split, bold) + edge;
                 if seen(high).is_some() {
                     let ink = if *worked { FOLLOWED } else { OWN };
@@ -417,20 +444,34 @@ impl Page {
                 }
                 high
             }
-            Row::Key([key, pad, what], has_pad) => {
-                let (first, second) = (self.column.clamp(self.u(110), wide * 2 / 5), if *has_pad { self.u(90).min(wide / 4) } else { 0 });
+            Row::Key([key, pad, what], has_pad, act) => {
+                let (first, second) = (self.column.clamp(self.s(110), wide * 2 / 5), if *has_pad { self.s(90).min(wide / 4) } else { 0 });
                 let rest = RECT { left: room.left + first + second, ..room };
                 let own = RECT { right: room.left + first - edge, ..room };
-                let high = canvas.high(what, rest.right - rest.left, plain).max(canvas.high(key, own.right - own.left, bold)).max(self.u(20)) + self.u(5);
-                if seen(high).is_some() {
-                    canvas.write(key, RECT { bottom: room.top + high, ..own }, bold, INK, LINES);
-                    canvas.write(pad, RECT { left: room.left + first, right: rest.left - edge, ..line(high) }, plain, QUIET, LINES);
-                    canvas.write(what, RECT { bottom: room.top + high, ..rest }, plain, INK, LINES);
+                let high = canvas.high(what, rest.right - rest.left, plain).max(canvas.high(key, own.right - own.left, bold)).max(self.s(20)) + self.u(5);
+                let Some(act) = *act else {
+                    if seen(high).is_some() {
+                        canvas.write(key, RECT { bottom: room.top + high, ..own }, bold, INK, LINES);
+                        canvas.write(pad, RECT { left: room.left + first, right: rest.left - edge, ..line(high) }, plain, QUIET, LINES);
+                        canvas.write(what, RECT { bottom: room.top + high, ..rest }, plain, INK, LINES);
+                    }
+                    return high;
+                };
+                let high = high + self.u(5);
+                if let Some(view) = seen(high) {
+                    let face = RECT { left: room.left - self.u(3), right: room.right + edge, ..line(high - self.u(4)) };
+                    let ink = self.touch(canvas, face, act, DARK, view);
+                    let cap = RECT { left: room.left, top: face.top + self.u(3), right: room.left + (canvas.width(key, bold) + edge * 2).max(face.bottom - face.top - self.u(6)), bottom: face.bottom - self.u(3) };
+                    canvas.fill(cap, LIT);
+                    canvas.write(key, cap, bold, INK, MIDDLE);
+                    let top = room.top + self.u(3);
+                    canvas.write(pad, RECT { left: room.left + first, top, right: rest.left - edge, bottom: face.bottom }, plain, QUIET, LINES);
+                    canvas.write(what, RECT { top, bottom: face.bottom, ..rest }, plain, ink, LINES);
                 }
                 high
             }
             Row::Write(empty, hint) => {
-                let (lane, step, rim, letters) = (self.u(LANE), self.u(23), self.u(2), (self.u(16), FW_NORMAL));
+                let (lane, step, rim, letters) = (self.u(LANE), self.s(23), self.u(2), (self.t(16), FW_NORMAL));
                 let (lines, caret) = wrapped(canvas, &self.typed, wide - lane * 2, letters);
                 let tall = step * lines.len().max(2) as i32 + edge * 2;
                 if let Some(view) = seen(tall + step) {
@@ -450,14 +491,14 @@ impl Page {
                         canvas.fill(RECT { left, top: top + rim, right: left + rim, bottom: top + step - rim }, OWN);
                     }
                     let below = RECT { top: face.bottom, bottom: face.bottom + step, ..face };
-                    canvas.write(if is_on { SENDS } else { hint }, below, (self.u(14), FW_NORMAL), if is_on { OWN } else { QUIET }, LEFT);
+                    canvas.write(if is_on { SENDS } else { hint }, below, (self.t(14), FW_NORMAL), if is_on { OWN } else { QUIET }, LEFT);
                     self.reach(face, Act::Write, view);
                 }
                 tall + step
             }
             Row::Buttons(all) => {
-                let many = (wide / self.u(170)).clamp(1, all.len().max(1) as i32);
-                let (each, step) = (wide / many, self.u(40));
+                let many = (wide / self.s(170)).clamp(1, all.len().max(1) as i32);
+                let (each, step) = (wide / many, self.s(40));
                 for (number, (name, key, act)) in all.iter().enumerate() {
                     let (column, down) = (number as i32 % many, number as i32 / many * step);
                     let (left, top) = (room.left + column * each, room.top + down);
@@ -470,7 +511,7 @@ impl Page {
                 (all.len() as i32 + many - 1) / many * step + edge
             }
             Row::Entry(left, right, act, is_button) => {
-                let high = self.u(if *is_button { 34 } else { 27 });
+                let high = self.s(if *is_button { 34 } else { 27 });
                 if let Some(view) = seen(high) {
                     let face = RECT { bottom: room.top + high - self.u(if *is_button { 4 } else { 1 }), ..room };
                     let ink = self.touch(canvas, face, *act, if *is_button { LIT } else { DARK }, view);
@@ -482,7 +523,7 @@ impl Page {
                 high
             }
             Row::Made(text, button, act) => {
-                let (own, tall) = (canvas.width(button, plain) + edge * 4, self.u(28));
+                let (own, tall) = (canvas.width(button, plain) + edge * 4, self.s(28));
                 let high = canvas.high(text, wide - own - edge * 2, plain).max(tall) + edge;
                 if let Some(view) = seen(high) {
                     let face = RECT { left: room.right - own, bottom: room.top + tall, ..room };
@@ -493,7 +534,7 @@ impl Page {
                 high
             }
             Row::Fold(name, many) => {
-                let high = self.u(32);
+                let high = self.s(32);
                 if let Some(view) = seen(high) {
                     let which = self.folds.len();
                     self.folds.push(name.clone());
@@ -506,31 +547,31 @@ impl Page {
                 high
             }
             Row::Tick { name, why, item } => {
-                let (box_wide, small) = (self.u(26), (self.u(14), FW_NORMAL));
+                let (box_wide, small) = (self.s(26), (self.t(14), FW_NORMAL));
                 let is_roomy = wide >= self.u(ROOMY);
-                let split = if is_roomy { box_wide + self.u(262) } else { box_wide };
+                let split = if is_roomy { box_wide + self.s(262) } else { box_wide };
                 let more = canvas.high(why, wide - split - edge, small);
-                let high = if why.is_empty() { self.u(26) } else if is_roomy { more.max(self.u(18)) + self.u(8) } else { self.u(24) + more + edge };
+                let high = if why.is_empty() { self.s(26) } else if is_roomy { more.max(self.s(18)) + self.u(8) } else { self.s(24) + more + edge };
                 if let Some(view) = seen(high) {
                     let ink = if item.is_grey { DIM } else { self.touch(canvas, line(high - self.u(1)), Act::Do(item.id), DARK, view) };
-                    let side = self.u(15);
+                    let side = self.s(15);
                     let mark = RECT { left: room.left + edge, top: room.top + self.u(5), right: room.left + edge + side, bottom: room.top + self.u(5) + side };
                     canvas.fill(mark, if item.is_on { FOLLOWED } else { QUIET });
                     if item.is_on {
-                        canvas.write("\u{2713}", mark, (self.u(13), FW_SEMIBOLD), PAPER, MIDDLE);
+                        canvas.write("\u{2713}", mark, (self.s(13), FW_SEMIBOLD), PAPER, MIDDLE);
                     } else {
                         let rim = self.u(1).max(1);
                         canvas.fill(RECT { left: mark.left + rim, top: mark.top + rim, right: mark.right - rim, bottom: mark.bottom - rim }, DARK);
                     }
-                    let own = RECT { left: room.left + box_wide, top: room.top + self.u(3), right: if is_roomy { room.left + split - edge } else { room.right }, bottom: room.top + self.u(24) };
+                    let own = RECT { left: room.left + box_wide, top: room.top + self.u(3), right: if is_roomy { room.left + split - edge } else { room.right }, bottom: room.top + self.s(24) };
                     canvas.write(name, own, plain, ink, LEFT);
-                    let below = if is_roomy { self.u(4) } else { self.u(23) };
+                    let below = if is_roomy { self.u(4) } else { self.s(23) };
                     canvas.write(why, RECT { left: room.left + split, top: room.top + below, right: room.right - edge, bottom: room.top + high }, small, if ink == INK { QUIET } else { ink }, LINES);
                 }
                 high
             }
             Row::Pick(name, all) => {
-                let (top, step) = (self.u(26), self.u(32));
+                let (top, step) = (self.s(26), self.s(32));
                 if seen(top).is_some() {
                     canvas.write(name, line(top), bold, INK, LEFT);
                 }

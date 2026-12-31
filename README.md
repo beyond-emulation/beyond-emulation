@@ -37,12 +37,12 @@ A button "Detach" lets the window stand on its own. It was tried without a visib
 
 | Game | From | What is added |
 |---|---|---|
-| Flames of Freedom (Midwinter II) | Maelstrom Games, MicroProse, 1991 | The same few keys, mouse or gamepad in all 22 ways of moving; aiming and firing with the mouse; the 3D world drawn sharp and smooth at the size of the window; pages that say what to do next, for every vehicle, every island and the last battle, with numbers on the map for where to go; pace, pause, saving anywhere; your manual beside the game, turning with it; fifteen repairs |
+| Flames of Freedom (Midwinter II) | Maelstrom Games, MicroProse, 1991 | The same few keys, mouse or gamepad in all 22 ways of moving; aiming and firing with the mouse; the 3D world drawn sharp and smooth at the size of the window; pages that say what to do next, for every vehicle, every island and the last battle, with numbers on the map for where to go; pace, pause, saving anywhere; your manual beside the game, turning with it; directions under the picture on Lobos and Dhafra; sixteen repairs |
 | Hard Nova | Malibu Interactive, Electronic Arts, 1990 | Arrow keys or gamepad to walk, turn and fly; a key that holds time while you think; pace, pause, saving anywhere; position, money and keys beside the picture; one repair |
 | Breach 2 | Omnitrend Software, Mindcraft, 1990 | Every order of a mission on one key or pad button; the health of each marine beside the picture; pause, saving anywhere |
 | Ports of Call | Rolf-Dieter Klein, Martin Ulrich, 1998 | WASD, arrow keys or gamepad in the harbour, full ahead and full astern on one key each; pause, also while steering; saving anywhere |
 | Castlevania | Distinctive Software, Konami, 1990 | Arrow keys, WASD or gamepad, whip and jump on one key each; pause, saving anywhere; two repairs |
-| Wizardry: Proving Grounds of the Mad Overlord | Sir-Tech, 1981 | Two repairs: the spell KANDI finds a lost companion, and a companion lost while being raised from the dead is shown as lost; your manual beside the game, turning with it |
+| Wizardry: Proving Grounds of the Mad Overlord | Sir-Tech, 1981 | Two repairs: the spell KANDI finds a lost companion, and a companion lost while being raised from the dead is shown as lost; your manual beside the game, turning with it; a map of explored squares, party, journal and spells |
 
 *Flames of Freedom* is the furthest along: a 3D game, with every way of moving and every weapon on the same few keys, mouse or gamepad.
 
@@ -66,6 +66,8 @@ It checks your copy file by file, fetches the public sources of the core and bui
 
 For another game, put its name in place of `flames`: `hardnova`, `breach2`, `portsofcall`, `castlevania`, `wizardry1`.
 
+All six games now use the [main-ai build of DOSBox-X](core/README.md). When updating a playable folder, `make.py` keeps the core needed by your older saves. If you only have the save, you can [rebuild the December 1 core](core-2026.12.01/README.md).
+
 The first time takes about ten minutes on a fast PC with a fast line, longer on others. The window counts seven steps for the core; in the first one nothing moves while 1.2 GB are fetched. Lines that begin with "warning" do no harm. It is finished when the last line says "Done. Start" and the place of `Play.exe`.
 
 Which copies are accepted: [docs/YOUR-COPY.md](docs/YOUR-COPY.md).
@@ -73,14 +75,13 @@ Which copies are accepted: [docs/YOUR-COPY.md](docs/YOUR-COPY.md).
 ## How it works
 
 - **The core** is an emulator, DOSBox-X, changed so that our program can stop it at any instruction of the game, read and write its memory, and save the whole machine at any moment. It runs inside BizHawk's Waterbox, so the same start always gives the same result.
-  The same core on DOSBox-X's newer branch `main-ai` is in [core/main-ai](core/main-ai/README.md); the games move to it one by one as they pass their checks on it.
 - **The layer** acts at exact places in the original program while it runs. The game's files stay as they are. What it does for a game is written in a few small text files under `games/`.
 - **The tool**, `port`, is how a game gets there: it runs a game without a window, finds places and numbers in it, tries a change against the unchanged game and compares memory, picture and sound. Its commands: [docs/TOOL.md](docs/TOOL.md).
 - **The player**, `Play.exe`, is the window with the menus and the companion window beside it.
 
 ## This is not DOSBox-X
 
-The core is our own changed copy of DOSBox-X. The people of the DOSBox-X project did not make it and do not support it. Please do not report faults of this program to them or on their Discord. Report them here, under "Issues". Most of our changes were written by AI coding agents, and DOSBox-X takes no AI-generated code into its main version ([its rules](https://github.com/joncampbell123/dosbox-x/blob/5ca87b10d73a5d1ed497ce0512f2db7992bcffcb/CODE_OF_CONDUCT.md)).
+The core is our own changed copy of DOSBox-X. The people of the DOSBox-X project did not make it and do not support it. Please do not report faults of this program to them or on their Discord. Report them here, under "Issues".
 
 ## State
 

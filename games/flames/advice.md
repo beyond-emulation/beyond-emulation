@@ -40,7 +40,7 @@ The last battle: what decided it
 - Missiles short (under 20): number 1 on the map, the store on Ghazal, 30 more every hour. Before the Zeppelins and before the last three it has to be done.
 - The 50 Zeppelins: be at number 2 off Agora before hour 44 and rest there until then. Alone they were gone in 30 to 80 seconds. Before hour 43 biplanes guard them: nothing was hit in ten tries.
 - The last three (20 Zeppelins, 6 helicopters, 10 biplanes): on the ground at number 1 when they come in hour 52: 29 hits for 7 losses. In the air there: 8 of 8 lost, nothing hit. What is left goes over land again in hours 57 to 59.
-- All 19 gone: out to the open sea, rest 12 hours, again and again, until the commander speaks. No more fights. Not near the edge of the map: beyond it the sub is lost, 10 times out of 10.
+- All 19 gone: out to the open sea, rest 12 hours, again and again, until the commander speaks. No more fights. At the edge of the map he is stopped and nothing is lost (switch No loss at the edge of the map, on from the start; with it off the sub is lost there, 10 times out of 10).
 
 Nobody tried
 - The other islands, Beni Mazar as a base, a battle with fewer than eight islands free by a person, other vehicles than the Flying Sub for a whole battle by a person.

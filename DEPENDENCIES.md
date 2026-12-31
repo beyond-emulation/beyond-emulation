@@ -40,7 +40,7 @@ Microsoft's terms for the Build Tools ask for a licence of Visual Studio. Visual
 | Compiler and linker, clang and lld | LLVM 20.1.8 | https://github.com/llvm/llvm-project/releases/tag/llvmorg-20.1.8 | Apache-2.0 WITH LLVM-exception |
 | C++ system libraries: compiler-rt, libunwind, libc++, libc++abi | LLVM 18.1.8 | https://github.com/llvm/llvm-project/releases/tag/llvmorg-18.1.8 | Apache-2.0 WITH LLVM-exception |
 | C system library, musl for the Waterbox | commit `2063abc` | https://github.com/nattthebear/musl/tree/2063abc4e16c84218757b1db10d3cdf9f36ef3f8 | MIT |
-| The emulator, DOSBox-X | commit `5ca87b1` | https://github.com/joncampbell123/dosbox-x/tree/5ca87b10d73a5d1ed497ce0512f2db7992bcffcb | GPL-2.0-or-later |
+| The emulator, DOSBox-X, branch main-ai | commit `a1c8acb` | https://github.com/joncampbell123/dosbox-x/tree/a1c8acb649eb224f92c78fdac580082a5aba8fce | GPL-2.0-or-later |
 | SDL2 and libco, the copies beside BizHawk's DOSBox-X (`third_party`) | commit `11b861a` | https://github.com/TASEmulators/dosbox-x/tree/11b861aaeadba3df2c8ff29789f7255764334cc3 | Zlib (SDL2), public domain (libco) |
 | jaffarCommon, headers | commit `8474151` | https://github.com/SergioMartin86/jaffarCommon/tree/847415121c3b06880d703dad0381fca9e92b21d3 | MIT |
 | The guest side of the Waterbox, its host program `waterboxhost.dll` and the base settings, from BizHawk | commit `beffd78` | https://github.com/TASEmulators/BizHawk/tree/beffd7807f71d9ac88af1ce429e1ebf76b1a57b6 | MIT |

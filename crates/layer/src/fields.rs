@@ -221,7 +221,7 @@ impl Fields {
         })
     }
 
-    fn told(&self, key: &str, form: &str, n: u32) -> String {
+    pub fn told(&self, key: &str, form: &str, n: u32) -> String {
         match form {
             "date" => date(n),
             "about" => about(n),
@@ -253,6 +253,10 @@ impl Fields {
             Some(index) => base.checked_add(self.get(w, index)? as usize)?,
         };
         (at.checked_add(field.width)? <= w.ram.len()).then_some(at)
+    }
+
+    pub fn at(&self, w: &World, key: &str) -> Option<usize> {
+        self.address(w, self.values.get(key)?)
     }
 
     pub fn get(&self, w: &World, key: &str) -> Option<u32> {

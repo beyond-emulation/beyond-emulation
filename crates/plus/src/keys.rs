@@ -7,6 +7,13 @@ const KEYS: [&str; 24] = [
 ];
 const JOINS: [&str; 5] = ["/", "+", "then", "or", "and"];
 
+const WALKS: [&str; 4] = ["up", "down", "left", "right"];
+
+pub(crate) fn single(cell: &str) -> Option<usize> {
+    let name = cell.trim().to_ascii_lowercase().replace(' ', "");
+    machine::key_number(&name).filter(|_| !name.is_empty() && !WALKS.contains(&name.as_str()))
+}
+
 fn is_pad(text: &str) -> bool {
     text.split(' ').all(|word| PAD.contains(&word))
 }
@@ -35,7 +42,7 @@ fn risen(text: &str) -> String {
     letters.next().map(|first| first.to_uppercase().chain(letters).collect()).unwrap_or_default()
 }
 
-fn named(key: &str) -> String {
+pub(crate) fn named(key: &str) -> String {
     let one = |word: &str| {
         let sided = |side: &str| word.strip_prefix(side).filter(|rest| ["ctrl", "alt", "shift"].contains(rest)).map(|rest| format!("{} {}", risen(side), risen(rest)));
         sided("left").or_else(|| sided("right")).unwrap_or_else(|| if JOINS.contains(&word) { word.to_string() } else { risen(word) })
@@ -74,6 +81,13 @@ pub(crate) fn rows(line: &str) -> Vec<Cells> {
 
 #[cfg(test)]
 mod tests {
+    #[test]
+    fn only_a_line_with_one_key_presses_it() {
+        let is_one = |cell: &str| super::single(cell).is_some();
+        assert!(["E", "Enter", "F5", "Left Ctrl", "Space", "1"].into_iter().all(is_one));
+        assert!(!["", "Up", "WASD / Arrows", "D then Q", "Home / End", "Fight", "Left Ctrl + W"].into_iter().any(is_one));
+    }
+
     #[test]
     fn lines_of_the_games() {
         for (line, told) in [

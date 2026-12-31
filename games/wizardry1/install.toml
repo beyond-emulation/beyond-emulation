@@ -1,5 +1,6 @@
 withhold = ["seven"]
 
 [help]
+"Save anywhere" = "Press F8 to save your party even during a fight, and F9 to return to that save. Close the window to resume here next time."
 KANDI = "The priest spell KANDI finds a lost companion. With this off, camp answers WHAT ? as in the original PC game."
 "Raising the dead" = "A companion with vitality 3 who is raised with DI or KADORTO is LOST, as the game intends. With this off, the list shows **ERR* as in the original PC game."

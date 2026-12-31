@@ -107,6 +107,14 @@ pub trait Change: Any {
     fn told(&self) -> String {
         String::new()
     }
+
+    fn is_onlooker(&self) -> bool {
+        false
+    }
+
+    fn reads(&self) -> Option<&str> {
+        None
+    }
 }
 
 pub trait Live: Send + Sync {
@@ -195,6 +203,8 @@ pub struct World<'a> {
     pub ram: &'a mut [u8],
     pub parts: &'a Parts,
     pub up: &'a str,
+    pub disk: &'a str,
+    pub file: &'a [u8],
     pub now: u64,
     pub clock: u64,
     pub cycles: Option<u32>,

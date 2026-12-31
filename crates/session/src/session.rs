@@ -7,7 +7,8 @@ use crate::pieces::Lying;
 use crate::place::Place;
 use crate::record::{Doer, Event, What};
 use crate::script::Script;
-use machine::{key_name, key_number, Input, Joystick, Keys, Machine, Mouse, Regs, CS, DS, EAX, ECX, EDX, EIP, ESP, FRAME_MS, KEY_COUNT, LINEAR, NO_KEYS, RAM, SOUND_RATE, SS};
+use machine::disk::spans_of;
+use machine::{key_name, key_number, Input, Joystick, Keys, Machine, Mouse, Regs, CS, DISK, DS, EAX, ECX, EDX, EIP, ESP, FRAME_MS, KEY_COUNT, LINEAR, NO_KEYS, RAM, SOUND_RATE, SS};
 use std::any::Any;
 use std::cell::RefCell;
 use std::collections::HashMap;
@@ -92,12 +93,29 @@ struct Slot {
     laid: Vec<Laid>,
 }
 
+struct Onlooker {
+    change: Box<dyn Change>,
+    first: Vec<u8>,
+    file: Vec<u8>,
+}
+
+impl Onlooker {
+    fn open(&mut self, machine: &Machine) {
+        self.file.clear();
+        let Some(name) = self.change.reads() else { return };
+        let image = machine.memory(DISK);
+        let spans = spans_of(image, name).unwrap_or_default();
+        self.file.extend(spans.into_iter().filter_map(|span| image.get(span)).flatten());
+    }
+}
+
 pub struct Session {
     pub machine: Machine,
     parts: Parts,
     up: String,
     origin: Origin,
     slots: Vec<Slot>,
+    onlookers: Vec<Onlooker>,
     taken: Vec<Taken>,
     asks: Vec<Ask>,
     presses: Vec<Press>,
@@ -156,7 +174,7 @@ macro_rules! world {
         let (now, cycles, regs, reach, palette) = ($s.machine.ms(), $s.machine.cycles(), $s.machine.registers(), $s.machine.reach(), $s.machine.palette());
         let (ram, dots) = $s.machine.both();
         let log = $s.hearing.as_mut().map(|hearing| &mut hearing.log);
-        World { now, clock: now + $s.stood, cycles, pulse: (regs[TICKS], regs[TICKS + 1]), parts: &$s.parts, up: &$s.up, asks: &mut $s.asks, presses: &mut $s.presses, ram, own: None, dots, reach, palette, looks: &mut $s.looks, log }
+        World { now, clock: now + $s.stood, cycles, pulse: (regs[TICKS], regs[TICKS + 1]), parts: &$s.parts, up: &$s.up, disk: &$s.origin.disk, file: &[], asks: &mut $s.asks, presses: &mut $s.presses, ram, own: None, dots, reach, palette, looks: &mut $s.looks, log }
     }};
 }
 
@@ -216,6 +234,7 @@ impl Session {
             up: up.to_string(),
             origin,
             slots: Vec::new(),
+            onlookers: Vec::new(),
             taken: Vec::new(),
             asks: Vec::new(),
             presses: Vec::new(),
@@ -303,6 +322,11 @@ impl Session {
         let name = change.name().to_string();
         if self.slots.iter().any(|slot| slot.name == name) {
             return Err(format!("two changes are named {name}"));
+        }
+        if change.is_onlooker() {
+            let first = kept(&*change);
+            self.onlookers.push(Onlooker { change, first, file: Vec::new() });
+            return Ok(());
         }
         let first = (on, kept(&*change));
         self.slots.push(Slot { change, name, on, leaving: false, first, written: Vec::new(), laid: Vec::new() });
@@ -591,6 +615,10 @@ impl Session {
         let index = self.slot(name).ok()?;
         let any: &mut dyn Any = &mut *self.slots[index].change;
         any.downcast_mut()
+    }
+
+    pub fn onlooker<T: Change>(&self) -> Option<&T> {
+        self.onlookers.iter().find_map(|one| (&*one.change as &dyn Any).downcast_ref())
     }
 
     pub fn asked(&mut self) -> Vec<Ask> {
@@ -983,6 +1011,14 @@ impl Session {
         for which in self.those_on().into_iter().filter(|&which| !self.is_quiet(which)).collect::<Vec<_>>() {
             let (change, mut world) = hand!(self, which);
             change.tick(&mut world);
+        }
+        if !self.ahead {
+            let mut onlookers = std::mem::take(&mut self.onlookers);
+            for one in &mut onlookers {
+                one.open(&self.machine);
+                one.change.tick(&mut World { file: &one.file, ..world!(self) });
+            }
+            self.onlookers = onlookers;
         }
         for ask in self.asks.extract_if(.., |ask| matches!(ask, Ask::Cycles(_))) {
             if let Ask::Cycles(cycles) = ask {
@@ -1434,6 +1470,13 @@ impl Session {
             to.number(*at as u64);
             to.bytes(was);
         }
+        if !self.onlookers.is_empty() {
+            to.number(self.onlookers.len() as u64);
+            for one in &self.onlookers {
+                to.text(one.change.name());
+                to.bytes(&kept(&*one.change));
+            }
+        }
         Ok(Moment { origin: self.origin.clone(), session: to.into_bytes(), machine: self.machine.save()? })
     }
 
@@ -1525,6 +1568,7 @@ impl Session {
         }
         left.into_iter().for_each(|written| written.undo(&self.parts, &mut pen!(self, None)));
         let inside = if from.is_empty() { Vec::new() } else { self.load_own(&mut from, &whose)? };
+        self.look_back(&mut from)?;
         if let Some((_, why)) = unread.iter().find(|one| inside.contains(&one.0)) {
             return Err(why.clone());
         }
@@ -1540,6 +1584,23 @@ impl Session {
             self.switch(&name, on)?;
         }
         Ok(unread.into_iter().map(|one| one.1).collect())
+    }
+
+    fn look_back(&mut self, from: &mut Take) -> Result<(), String> {
+        for one in &mut self.onlookers {
+            one.change.restore(&mut Take::new(&one.first))?;
+        }
+        if from.is_empty() {
+            return Ok(());
+        }
+        for _ in 0..from.number()? {
+            let (name, state) = (from.text()?, from.bytes()?);
+            let Some(one) = self.onlookers.iter_mut().find(|one| one.change.name() == name) else { continue };
+            if one.change.restore(&mut Take::new(state)).is_err() {
+                one.change.restore(&mut Take::new(&one.first))?;
+            }
+        }
+        Ok(())
     }
 
     fn load_own(&mut self, from: &mut Take, whose: &[Option<usize>]) -> Result<Vec<usize>, String> {

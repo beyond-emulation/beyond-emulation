@@ -1,5 +1,5 @@
 use crate::canvas::{Canvas, LEFT, LINES, MIDDLE, RIGHT};
-use crate::loose::LEAST;
+use crate::needs::{Needs, LIST, READABLE};
 use crate::page::{size_of_room, Act, Page, Size, Tab, DARK, DIM, EDGE, FOLLOWED, HEAD, INK, LANE, LIT, OVER, OWN, PAPER, QUIET};
 use crate::scale::scaled;
 use crate::slider::Slider;
@@ -7,10 +7,7 @@ use session::Picture;
 use windows_sys::Win32::Foundation::*;
 use windows_sys::Win32::Graphics::Gdi::{FW_NORMAL, FW_SEMIBOLD};
 
-const LIST: i32 = 312;
 const ROW: i32 = 19;
-const READABLE: i32 = 560;
-const PLAIN_WIDE: i32 = 640;
 const TURNS: i32 = 140;
 const STATE: i32 = 290;
 
@@ -117,13 +114,20 @@ impl Page {
         i32::from(self.guide.manual.is_shelf())
     }
 
-    pub(crate) fn natural(&self, high: i32) -> i32 {
-        if !self.guide.manual.has_pages() {
-            return self.u(PLAIN_WIDE);
+    pub(crate) fn needs(&self) -> Needs {
+        Needs {
+            has_chart: self.has_chart(),
+            has_pages: self.guide.manual.has_pages(),
+            shelf: self.shelf_rows(),
+            above: if self.is_loose { 2 } else { self.above() },
+            shape: self.shape,
+            width: self.kept.width,
+            text: self.kept.text,
         }
-        let page = |rows: i32| ((high - self.u(HEAD) * (rows + self.shelf_rows()) - self.u(EDGE) * 2).max(1) as usize * self.shape.0 / self.shape.1) as i32;
-        let wide = if page(2) >= self.u(READABLE) { page(2) + self.u(LANE * 2 + LIST) } else { page(if self.is_loose { 4 } else { self.above() + 2 }) + self.u(LANE * 2) };
-        wide.max(self.u(LEAST))
+    }
+
+    pub(crate) fn natural(&self, high: i32) -> i32 {
+        self.needs().natural(high, self.unit)
     }
 
     pub(crate) fn too_high(&self) -> i32 {

@@ -15,6 +15,8 @@ route = "FLAMES+2F492"
 panel = "FLAMES+27FD0"
 icons = "FLAMES+2B780"
 pitch = "FLAMES+2814C"
+heading = "FLAMES+2813C"
+speed = "FLAMES+28202"
 rise = "byte:FLAMES+28DCD"
 sink = "byte:FLAMES+28DDB"
 thrust = "FLAMES+2812C"
@@ -23,11 +25,18 @@ landed = "FLAMES+2812E"
 hot = "FLAMES+28D8E"
 weapon = "FLAMES+280B8"
 rounds = "byte:FLAMES+2FA6C@weapon"
+dynamite = "byte:FLAMES+2FA6D"
+launcher = "byte:FLAMES+2FA6F"
+grenades = "byte:FLAMES+2FA70"
+thrower = "byte:FLAMES+2FA71"
+mines = "byte:FLAMES+2FA72"
 zoom = "FLAMES+28118"
 clock = "long:FLAMES+2F46A"
 sails = "FLAMES+2F472"
 sailed = "FLAMES+2F474"
 island = "FLAMES+2F47A"
+raid = "FLAMES+2F478"
+talk_page = "FLAMES+34360"
 map_left = "FLAMES+27FEC"
 map_low = "FLAMES+27FEE"
 map_unit = "FLAMES+27FF0"
@@ -42,6 +51,9 @@ fine_x = "long:FLAMES+28082"
 fine_y = "long:FLAMES+28086"
 goal_x = "FLAMES+33B8A"
 goal_y = "FLAMES+33B8C"
+houses = "FLAMES+2810E"
+building = "byte:FLAMES+28B20>B"
+height_own = "FLAMES+2811C"
 q0 = "FLAMES+2FAAA&80"
 q1 = "FLAMES+2FADA&80"
 q2 = "FLAMES+2FB0A&80"
@@ -82,6 +94,120 @@ notes = [
   { at="FLAMES+0D648", while=["screen=1", "world=2"], ms=4000, say="The map ends here. Turn around." },
   { when=["screen=4", "world=0", "route!=0"], say="Setting a route. Click where you want to go." },
   { when=["screen=0..1", "icons=0xD452", "sailed!=0", "q0=0", "q1=0", "q2=0", "q3=0", "q4=0", "q5=0", "q6=0", "q7=0", "q9=0", "q11=0", "q13=0", "q14=0", "q15=0", "q16=0", "q17=0", "q18=0", "q19=0", "q20=0", "q33=0"], say="All 19 squadrons are gone. Press F11." }]
+
+[[change]]
+name = "Next step on the picture"
+kind = "guide"
+when = ["screen=1", "world=2", "map_unit=1..4", "sailed=0", "island!=1|65535"]
+cell = ["place_x", "place_y"]
+blinks = ["screen=1", "world=2"]
+fine = ["fine_x", "fine_y"]
+middle = 25600
+unit = 256
+nose = "heading"
+turn = 1024
+near = 6
+meets = [[["mode=13|14|16"], 16]]
+nears = [[["mode=13|16", "height=0..150"], 16], [["mode=13|16"], 10]]
+talk = { when=["screen=2", "world=0", "icons=0xD452"], aside=[{ when=["screen=2", "world=0", "icons=0x7F3A"], say="The map shows where they are. Click the gold key." }, { when=["screen=2", "icons=0x7FE2"], say="That is what they ask of you. Wait." }], done="Done. Click EXIT until you are outside.", pages=[
+  { when=["talk_page=0x150"], say="Click the hands." },
+  { when=["talk_page=0x160|0x2C0"], say="Click the thumb up." },
+  { when=["talk_page=0x170"], say="Click {way}." },
+  { when=["talk_page=0x200"], say="Click {ask}." }], offers={ when=["talk_page=0x200"], at="FLAMES+34352", size=6, most=13, pictures={ "papers"=0x210, "pistol"=0x220, "hat"=0x230, "burning house"=0x240, "shelter"=0x250, "wheel"=0x260, "mouth"=0x270, "blindfold"=0x280, "bag"=0x290 } } }
+rides = { when=["mode=5"], at="FLAMES+30D3C", from="vehicles", count=50, size=16, place=[0, 4], unit=512, kind=10, stands=[15, 128], names="mode", kinds=[0, 1, 2, 3, 7, 13, 16, 19], within=60, beyond=100, bare=["dynamite=0", "launcher=0", "grenades=0", "thrower=0"], armed=[0, 1, 2, 7, 13, 16, 19], reach=400, say="First the {ride}, {far}. {turn} E beside it." }
+houses = { at="FLAMES+28B20", last="houses", size=16, place=[0, 4], kind=11, names="building", rounds="rounds", around=16, aim=0.6, round=["mode=0..5|7|11|19|21"], walls=[[0, 31], [255, 255]], person=1.6, wide=0.9, wides=[[["mode=0..4|7|19"], 1.5]] }
+land = { at="FLAMES+28AF0", wide=100, size=4, cell=512, height="height_own", pitch="pitch", dead=16, over=145, little=30, vehicle="mode", shores=[
+  { kinds=[0, 1, 2, 3, 4], above=-64, say="Water ahead. Stop (X), get out (E) and swim." },
+  { kinds=[6, 8, 9, 10], below=-128, say="Land ahead. Stop (X) and get out (E)." }] }
+going = [
+  { when=["mode=16"], within=25, say="Short presses of W now." },
+  { when=["mode=0..4|7|19", "speed=300..32767"], within=30, say="Slow down: let go of W." },
+  { when=["mode=0..4|7|19"], within=30, say="Short presses of W now." },
+  { when=["mode=13", "landed!=0"], within=9999, say="Take off: hold W and R." },
+  { when=["mode=13", "height=0..1400"], within=9999, say="Hold W and R: fly on and climb." },
+  { when=["mode=13"], within=40, say="Get ready to stop: X." },
+  { when=["mode=16", "height=0..400"], say="Climb first: hold R." },
+  { when=["mode=16", "height=401..1400"], say="Hold W and R: fly on and climb." },
+  { when=["mode=13|16"], say="So high you see no land. That is safe." }]
+likes.out = [
+  { when=["mode=13|14|16|18", "speed!=0"], say="Stop: X." },
+  { when=["mode=13|14|18", "height=71..32767"], say="Land: hold F down to altitude 70." },
+  { when=["mode=16", "height=101..32767"], say="Land: hold F down to altitude 100." },
+  { when=["mode=13|14|16|18"], say="You have landed. Now get out: E." },
+  { when=["mode!=5|11|17|21"], say="Stop and get out: E." }]
+likes.meet = [
+  { say="E at the handshake." }]
+likes.blast = [
+  { when=["mode=5", "weapon=4"], say="Go on to 3 steps, then throw the grenade: Space." },
+  { when=["mode=5", "weapon=3|5"], aimed=true, say="Space, again and again." },
+  { when=["mode=5", "weapon=3|5"], say="When ahead: Space." },
+  { when=["mode=5", "weapon=1"], say="Go close, put the dynamite down (Space) and run." },
+  { when=["mode=5", "grenades!=0"], say="Take the grenade: Tab, until you see it." },
+  { when=["mode=5", "launcher!=0"], say="Take the rocket launcher: Tab, until you see it." },
+  { when=["mode=5", "thrower!=0"], say="Take the grenade launcher: Tab, until you see it." },
+  { when=["mode=5", "dynamite!=0"], say="Take the dynamite: Tab, until you see it." },
+  { when=["mode=5"], say="Take a vehicle with rockets." },
+  { when=["mode=16", "height=131..32767", "speed!=0"], say="Let go of W." },
+  { when=["mode=16", "height=131..32767"], shot=["over", "high"], say="Hold F down to altitude 100." },
+  { when=["mode=16"], shot=["over", "high"], say="Too high for a hit. Go closer: short presses of W." },
+  { when=["mode=16", "speed!=0"], say="Let go of W." },
+  { when=["mode=16"], shot=["under", "low", "hill"], say="Too low for a hit: a short press of R." },
+  { when=["mode=13"], astray=true, say="No hit? Go closer: W, then X at 3 steps." },
+  { when=["mode=13", "speed!=0"], say="Stop: X." },
+  { when=["mode=13", "height=900..32767"], shot=["over"], say="Hold F, let go at altitude 800." },
+  { when=["mode=13", "pitch=32768..65416"], shot=["over", "high"], say="Still too high: short presses of F." },
+  { when=["mode=13"], shot=["over"], say="Nose down: hold C." },
+  { when=["mode=13"], shot=["high"], say="Nose a little down: tap C." },
+  { when=["mode=13"], shot=["low"], say="Nose a little up: tap Z." },
+  { when=["mode=13"], shot=["under"], say="Nose up: hold Z." },
+  { when=["mode=13"], shot=["hill"], say="A hill is in the way. Climb: R." },
+  { when=["mode=0..4|7|19"], shot=["over", "high", "under", "low", "hill"], say="No clear shot from here. Go closer: short presses of W." },
+  { when=["mode=0..4|7|19"], astray=true, say="No hit? Go closer: short presses of W." },
+  { when=["mode=0..4|7|19", "speed!=0"], say="Stop: X." },
+  { shot=["over", "high", "under", "low", "hill"], say="No clear shot from here. Go closer." },
+  { astray=true, say="No hit? Go closer: short presses of W." },
+  { aimed=true, say="Space, again and again." },
+  { say="When ahead: Space." }]
+likes.mine = [
+  { when=["mode=5|11|21", "weapon!=6", "mines!=0"], say="Take the limpet mine: Tab, until you see it." },
+  { when=["mode=5|11|21", "weapon=6"], within=1.5, say="Space: the mine sinks down on it." },
+  { say="Swim on until you are right above it." }]
+likes.shoot = [
+  { when=["mode=5", "weapon=0|2|9..11"], say="Walk at him, W and Space held down." },
+  { when=["mode=5", "weapon=4"], say="Go on to 3 steps, then throw the grenade: Space." },
+  { when=["mode=5"], say="Take a gun: Tab. Then walk at him, W and Space held down." }]
+likes.box = [
+  { say="Walk onto the box. When a hand shows: E." }]
+pages = [
+  { when=["world=0", "icons=0x7F72", "sails=65535"], say="Click RAIDS for one short mission, WAR ROOM for the campaign." },
+  { when=["world=0", "icons=0x7F72"], say="Click CONTROL for your next mission." },
+  { when=["world=0", "icons=0x80E4"], say="Click NOVICE: it gives you the most secret weapons." },
+  { when=["world=0", "icons=0x80FE", "sails=65535"], say="Click START NEW CAMPAIGN." },
+  { when=["world=2", "icons=0x80FE", "sails=65535"], say="Type a name, then press Enter." },
+  { when=["world=0", "icons=0x80FE"], say="Click the red door, then CONTROL." },
+  { when=["world=0", "icons=0x8188"], say="Click USE THIS AGENT to go back." },
+  { when=["world=0", "icons=0x805A|0x808C|0x80BE"], say="Click what you want to try. The door leads out." },
+  { when=["screen=1", "world=2", "map_unit=1..4", "island=1", "sails=65535"], say="Training: try everything. F10, then the door, leads out." },
+  { when=["world=0", "icons=0x7FB0", "raid=0"], say="Click LOBOS, DHAFRA or CAMARGO." },
+  { when=["world=0", "icons=0x7FB0", "free34!=4"], say="Next: HEMET, the small island just above the word CAMARGO. Click it, or any other." },
+  { when=["world=0", "icons=0x7FB0", "free40!=4"], say="Next: GALVA, the last island at the lower left. Click it, or any other." },
+  { when=["world=0", "icons=0x7FB0", "free16!=4"], say="Next: CUBANGO, the big island at the upper right. Click it, or any other." },
+  { when=["world=0", "icons=0x7FB0", "free21!=4"], say="Next: DJOUM, the small island in the top right corner. Click it, or any other." },
+  { when=["world=0", "icons=0x7FB0", "free24!=4"], say="Next: GRAN PARADISO, the big island in the middle. Click it, or any other." },
+  { when=["world=0", "icons=0x7FB0", "free18!=4"], say="Next: VITORIA, the island to the lower right of DHAFRA. Click it, or any other." },
+  { when=["world=0", "icons=0x7FB0", "free35!=4"], say="Next: CAJAMARCA, the round island above the C of CAMARGO. Click it, or any other." },
+  { when=["world=0", "icons=0x7FB0", "free2!=4"], say="Next: LOBOS. Click it, or any other." },
+  { when=["world=0", "icons=0x7FB0"], say="Next: MAKAT, the island to the upper left of the word AFRICA. Click it." },
+  { when=["world=0", "icons=0x7FBE"], say="Click the question mark." },
+  { when=["world=0", "icons=0x7FEA"], say="Click the thumb up: you leave at once." },
+  { when=["screen=0", "world=2", "icons=0x7FDA"], say="Press Space." },
+  { when=["world=0", "icons=0x7FD2|0x7FDA"], say="Click the running man." },
+  { when=["world=0", "icons=0x84BC"], say="Click the book." }]
+speeds = [["mode=5", 4.2], ["mode=11|21", 3.5], ["mode=1", 4.5], ["mode=13|16", 14.0], ["mode=0..30", 6.0]]
+fire = { at="FLAMES+3A67C", count=30, size=70, kind=50, kinds=[27, 31], place=[10, 14], aim=[38, 42], within=600, ms=4000, say="Under fire from {from}. Keep moving.", here="Fire from {from}!" }
+block = { speed="speed", after=2000, away=8, say="Blocked. Back up (S), then go around it.", push=[
+  { when=["mode=5|11|21"], treads=true, keys=["w","up","kp8","kp7","kp9"], sticks=["+left_y"] },
+  { when=["mode=0..4|6|7|10|19"], keys=["w","up","kp8","kp7","kp9"], sticks=["+rt"] }] }
 
 [[change]]
 name = "Numbers of the way on the map"
@@ -240,7 +366,7 @@ sets = [
     { by="turn", value="turn", own=true, least=[-150, -170], most=[150, 170], grain=4, rise=9, far=190 },
     { by="go", value="forward", own=true, least=[-100, -200], most=[100, 1044], rise=40, fall=30, glide=true },
     { by="look", value="rise", below="sink", least=[0,255], most=[0,255] },
-    { by="tilt", value="pitch", add=true, least=[0,-8], most=[0,8], grain=2, rise=4, home={ value="pitch", reach=128, with="Level flight" } } ] },
+    { by="tilt", value="pitch", add=true, least=[0,-8], most=[0,8], grain=2, rise=4, home={ value="pitch", reach=128, with="Level flight", unless=["forward=0"] } } ] },
   { when=["mode=15"], help="W S    RT LT    Balloon: climb, descend\nA D    L stick  Balloon: turn\nZ C    L stick  Balloon: look up, down", axis=[
     { by="turn", value="turn", own=true, least=[-100, -124], most=[100, 124], grain=8, rise=9, far=180 },
     { by="lift", value="look", least=[0,1], most=[0,2], rise=6, share=true },

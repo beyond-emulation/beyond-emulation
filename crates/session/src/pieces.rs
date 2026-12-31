@@ -99,10 +99,24 @@ impl Pieces {
         self.lying = lying.into_iter().filter(|lying| lying.piece < self.spans.len()).collect();
     }
 
-    fn windows_in<'a>(&'a self, ram: &'a [u8], within: Range<usize>) -> impl Iterator<Item = (usize, usize)> + 'a {
+    fn redundant_blanks(&self, within: Range<usize>) -> Range<usize> {
+        let mut safe = within.clone();
+        for &(piece, inside) in self.heads.get(&0).into_iter().flatten() {
+            let windows = &self.windows[piece];
+            let misses = windows.len() - (windows.len() as f32 * ENOUGH).ceil() as usize;
+            let first = windows.partition_point(|&offset| offset < inside).min(windows.len() - 1 - misses);
+            safe.start = safe.start.max(within.start + (inside - windows[first]));
+            safe.end = safe.end.min(within.end.saturating_sub(windows[first + misses] - inside));
+        }
+        safe
+    }
+
+    fn windows_in<'a>(&'a self, ram: &'a [u8], within: Range<usize>, scanning: bool) -> impl Iterator<Item = (usize, usize)> + 'a {
         let end = within.end.min(ram.len().saturating_sub(WINDOW));
+        let skip_blank = if scanning { self.redundant_blanks(within.start..end) } else { 0..0 };
         (within.start.min(end)..end)
             .filter(|&at| self.starts[ram[at] as usize | (ram[at + 1] as usize) << 8])
+            .filter(move |&at| !skip_blank.contains(&at) || ram[at..at + WINDOW] != [0; WINDOW])
             .flat_map(|at| self.heads.get(&head(&ram[at..])).into_iter().flatten().map(move |&(piece, inside)| (piece, at, inside)))
             .filter_map(|(piece, at, inside)| Some((piece, at.checked_sub(inside)?)))
     }
@@ -110,7 +124,7 @@ impl Pieces {
     pub fn touched(&self, ram: &[u8], read: Range<usize>, within: Range<usize>) -> bool {
         let codes = self.told.code.len();
         let missing = !self.is_whole();
-        self.windows_in(ram, read.clone()).any(|(piece, at)| if piece < codes { missing } else { within.contains(&at) })
+        self.windows_in(ram, read.clone(), false).any(|(piece, at)| if piece < codes { missing } else { within.contains(&at) })
     }
 
     fn share(&self, ram: &[u8], piece: usize, at: usize) -> f32 {
@@ -124,8 +138,8 @@ impl Pieces {
         let codes = self.told.code.len();
         let there: Vec<Lying> = self.lying.iter().filter(|lying| lying.piece < codes && self.share(ram, lying.piece, lying.at as usize) >= ENOUGH).copied().collect();
         let codes_lie = there.len() >= codes;
-        let anywhere = self.windows_in(ram, if codes_lie { 0..0 } else { LOWEST..CONVENTIONAL }).filter(|found| found.0 < codes);
-        let scripts = self.windows_in(ram, within).filter(|found| found.0 >= codes);
+        let anywhere = self.windows_in(ram, if codes_lie { 0..0 } else { LOWEST..CONVENTIONAL }, true).filter(|found| found.0 < codes);
+        let scripts = self.windows_in(ram, within, true).filter(|found| found.0 >= codes);
         let seen: BTreeMap<(usize, usize), ()> = anywhere.chain(scripts).chain(there.iter().map(|lying| (lying.piece, lying.at as usize))).map(|found| (found, ())).collect();
         let mut found: Vec<(f32, Lying)> = seen
             .into_keys()

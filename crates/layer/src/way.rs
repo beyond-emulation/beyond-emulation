@@ -1,4 +1,5 @@
 use crate::fields::{At, Fields, Test};
+use crate::guide::Step;
 use crate::paint::{upright, Font};
 use serde::Deserialize;
 use session::{Canvas, Regs, World, EAX, EBX};
@@ -25,6 +26,8 @@ pub struct Way {
     moving: Vec<(String, String)>,
     #[serde(default)]
     stands: BTreeMap<String, [f64; 2]>,
+    #[serde(default)]
+    pub steps: Vec<Step>,
 }
 
 impl Way {
@@ -33,8 +36,14 @@ impl Way {
         if let Some((_, name)) = self.moving.iter().find(|(_, name)| !fields.bands.contains_key(name)) {
             return Err(format!("no band {name}"));
         }
-        let missing = self.stands.keys().find(|stands| !self.marks.iter().any(|(label, ..)| label == *stands));
+        self.steps.iter().try_for_each(|step| step.check(fields))?;
+        let missing = self.stands.keys().chain(self.steps.iter().map(|step| &step.to)).find(|stands| !self.marks.iter().any(|(label, ..)| label == *stands));
         missing.map_or(Ok(()), |label| Err(format!("no number {label}")))
+    }
+
+    pub fn place(&self, label: &str) -> Option<[f64; 2]> {
+        let mark = || self.marks.iter().find(|mark| mark.0 == label).map(|&(_, x, y)| [f64::from(x), f64::from(y)]);
+        self.stands.get(label).copied().or_else(mark)
     }
 
     fn exact(&self, (left, low, unit): (i32, i32, i32), set: (u16, u16), [east, north]: [i32; 2]) -> Option<(u16, u16)> {

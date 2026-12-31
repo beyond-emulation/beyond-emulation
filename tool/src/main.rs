@@ -1,4 +1,5 @@
 mod args;
+mod chart;
 mod drive;
 mod effects {
     include!("effects.rs");
@@ -21,6 +22,7 @@ const USE: &str = "port COMMAND GAME ...
   stop GAME PLACE.. [--places FILE] [--within MS] [--pass N] [--keys FILE] [--press \"LINE; LINE\"] [--picture FILE]
   read GAME [WHAT..]
   read GAME --fingerprint NAME
+  chart GAME [NAME] [--file FILE] [--quiet]
   write GAME WHERE=HEXBYTES.. REGISTER=HEX..
   trace GAME PLACE.. [--places FILE] [--ms N] [--lines N] [--keys FILE] [--press \"LINE; LINE\"] [--picture FILE]
 PLACE: PART:SEG:OFF or PART+OFFSET in hex. WHERE: PLACE, DS:SI+4, @ADDRESS. WHAT: WHERE/BYTES or a register; without it all registers.";
@@ -53,6 +55,7 @@ fn main() {
         Some("stop") => told(drive::stop(&args)),
         Some("read") => told(drive::read(&args)),
         Some("write") => told(drive::write(&args)),
+        Some("chart") => told(chart::command(&args)),
         Some("trace") => told(drive::trace(&args)),
         Some("play" | "window") => window::command(&args),
         Some("change") => layer::command(&args),

@@ -5,13 +5,16 @@ mod book;
 pub mod cheats;
 mod config;
 mod controls;
+mod detour;
 mod fields;
+mod guide;
 mod leaves;
 mod named;
 mod notes;
 mod pace;
 mod paint;
 mod reticle;
+mod trail;
 mod way;
 
 use book::{whereabouts, Book, Here};
@@ -19,13 +22,14 @@ use config::{Action, Config};
 use controls::{Control, Flags, Line, Shared};
 use fields::{decimal, Fields};
 use game::{read, write, Game, Offered};
-use session::{Session, World};
+use session::{Change, Session, World};
 pub use leaves::{Card, Leaves, Place};
 pub use named::{describe, read_name};
 use paint::{Art, Font};
 pub use paint::read_art;
 use std::collections::BTreeMap;
 use std::rc::Rc;
+use trail::Trail;
 use way::Chart;
 use toml_edit::{value, Array, ArrayOfTables, Document, Item, Table};
 
@@ -79,7 +83,6 @@ fn build(game: &Game, mut cfg: Config) -> Result<Offered, String> {
         if spec.name.trim().is_empty() || flags.insert(spec.name.clone(), Flags::default()).is_some() {
             return Err(format!("empty or repeated change name {}", spec.name));
         }
-        spec.validate(&fields).map_err(|e| format!("{}: {e}", spec.name))?;
         help.extend(spec.help_lines().into_iter().map(|(when, text)| Line { change: spec.name.clone(), when, text }));
         if matches!(spec.action, Action::Help { .. } | Action::Away { .. }) {
             pages.push(spec.name.clone());
@@ -96,6 +99,7 @@ fn build(game: &Game, mut cfg: Config) -> Result<Offered, String> {
         font.iter().try_for_each(|font| book.fits(font)).map_err(|e| format!("{}: {e}", spec.name))?;
         books.insert(spec.name.clone(), book);
     }
+    cfg.change.iter().try_for_each(|spec| spec.validate(&fields).map_err(|e| format!("{}: {e}", spec.name)))?;
     if let Some(font) = &font {
         let titles = cfg.change.iter().filter_map(|spec| match &spec.action {
             Action::Help { title, .. } => Some((&spec.name, title)),
@@ -138,7 +142,7 @@ fn build(game: &Game, mut cfg: Config) -> Result<Offered, String> {
             Action::Picture { original, replacement, tolerance, misses } => {
                 Some(Art::load(game, original, replacement, *tolerance, *misses)?)
             }
-            Action::Panel { .. } | Action::Marks(_) | Action::Notes { .. } | Action::Help { .. } | Action::Away { .. } if shared.font.is_none() => {
+            Action::Panel { .. } | Action::Marks(_) | Action::Notes { .. } | Action::Guide(_) | Action::Help { .. } | Action::Away { .. } if shared.font.is_none() => {
                 return Err("supply [theme] to draw text".into())
             }
             Action::Pace { say, .. } if shared.font.is_none() && !say.is_empty() => {
@@ -170,6 +174,7 @@ fn build(game: &Game, mut cfg: Config) -> Result<Offered, String> {
         changes.push((
             match spec.action {
                 Action::Notes { .. } => Box::new(notes::Notes::new(spec, shared.clone())),
+                Action::Guide(_) => Box::new(guide::Guiding::new(spec, shared.clone(), ways.clone())),
                 Action::Reticle { center } => Box::new(reticle::Reticle::new(spec, shared.clone(), center)),
                 Action::Pace { .. } => Box::new(pace::Pace::new(spec, shared.clone())),
                 Action::Axes { .. } => Box::new(axes::Axes::new(spec, shared.clone())),
@@ -182,7 +187,15 @@ fn build(game: &Game, mut cfg: Config) -> Result<Offered, String> {
 }
 
 pub fn changes(game: &Game) -> Result<Offered, String> {
-    build(game, parse(&source(game)?)?)
+    let mut cfg = parse(&source(game)?)?;
+    let trail = cfg.chart.take().map(|spec| Trail::new(game, spec, Fields::load(game, &cfg.fields)?)).transpose()?;
+    let mut offered = build(game, cfg)?;
+    offered.extend(trail.map(|trail| (Box::new(trail) as Box<dyn Change>, true)));
+    Ok(offered)
+}
+
+pub fn chart(s: &Session) -> Option<&::chart::Chart> {
+    s.onlooker::<Trail>().map(Trail::chart)
 }
 
 #[derive(Default)]

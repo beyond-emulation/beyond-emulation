@@ -36,7 +36,7 @@ def of_pdf(file, is_whole):
         page = fitz.open(file)[number]
         room = page.rect
         part = fitz.Rect(room.x0 + room.width * left, room.y0, room.x0 + room.width * right, room.y1)
-        text = page.get_text(clip=part)
+        text = page.get_text(clip=part * page.derotation_matrix)   # words lie as the sheet is stored, which may be turned
         if len(text.split()) > ENOUGH:
             return text
         scale = ACROSS / part.width

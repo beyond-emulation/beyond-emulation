@@ -8,7 +8,7 @@ It stands in the tab "Try out" of the companion window two seconds after you put
 
 A folder in the playable folder of the game, with two files: `made/flames/Scenarios/driving/`. Any name will do; they stand in the order of their names.
 
-**`start.moment`** is the place. Go there in the game, press F8, and copy `made/flames/Player/quick.moment`. It opens on every PC with the same edition of the game, also after a change to the program.
+**`start.moment`** is the place. Go there in the game, press F8, and copy `made/flames/Player/quick.moment`. It opens on every PC with the same edition of the game and the core used for that save. See [older saves](../core-2026.12.01/README.md).
 
 **`scenario.toml`** is the card:
 

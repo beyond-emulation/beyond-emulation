@@ -66,13 +66,26 @@ impl Button {
 
 #[derive(Serialize, Deserialize, Default)]
 struct Settings {
+    #[serde(default, skip_serializing)]
     placement: Option<view::Placement>,
+    #[serde(default)]
+    screens: BTreeMap<String, view::Placement>,
     fullscreen: bool,
     changes: BTreeMap<String, bool>,
     #[serde(default)]
     choices: choices::Chosen,
     #[serde(default)]
     line: bool,
+}
+
+impl Settings {
+    fn stands(&self) -> BTreeMap<String, view::Placement> {
+        let mut stands = self.screens.clone();
+        if let Some(before) = self.placement.filter(|_| stands.is_empty()) {
+            stands.insert(plus::ANY.into(), before);
+        }
+        stands
+    }
 }
 
 #[derive(Deserialize)]
@@ -436,6 +449,7 @@ fn requested(game: &Game, s: &mut Session, speed: &mut f32, cfg: &Config) -> Res
     for ask in s.asked() {
         match ask {
             Ask::Save(name) => {
+                s.find_parts()?;
                 match cfg.save(&name, s) {
                     Ok(moment) => cfg.places.keep(game, s, places::BY_KEY, Some((&name, moment, cfg.signs.clone())))?,
                     Err(why) => cfg.signs.saved(Err(why)),
@@ -588,6 +602,7 @@ fn machine(
         audit::initial(game, &s)?;
     }
     let measure = cfg.measures_sound();
+    let early_draw = measure && std::env::var_os("PORTKIT_DRAW_DURING_REFILL").is_some();
     if let Some(probe) = cfg.probe.as_ref().filter(|_| seconds.is_some() && !measure) {
         check::probe(&mut s, pad, probe, &cfg.intro)?;
     }
@@ -606,9 +621,15 @@ fn machine(
     let mut gone = false;
     'run: while !shared.quit.load(Ordering::Acquire) && !sound.ended() {
         let mut advanced = false;
+        let mut due = None;
         while wants_frame(&mut sound, &mut busy)? {
             if shared.quit.load(Ordering::Acquire) {
                 break 'run;
+            }
+            if advanced && last_draw.elapsed() >= Duration::from_millis(100) {
+                if early_draw || !sound.refilling() || due.get_or_insert_with(Instant::now).elapsed() >= Duration::from_millis(FRAME_MS) {
+                    break;
+                }
             }
             let since = Instant::now();
             let now = seconds.is_none() && cfg.stage.is_none() && view::is_away();
@@ -639,6 +660,7 @@ fn machine(
             busy.add(OPENING, since);
             let since = Instant::now();
             s.advance()?;
+            if measure { sound.activity(GAME, since); }
             busy.add(GAME, since);
             if !game.up.is_empty() && !s.is_up() {
                 if seconds.is_none() {
@@ -677,15 +699,18 @@ fn machine(
         if advanced && last_draw.elapsed() >= Duration::from_millis(15) {
             last_draw = Instant::now();
             shared.screen.offer(&mut s, cfg, (&mut frame, &mut easel), ms, &mut busy);
+            if measure { sound.activity(clock::LAYING, last_draw); }
         }
         if !advanced {
             let since = Instant::now();
             thread::sleep(Duration::from_millis(1));
+            if measure { sound.activity(ASLEEP, since); }
             busy.add(ASLEEP, since);
         }
     }
     if seconds.is_none() {
         s.blur();
+        s.find_parts()?;
         if cfg.recipe.is_some() {
             audit::closing(game, &s)?;
         }
@@ -709,7 +734,8 @@ fn machine(
 
 fn keep_settings(game: &Game, window: &Window, panel: &audit::Panel) -> ResultCode {
     let settings = Settings {
-        placement: Some(window.placement()?),
+        placement: None,
+        screens: window.stands()?,
         fullscreen: window.fullscreen,
         changes: panel.wishes.iter().cloned().collect(),
         choices: choices::chosen(&panel.choices),
@@ -853,7 +879,7 @@ fn settled(game: &Game) -> Result<Config, String> {
     if settings.exists() {
         let text = std::fs::read_to_string(settings).map_err(|e| e.to_string())?;
         cfg.settings = toml::from_str(&text).map_err(|e| format!("settings.toml: {e}"))?;
-        cfg.fullscreen = cfg.settings.fullscreen;
+        cfg.fullscreen = cfg.settings.fullscreen && !cfg.guide.charts();
     }
     Ok(cfg)
 }

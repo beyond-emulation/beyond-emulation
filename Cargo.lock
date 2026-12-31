@@ -29,6 +29,14 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "4e7648175b45a9a48536d676f68d918270699102aa8dab5496df06904c914600"
 
 [[package]]
+name = "chart"
+version = "0.1.0"
+dependencies = [
+ "serde",
+ "toml",
+]
+
+[[package]]
 name = "crc32fast"
 version = "1.5.6"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -124,6 +132,7 @@ dependencies = [
 name = "layer"
 version = "0.1.0"
 dependencies = [
+ "chart",
  "game",
  "machine",
  "png",
@@ -240,9 +249,11 @@ dependencies = [
 name = "plus"
 version = "0.1.0"
 dependencies = [
+ "chart",
  "game",
  "layer",
  "machine",
+ "png",
  "serde",
  "session",
  "toml",
@@ -268,6 +279,7 @@ name = "port"
 version = "0.1.0"
 dependencies = [
  "book",
+ "chart",
  "exam",
  "find",
  "game",

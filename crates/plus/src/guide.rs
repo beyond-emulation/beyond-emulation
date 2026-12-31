@@ -1,5 +1,7 @@
 use crate::keys::{self, Cells};
 use crate::manual::Manual;
+use crate::spells::{self, Spell};
+use chart::Chart;
 use game::Game;
 use layer::{Card, Leaves, Place};
 use session::Session;
@@ -40,10 +42,13 @@ pub struct Guide {
     pub manual: Manual,
     pub(crate) kept: PathBuf,
     pub(crate) name: String,
+    pub(crate) spells: Arc<Vec<Spell>>,
+    is_charted: bool,
     leaves: Option<Arc<Leaves>>,
     look: Arc<Mutex<Look>>,
     looks: Arc<AtomicU32>,
     now: Arc<Mutex<Now>>,
+    chart: Arc<Mutex<Option<Arc<Chart>>>>,
     state: Arc<Mutex<Vec<(String, String)>>>,
 }
 
@@ -59,7 +64,10 @@ impl Guide {
                 _ => {}
             }
         }
-        Self { manual, name: game.name.clone(), kept: game.out.join("plus.toml"), leaves: leaves.map(Arc::new), ..Self::default() }
+        let tables = std::fs::read_to_string(game.path("layer.toml")).ok().and_then(|text| toml::from_str::<toml::Table>(&text).ok());
+        let is_charted = tables.is_some_and(|tables| tables.contains_key("chart"));
+        let spells = Arc::new(spells::read(&game.path(spells::FILE)));
+        Self { manual, is_charted, spells, name: game.name.clone(), kept: game.out.join("plus.toml"), leaves: leaves.map(Arc::new), ..Self::default() }
     }
 
     pub fn key(&self) -> Option<&str> {
@@ -81,6 +89,7 @@ impl Guide {
         }
         look.at = Some(Instant::now());
         self.looks.fetch_add(1, Ordering::Relaxed);
+        self.takes_chart(s);
         let Some(leaves) = &self.leaves else { return };
         let (on, stands) = (s.switches(), s.stands());
         let world = s.world();
@@ -99,6 +108,14 @@ impl Guide {
         *look = fresh;
     }
 
+    fn takes_chart(&self, s: &Session) {
+        let Some(new) = layer::chart(s) else { return };
+        let mut chart = self.chart.lock().unwrap();
+        if chart.as_ref().is_none_or(|old| **old != *new) {
+            *chart = Some(Arc::new(new.clone()));
+        }
+    }
+
     fn spot(&self, place: Option<Place>) -> Spot {
         let Some(Place { book, page, name }) = place else { return Spot::default() };
         let book = self.manual.named(book);
@@ -112,6 +129,19 @@ impl Guide {
 
     pub(crate) fn state(&self) -> Vec<(String, String)> {
         self.state.lock().unwrap().clone()
+    }
+
+    pub fn charts(&self) -> bool {
+        self.is_charted || std::env::var_os(crate::atlas::SWITCH).is_some()
+    }
+
+    pub(crate) fn for_the_map(&self) -> Self {
+        Self { manual: Manual::default(), kept: self.kept.with_file_name("plus-map.toml"), ..self.clone() }
+    }
+
+    pub(crate) fn chart(&self, known: Option<&Arc<Chart>>) -> Option<Arc<Chart>> {
+        let chart = self.chart.lock().unwrap();
+        chart.as_ref().filter(|chart| known.is_none_or(|known| !Arc::ptr_eq(known, chart))).cloned()
     }
 
     pub(crate) fn now(&self, known: &Now) -> Option<Now> {

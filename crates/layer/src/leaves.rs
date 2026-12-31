@@ -94,7 +94,10 @@ impl Leaves {
                 _ => {}
             }
         }
-        let line = |spec: &crate::config::Spec| spec.help_lines().into_iter().map(|(when, text)| Line { change: spec.name.clone(), when, text }).collect::<Vec<_>>();
+        let line = |spec: &crate::config::Spec| {
+            let lines = if cfg.chart.is_some() { spec.page_lines() } else { spec.help_lines() };
+            lines.into_iter().map(|(when, text)| Line { change: spec.name.clone(), when, text }).collect::<Vec<_>>()
+        };
         let keys = cfg.change.iter().flat_map(line).collect();
         let mut leaves = Self { key: None, fields, names: always(), of: BTreeMap::new(), all: Vec::new(), maps: Vec::new(), books, keys };
         if let Some(data) = game.data(FILE)? {
@@ -202,6 +205,14 @@ impl Leaves {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn a_game_with_a_map_has_a_line_for_each_save_key() {
+        let spec: crate::config::Spec = toml::from_str("name = 'Save anywhere'\nkind = 'slots'\nsave = 'f8'\nload = 'f9'\nslot = 'quick'\nhelp = 'Quick save, quick load'").unwrap();
+        let texts = |lines: Vec<(Vec<_>, String)>| lines.into_iter().map(|(_, text)| text).collect::<Vec<_>>();
+        assert_eq!(texts(spec.page_lines()), ["F8  Quick save", "F9  quick load"]);
+        assert_eq!(texts(spec.help_lines()), ["F8 / F9  Quick save, quick load"]);
+    }
 
     #[test]
     fn only_the_first_word_and_names_have_a_capital() {

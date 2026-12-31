@@ -11,6 +11,7 @@ session.workspace = true
 game.workspace = true
 window.workspace = true
 layer.workspace = true
+chart.workspace = true
 twin.workspace = true
 find.workspace = true
 player.workspace = true

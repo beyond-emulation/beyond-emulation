@@ -1,6 +1,7 @@
 [fields]
 globals = "WIZ1+00E10"
 state = "WIZ1+0083E@globals"
+back = "WIZ1+0086C@globals"
 job = "WIZ1+00862@globals"
 front = "WIZ1+00836@globals"
 box = "long:WIZ1+00812@front"
@@ -21,6 +22,125 @@ fought_start = "WIZ1+09B43"
 fought = "long:WIZ1+09B43"
 fought_fifth = "byte:WIZ1+09B47"
 fought_seventh = "byte:WIZ1+09B49"
+party = "WIZ1+00822@globals"
+facing = "WIZ1+00824@globals"
+level = "WIZ1+00826@globals"
+y = "WIZ1+00828@globals"
+x = "WIZ1+0082A@globals"
+light = "WIZ1+0085C@globals"
+member = "WIZ1+00AF0@globals"
+shield = "WIZ1+0085E@globals"
+text_first = "WIZ1+0084E@globals"
+text_root = "WIZ1+00874@globals"
+text_index = "WIZ1+00876@globals"
+text_tree = "WIZ1+00878@globals"
+
+[chart]
+depth = 10
+mazes = "WIZ1+31600"
+near = "WIZ1+00810"
+texts = "WIZ1.DSK"
+experience = { file = "SAVE1.DSK", at = 0x26400, bytes = 624 }
+roster = { file = "SAVE1.DSK", at = 0x1D800, many = 20 }
+treasures = [94, 95, 96, 97, 98, 99, 100]
+win = { item = 94, text = "* * CONGRATULATIONS * *", told = "The party brought the amulet home: the game is won." }
+spells = [
+  "Halito", "Mogref", "Katino", "Dumapic", "Dilto", "Sopic", "Mahalito", "Molito", "Morlis", "Dalto",
+  "Lahalito", "Mamorlis", "Makanito", "Madalto", "Lakanito", "Zilwan", "Masopic", "Haman", "Malor", "Mahaman",
+  "Tiltowait", "Kalki", "Dios", "Badios", "Milwa", "Porfic", "Matu", "Calfo", "Manifo", "Montino",
+  "Lomilwa", "Dialko", "Latumapic", "Bamatu", "Dial", "Badial", "Latumofis", "Maporfic", "Dialma", "Badialma",
+  "Litokan", "Kandi", "Di", "Badi", "Lorto", "Madi", "Mabadi", "Loktofeit", "Malikto", "Kadorto",
+]
+
+[[chart.here]]
+when = ["state=1|17|19"]
+name = "The training grounds"
+town = true
+
+[[chart.here]]
+when = ["state=14|24", "back=17"]
+name = "The training grounds"
+town = true
+
+[[chart.here]]
+when = ["state=10"]
+name = "The castle"
+town = true
+
+[[chart.here]]
+when = ["state=25"]
+name = "The edge of town"
+town = true
+
+[[chart.here]]
+when = ["state=28|29"]
+name = "The utilities"
+town = true
+
+[[chart.here]]
+when = ["state=2|3", "box=0x0D280200"]
+name = "The inn"
+town = true
+
+[[chart.here]]
+when = ["state=2|3", "box=0x0E280200"]
+name = "Boltac's trading post"
+town = true
+
+[[chart.here]]
+when = ["state=2|3", "box=0x08240402"]
+name = "The temple of Cant"
+town = true
+
+[[chart.here]]
+when = ["state=2|3", "under=0x08240402"]
+name = "The temple of Cant"
+town = true
+
+[[chart.here]]
+when = ["state=2|3", "under=0x09160409|0x04240602"]
+name = "Gilgamesh's tavern"
+town = true
+
+[[chart.here]]
+when = ["state=4"]
+name = "Gilgamesh's tavern"
+town = true
+
+[[chart.here]]
+when = ["state=14|24", "back=4"]
+name = "Gilgamesh's tavern"
+town = true
+
+[[chart.here]]
+when = ["state=2|3", "box=0x03080010"]
+name = "The castle"
+town = true
+
+[[chart.here]]
+when = ["state=12|13|14|15|18|24|27"]
+name = "Camp"
+
+[[chart.here]]
+when = ["state=8|11|21|22"]
+name = "A fight"
+
+[[chart.here]]
+when = ["state=7|9|20|23|26"]
+name = "The maze"
+
+[[chart.here]]
+when = ["state=16"]
+name = "The cemetery"
+keys = [["enter", "Leave the Cemetery"]]
+
+[[change]]
+name = "Save anywhere"
+kind = "slots"
+save = "f8"
+load = "f9"
+slot = "quick"
+help = "Quick save, quick load"
 
 [[change]]
 name = "KANDI"

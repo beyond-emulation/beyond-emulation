@@ -9,6 +9,7 @@ publish.workspace = true
 machine.workspace = true
 session.workspace = true
 game.workspace = true
+chart.workspace = true
 toml.workspace = true
 toml_edit.workspace = true
 png.workspace = true

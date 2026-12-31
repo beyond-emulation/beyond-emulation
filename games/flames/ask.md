@@ -18,6 +18,7 @@ The map of the islands
 - The skulls are for the island under the arrow only.
 
 Where the answers are
+- On Lobos and Dhafra, in a raid too, the line under the picture says where to go next, how far it is, what to do there and who shoots. The other islands have only their page and the numbers on the map.
 - What to do on an island: islands.toml, the page "NAME OF THE ISLAND: THE WAY". It names the people, the order and the way of persuading that works on each. Its numbers stand on the map (M).
 - These ways were played to the end: Hemet, Galva, Cubango, Djoum, Gran Paradiso, Vitoria, Cajamarca, Lobos, Makat, Gau, Sikasso, Camargo. For every other island say that its way was worked out and never tried.
 - A key or a picture on the screen: the help for this screen, then book.toml.

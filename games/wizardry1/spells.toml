@@ -1,0 +1,349 @@
+[[spell]]
+name = "Halito"
+school = "Mage"
+level = 1
+at = "fight"
+text = "Hurts one monster for 1 to 8."
+
+[[spell]]
+name = "Mogref"
+school = "Mage"
+level = 1
+at = "fight"
+text = "The caster is harder to hit (armor class 2 better) for the fight."
+
+[[spell]]
+name = "Katino"
+school = "Mage"
+level = 1
+at = "fight"
+text = "Tries to put one group to sleep; a sleeping monster cannot act and is hit twice as hard."
+
+[[spell]]
+name = "Dumapic"
+school = "Mage"
+level = 1
+at = "camp"
+text = "Shows where the party is: facing, square and level (not on the bottom level)."
+
+[[spell]]
+name = "Dilto"
+school = "Mage"
+level = 2
+at = "fight"
+text = "One group is easier to hit (their armor class 2 worse) for the fight."
+
+[[spell]]
+name = "Sopic"
+school = "Mage"
+level = 2
+at = "fight"
+text = "The caster is much harder to hit (armor class 4 better) for the fight."
+
+[[spell]]
+name = "Mahalito"
+school = "Mage"
+level = 3
+at = "fight"
+text = "4 to 24 on every monster of one group (fire: those that resist it take half)."
+
+[[spell]]
+name = "Molito"
+school = "Mage"
+level = 3
+at = "fight"
+text = "3 to 18 on every monster of one group."
+
+[[spell]]
+name = "Morlis"
+school = "Mage"
+level = 4
+at = "fight"
+text = "Frightens one group: their armor class 3 worse for the fight."
+
+[[spell]]
+name = "Dalto"
+school = "Mage"
+level = 4
+at = "fight"
+text = "6 to 36 on every monster of one group (cold: those that resist it take half)."
+
+[[spell]]
+name = "Lahalito"
+school = "Mage"
+level = 4
+at = "fight"
+text = "6 to 36 on every monster of one group (fire: those that resist it take half)."
+
+[[spell]]
+name = "Mamorlis"
+school = "Mage"
+level = 5
+at = "fight"
+text = "Frightens every group: their armor class 3 worse for the fight."
+
+[[spell]]
+name = "Makanito"
+school = "Mage"
+level = 5
+at = "fight"
+text = "Kills every monster below level 8 that is not undead, in all groups."
+
+[[spell]]
+name = "Madalto"
+school = "Mage"
+level = 5
+at = "fight"
+text = "8 to 64 on every monster of one group (cold: those that resist it take half)."
+
+[[spell]]
+name = "Lakanito"
+school = "Mage"
+level = 6
+at = "fight"
+text = "Tries to kill every monster of one group that is not undead; each resists with 6 in 100 per level."
+
+[[spell]]
+name = "Zilwan"
+school = "Mage"
+level = 6
+at = "fight"
+text = "Destroys undead: 10 to 2000 on every monster of an undead group."
+
+[[spell]]
+name = "Masopic"
+school = "Mage"
+level = 6
+at = "fight"
+text = "The whole party is much harder to hit (armor class 4 better) for the fight."
+
+[[spell]]
+name = "Haman"
+school = "Mage"
+level = 6
+at = "fight"
+text = "A wish, for a caster of level 13 or more, who loses a level: three boons are offered and one is chosen."
+
+[[spell]]
+name = "Malor"
+school = "Mage"
+level = 7
+at = "camp, fight"
+text = "In a fight: the party flees to a random square, maybe deeper. In camp: the party moves by the steps east, north and up or down you set; landing in rock or below the bottom loses it, above the castle kills it."
+
+[[spell]]
+name = "Mahaman"
+school = "Mage"
+level = 7
+at = "fight"
+text = "A greater wish, for a caster of level 13 or more, who loses a level: three of seven boons offered, one chosen."
+
+[[spell]]
+name = "Tiltowait"
+school = "Mage"
+level = 7
+at = "fight"
+text = "10 to 150 on every monster of every group."
+
+[[spell]]
+name = "Kalki"
+school = "Priest"
+level = 1
+at = "fight"
+text = "The whole party is a little harder to hit (armor class 1 better) for the fight."
+
+[[spell]]
+name = "Dios"
+school = "Priest"
+level = 1
+at = "camp, fight"
+text = "Heals one member 1 to 8 hit points."
+
+[[spell]]
+name = "Badios"
+school = "Priest"
+level = 1
+at = "fight"
+text = "Hurts one monster for 1 to 8."
+
+[[spell]]
+name = "Milwa"
+school = "Priest"
+level = 1
+at = "camp, fight"
+text = "Light for 30 to 44 moves: the view reaches four squares ahead and secret doors show as doors."
+
+[[spell]]
+name = "Porfic"
+school = "Priest"
+level = 1
+at = "fight"
+text = "The caster is much harder to hit (armor class 4 better) for the fight."
+
+[[spell]]
+name = "Matu"
+school = "Priest"
+level = 2
+at = "fight"
+text = "The whole party is harder to hit (armor class 2 better) for the fight."
+
+[[spell]]
+name = "Calfo"
+school = "Priest"
+level = 2
+at = "chest"
+text = "At a chest: names its trap, right 95 times in 100."
+
+[[spell]]
+name = "Manifo"
+school = "Priest"
+level = 2
+at = "fight"
+text = "Tries to hold one group still, as if asleep; each resists by its level against the caster's."
+
+[[spell]]
+name = "Montino"
+school = "Priest"
+level = 2
+at = "fight"
+text = "Silences one group for a few rounds (no spells); each resists by its level against the caster's."
+
+[[spell]]
+name = "Lomilwa"
+school = "Priest"
+level = 3
+at = "camp, fight"
+text = "Light that lasts the whole expedition: the view reaches four squares ahead and secret doors show as doors."
+
+[[spell]]
+name = "Dialko"
+school = "Priest"
+level = 3
+at = "camp, fight"
+text = "Wakes or frees one member who is asleep or paralysed."
+
+[[spell]]
+name = "Latumapic"
+school = "Priest"
+level = 3
+at = "camp, fight"
+text = "Shows the true names of the monsters met, for the whole expedition."
+
+[[spell]]
+name = "Bamatu"
+school = "Priest"
+level = 3
+at = "fight"
+text = "The whole party is much harder to hit (armor class 4 better) for the fight."
+
+[[spell]]
+name = "Dial"
+school = "Priest"
+level = 4
+at = "camp, fight"
+text = "Heals one member 2 to 16 hit points."
+
+[[spell]]
+name = "Badial"
+school = "Priest"
+level = 4
+at = "fight"
+text = "Hurts one monster for 2 to 16."
+
+[[spell]]
+name = "Latumofis"
+school = "Priest"
+level = 4
+at = "camp, fight"
+text = "Cures one member's poison."
+
+[[spell]]
+name = "Maporfic"
+school = "Priest"
+level = 4
+at = "camp, fight"
+text = "The whole party is harder to hit (armor class 2 better) until it leaves the maze."
+
+[[spell]]
+name = "Dialma"
+school = "Priest"
+level = 5
+at = "camp, fight"
+text = "Heals one member 3 to 24 hit points."
+
+[[spell]]
+name = "Badialma"
+school = "Priest"
+level = 5
+at = "fight"
+text = "Hurts one monster for 3 to 24."
+
+[[spell]]
+name = "Litokan"
+school = "Priest"
+level = 5
+at = "fight"
+text = "3 to 24 on every monster of one group (fire: those that resist it take half)."
+
+[[spell]]
+name = "Kandi"
+school = "Priest"
+level = 5
+at = "camp"
+text = "Tells in which part of the maze a companion you name lies."
+
+[[spell]]
+name = "Di"
+school = "Priest"
+level = 5
+at = "camp"
+text = "Raises a dead member (not ashes): by a chance from vitality they live with 1 hit point and lose a point of vitality; else they turn to ashes."
+
+[[spell]]
+name = "Badi"
+school = "Priest"
+level = 5
+at = "fight"
+text = "Tries to kill one monster; it resists with 50 in 100, plus 5 per level it has over the caster (at least 25)."
+
+[[spell]]
+name = "Lorto"
+school = "Priest"
+level = 6
+at = "fight"
+text = "6 to 36 on every monster of one group."
+
+[[spell]]
+name = "Madi"
+school = "Priest"
+level = 6
+at = "camp, fight"
+text = "Heals one member fully and cures poison, sleep and paralysis (not death)."
+
+[[spell]]
+name = "Mabadi"
+school = "Priest"
+level = 6
+at = "fight"
+text = "Leaves one monster with only 1 to 8 hit points."
+
+[[spell]]
+name = "Loktofeit"
+school = "Priest"
+level = 6
+at = "fight"
+text = "Takes the party back to the castle (65 in 100 plus the caster's level, at most 95), but they lose every item and their gold is cut to its last four figures."
+
+[[spell]]
+name = "Malikto"
+school = "Priest"
+level = 7
+at = "fight"
+text = "12 to 72 on every monster of every group."
+
+[[spell]]
+name = "Kadorto"
+school = "Priest"
+level = 7
+at = "camp"
+text = "Raises a dead member or one in ashes: by a chance from vitality they live with all hit points and lose a point of vitality; else they get one state worse."

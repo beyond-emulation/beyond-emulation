@@ -4,6 +4,10 @@ It opens beside the game by itself and follows it.
 
 | Tab | What stands there |
 |---|---|
+| Map | in *Wizardry*, the squares your party has explored |
+| Party | in *Wizardry*, your characters and their equipment |
+| Journal | in *Wizardry*, what the party has seen and done |
+| Spells | in *Wizardry*, what your characters can cast. Click a spell when the game asks for its name |
 | Manual | your own manual of the game, turned to the page about the screen you are on |
 | What now? | our own help for that screen, so far in *Flames of Freedom* only |
 | Ask | a box for your questions and wishes, answered by an AI session on your PC |
@@ -13,6 +17,8 @@ It opens beside the game by itself and follows it.
 | Try out | only when there is something to try: [TRY-OUTS.md](TRY-OUTS.md) |
 
 The cross closes it; the menu at the top of the game's window is then back, and its line "Plus page" opens it again. "Detach" lets it stand on its own: drag it by its top row. "Attach" brings it back to the game. That was tried without a visible screen so far, not on a second one.
+
+For builders, the [chart format](../crates/chart/MODEL.md) describes what the game sends to these four tabs. [A sample](../crates/chart/src/sample.toml) shows the format. The spell descriptions come from `games/wizardry1/spells.toml`.
 
 ## Your manual
 

@@ -49,7 +49,7 @@ def github(name, project, commit, size, sha256, unpacked):
     return File(name, f"https://codeload.github.com/{project}/tar.gz/{commit}", size, sha256, unpacked)
 
 
-DOSBOX_X = "a1c8acb649eb224f92c78fdac580082a5aba8fce"
+DOSBOX_X = "5ca87b10d73a5d1ed497ce0512f2db7992bcffcb"
 BESIDE_IT = "11b861aaeadba3df2c8ff29789f7255764334cc3"
 JAFFAR = "847415121c3b06880d703dad0381fca9e92b21d3"
 MUSL = "2063abc4e16c84218757b1db10d3cdf9f36ef3f8"
@@ -67,8 +67,8 @@ SOURCES = (
     Source("C system library, musl for the Waterbox", f"commit `{MUSL[:7]}`", f"https://github.com/nattthebear/musl/tree/{MUSL}", "MIT", (
         github("musl.tar.gz", "nattthebear/musl", MUSL, 1051898, "4f6e6f7b534360e21f746283d470f4029da3132d05cfb1f2103927992a873e86", "005b53f20a462926a9b114e6db44e52b99ab00f0fab31e91dcfa770cd13e3cb9"),
     )),
-    Source("The emulator, DOSBox-X, branch main-ai", f"commit `{DOSBOX_X[:7]}`", f"https://github.com/joncampbell123/dosbox-x/tree/{DOSBOX_X}", "GPL-2.0-or-later", (
-        github("dosbox-x.tar.gz", "joncampbell123/dosbox-x", DOSBOX_X, 138982485, "5dd4a90c1c3837154caf793d5fadeb60dfe78fef3e725c8c5e50824902949aac", "3e394b95ac55ff1d4e1d18c54758b1efc2a14bc4384ed49929cc1ead866d4a90"),
+    Source("The emulator, DOSBox-X", f"commit `{DOSBOX_X[:7]}`", f"https://github.com/joncampbell123/dosbox-x/tree/{DOSBOX_X}", "GPL-2.0-or-later", (
+        github("dosbox-x.tar.gz", "joncampbell123/dosbox-x", DOSBOX_X, 133569124, "9bac732d4ea0504d07a7b3cfcb7037cc1fe1fa704e7af45ec130c3cbd0036151", "cdcbb006f3d1267e9c45ffa05d85d7bb87e51e24a248898ab5b8b895017a02b6"),
     )),
     Source("SDL2 and libco, the copies beside BizHawk's DOSBox-X (`third_party`)", f"commit `{BESIDE_IT[:7]}`", f"https://github.com/TASEmulators/dosbox-x/tree/{BESIDE_IT}", "Zlib (SDL2), public domain (libco)", (
         github("beside.tar.gz", "TASEmulators/dosbox-x", BESIDE_IT, 125017381, "d7b34791d4a92849be519bb1d29aa142db2a29eb2ad6a9b5354f1dcbc88f9aba", "69f5d1fb0ed41b1d59e7bc7d34f40d48278cfa6a48a1468d9665763fa3d3241e"),
@@ -119,15 +119,7 @@ CXX_SETTINGS = {"_LIBCPP_ABI_VERSION": "1", "_LIBCPP_ABI_NAMESPACE": "__1", "_LI
                 "_LIBCPP_HAS_NO_TIME_ZONE_DATABASE": "", "_LIBCPP_PSTL_CPU_BACKEND_THREAD": "", "_LIBCPP_HARDENING_MODE_DEFAULT": "2"}
 NEWER_UNITS = """src/ints/bios_int13.cpp src/ints/imagedisk_d88.cpp src/ints/imagedisk_emptydrive.cpp src/ints/imagedisk_int13.cpp src/ints/imagedisk_msdosblockdev.cpp src/ints/imagedisk_nfd.cpp
 src/ints/imagedisk_teledisk.cpp src/ints/imagedisk_vfd.cpp src/dos/dos_utf8names.cpp src/fpu/fpu_float80.cpp src/fpu/fpu_helpers.cpp src/hardware/vga_s3d.cpp src/hardware/cqm.c
-src/hardware/pas.cpp src/hardware/cs4231.cpp src/hardware/emu8k.cpp src/hardware/wss.cpp src/hardware/mic_input_win32.cpp src/builtin/ipspatch.cpp src/builtin/ipsmake.cpp
-src/cpu/amd3dnow.cpp src/cpu/core_kvm.cpp src/cpu/core_long.cpp src/cpu/core_v20.cpp src/cpu/core_z80.cpp src/cpu/cpu_state.cpp src/cpu/media_insn.cpp src/cpu/perf_jit.cpp
-src/cpu/sse4.cpp src/cpu/sse_fp.cpp src/cpu/weitek.cpp src/fpu/fpu_soft80.cpp
-src/hardware/ac97.cpp src/hardware/ahci.cpp src/hardware/apic.cpp src/hardware/aspi.cpp src/hardware/audiopci.cpp src/hardware/dosnet.cpp src/hardware/emu10k1.cpp
-src/hardware/hdaudio.cpp src/hardware/hpet.cpp src/hardware/mic_input.cpp src/hardware/ndis.cpp src/hardware/odi.cpp src/hardware/pasdrv.cpp src/hardware/pc88.cpp
-src/hardware/pc88_dosbox.cpp src/hardware/pktdrv.cpp src/hardware/rtl8139.cpp src/hardware/sb16_csp.cpp src/hardware/scsi.cpp src/hardware/usb.cpp src/hardware/usb_ehci.cpp
-src/hardware/usb_ohci.cpp src/hardware/usb_tablet.cpp src/hardware/usb_uhci.cpp src/hardware/usb_xhci.cpp src/hardware/vga_mach8.cpp
-src/hardware/voodoo_d3d.cpp src/hardware/voodoo_d3d11.cpp src/hardware/voodoo_vulkan.cpp
-src/ints/pc98_n88basic.cpp src/ints/pc98_n88basic_con.cpp src/ints/pc98_n88basic_disk.cpp src/ints/pc98_n88basic_num.cpp src/ints/pc98_n88basic_snd.cpp""".split()
+src/hardware/pas.cpp src/hardware/cs4231.cpp src/hardware/emu8k.cpp src/hardware/wss.cpp src/hardware/mic_input_win32.cpp src/builtin/ipspatch.cpp src/builtin/ipsmake.cpp""".split()
 OUR_SETTINGS = """[sdl]
 output=surface
 waitonerror=false
@@ -317,7 +309,6 @@ def headers():
     calls = text_of("lib/musl/arch/waterbox/bits/syscall.h.in")
     write("sys/include/bits/syscall.h", calls + calls.replace("__NR_", "SYS_"))
     write("sys/include/linux/futex.h", "#define FUTEX_WAIT_PRIVATE 128\n#define FUTEX_WAKE_PRIVATE 129\n")
-    write("sys/include/linux/serial.h", "#define ASYNC_LOW_LATENCY 8192\nstruct serial_struct { int type, line, port, irq, flags, rest[13]; };\nstruct serial_icounter_struct { int cts, dsr, rng, dcd, rest[16]; };\n")
     write("sys/musl/version.h", f'#define VERSION "{text_of("lib/musl/VERSION").strip()}-waterbox"\n')
     shutil.copytree("lib/unwind/include", "sys/include", dirs_exist_ok=True)
     shutil.copytree("lib/cxx/include", CXX)
@@ -463,7 +454,7 @@ def build(out):
     for name in ("commands.txt", "link.txt", "dosbox.wbx"):
         Path(name).unlink(missing_ok=True)
     unpack("dosbox-x.tar.gz", "core", r"(src|include)/|vs/(sdl/src/cdrom(/dummy)?|sdl2/src(/(dynapi|joystick(/(dummy|virtual))?))?)/[^/]*\.[ch]$", left_out())
-    unpack("beside.tar.gz", "core", r"third_party/(libco|SDL2/include|SDL2/src(/\w+(/(dlopen|dummy|generic|hidapi|linux|software|unix|virtual|yuv2rgb))?)?)/[^/]*\.[ch]$", left_out())
+    unpack("beside.tar.gz", "core", r"third_party/(libco|SDL2/include|SDL2/src(/\w+(/(dlopen|dummy|generic|hidapi|linux|software|unix|virtual|yuv2rgb))?)?)/[^/]*\.[ch]$")
     unpack("jaffar.tar.gz", "core/third_party/jaffarCommon", "include/")
     unpack("musl.tar.gz", "lib/musl", "(arch|crt|include|src)/|VERSION$")
     unpack("compiler-rt-18.1.8.src.tar.xz", "lib/rt", "lib/builtins/")

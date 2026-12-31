@@ -116,13 +116,16 @@ fn core_of(print: &str) -> Result<Core, String> {
     if print.is_empty() || usual.1 == print {
         return Ok(usual);
     }
-    let own = store().join("core").join(format!("{print}.wbx"));
-    let known = [own, store().join("core").join(USUAL_CORE), recording_core()];
-    let found = known.iter().filter(|path| path.is_file()).find_map(|path| core_at(path).ok().filter(|core| core.1 == print));
-    found.ok_or_else(|| format!("the moment was saved with another core, {print}, and the store has none of that print"))
+    let kept = Game::core_file(&store().join("core"), print);
+    core_at(&kept.ok_or_else(|| format!("the moment was saved with another core, {print}, and the store has none of that print"))?)
 }
 
 impl Game {
+    pub fn core_file(cores: &Path, print: &str) -> Option<PathBuf> {
+        let known = [&format!("{print}.wbx"), USUAL_CORE, RECORDING_CORE].map(|name| cores.join(name));
+        known.into_iter().find(|path| path.is_file() && core_at(path).is_ok_and(|core| core.1 == print))
+    }
+
     pub fn open(name: &str) -> Result<Game, String> {
         let folder = if Path::new(name).join("game.toml").is_file() { PathBuf::from(name) } else { games()?.join(name) };
         let path = folder.join("game.toml");

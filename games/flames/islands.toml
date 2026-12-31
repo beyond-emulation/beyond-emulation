@@ -146,6 +146,131 @@ o46 = "FLAMES+3034A&80"
 o47 = "FLAMES+3037A&80"
 o48 = "FLAMES+303AA&80"
 o49 = "FLAMES+303DA&80"
+people = "FLAMES+30D42"
+vehicles = "FLAMES+30D48"
+alive0 = "FLAMES+30D74@people&80"
+alive1 = "FLAMES+30DC4@people&80"
+alive2 = "FLAMES+30E14@people&80"
+alive3 = "FLAMES+30E64@people&80"
+alive4 = "FLAMES+30EB4@people&80"
+alive5 = "FLAMES+30F04@people&80"
+alive6 = "FLAMES+30F54@people&80"
+alive7 = "FLAMES+30FA4@people&80"
+alive8 = "FLAMES+30FF4@people&80"
+alive9 = "FLAMES+31044@people&80"
+alive10 = "FLAMES+31094@people&80"
+alive11 = "FLAMES+310E4@people&80"
+alive12 = "FLAMES+31134@people&80"
+alive13 = "FLAMES+31184@people&80"
+alive14 = "FLAMES+311D4@people&80"
+alive15 = "FLAMES+31224@people&80"
+alive16 = "FLAMES+31274@people&80"
+alive17 = "FLAMES+312C4@people&80"
+alive18 = "FLAMES+31314@people&80"
+alive19 = "FLAMES+31364@people&80"
+alive20 = "FLAMES+313B4@people&80"
+alive21 = "FLAMES+31404@people&80"
+alive22 = "FLAMES+31454@people&80"
+alive23 = "FLAMES+314A4@people&80"
+alive24 = "FLAMES+314F4@people&80"
+alive25 = "FLAMES+31544@people&80"
+alive26 = "FLAMES+31594@people&80"
+alive27 = "FLAMES+315E4@people&80"
+alive28 = "FLAMES+31634@people&80"
+helps0 = "FLAMES+30D74@people&800"
+helps1 = "FLAMES+30DC4@people&800"
+helps2 = "FLAMES+30E14@people&800"
+helps3 = "FLAMES+30E64@people&800"
+helps4 = "FLAMES+30EB4@people&800"
+helps5 = "FLAMES+30F04@people&800"
+helps6 = "FLAMES+30F54@people&800"
+helps7 = "FLAMES+30FA4@people&800"
+helps8 = "FLAMES+30FF4@people&800"
+helps9 = "FLAMES+31044@people&800"
+helps10 = "FLAMES+31094@people&800"
+helps11 = "FLAMES+310E4@people&800"
+helps12 = "FLAMES+31134@people&800"
+helps13 = "FLAMES+31184@people&800"
+helps14 = "FLAMES+311D4@people&800"
+helps15 = "FLAMES+31224@people&800"
+helps16 = "FLAMES+31274@people&800"
+helps17 = "FLAMES+312C4@people&800"
+helps18 = "FLAMES+31314@people&800"
+helps19 = "FLAMES+31364@people&800"
+helps20 = "FLAMES+313B4@people&800"
+helps21 = "FLAMES+31404@people&800"
+helps22 = "FLAMES+31454@people&800"
+helps23 = "FLAMES+314A4@people&800"
+helps24 = "FLAMES+314F4@people&800"
+helps25 = "FLAMES+31544@people&800"
+helps26 = "FLAMES+31594@people&800"
+helps27 = "FLAMES+315E4@people&800"
+helps28 = "FLAMES+31634@people&800"
+eager0 = "FLAMES+30D74@people&1"
+eager1 = "FLAMES+30DC4@people&1"
+eager2 = "FLAMES+30E14@people&1"
+eager3 = "FLAMES+30E64@people&1"
+eager4 = "FLAMES+30EB4@people&1"
+eager5 = "FLAMES+30F04@people&1"
+eager6 = "FLAMES+30F54@people&1"
+eager7 = "FLAMES+30FA4@people&1"
+eager8 = "FLAMES+30FF4@people&1"
+eager9 = "FLAMES+31044@people&1"
+eager10 = "FLAMES+31094@people&1"
+eager11 = "FLAMES+310E4@people&1"
+eager12 = "FLAMES+31134@people&1"
+eager13 = "FLAMES+31184@people&1"
+eager14 = "FLAMES+311D4@people&1"
+eager15 = "FLAMES+31224@people&1"
+eager16 = "FLAMES+31274@people&1"
+eager17 = "FLAMES+312C4@people&1"
+eager18 = "FLAMES+31314@people&1"
+eager19 = "FLAMES+31364@people&1"
+eager20 = "FLAMES+313B4@people&1"
+eager21 = "FLAMES+31404@people&1"
+eager22 = "FLAMES+31454@people&1"
+eager23 = "FLAMES+314A4@people&1"
+eager24 = "FLAMES+314F4@people&1"
+eager25 = "FLAMES+31544@people&1"
+eager26 = "FLAMES+31594@people&1"
+eager27 = "FLAMES+315E4@people&1"
+eager28 = "FLAMES+31634@people&1"
+met0 = "FLAMES+30D74@people&200"
+met1 = "FLAMES+30DC4@people&200"
+met2 = "FLAMES+30E14@people&200"
+met3 = "FLAMES+30E64@people&200"
+met4 = "FLAMES+30EB4@people&200"
+met5 = "FLAMES+30F04@people&200"
+met6 = "FLAMES+30F54@people&200"
+met7 = "FLAMES+30FA4@people&200"
+met8 = "FLAMES+30FF4@people&200"
+met9 = "FLAMES+31044@people&200"
+met10 = "FLAMES+31094@people&200"
+met11 = "FLAMES+310E4@people&200"
+met12 = "FLAMES+31134@people&200"
+met13 = "FLAMES+31184@people&200"
+met14 = "FLAMES+311D4@people&200"
+met15 = "FLAMES+31224@people&200"
+met16 = "FLAMES+31274@people&200"
+met17 = "FLAMES+312C4@people&200"
+met18 = "FLAMES+31314@people&200"
+met19 = "FLAMES+31364@people&200"
+met20 = "FLAMES+313B4@people&200"
+met21 = "FLAMES+31404@people&200"
+met22 = "FLAMES+31454@people&200"
+met23 = "FLAMES+314A4@people&200"
+met24 = "FLAMES+314F4@people&200"
+met25 = "FLAMES+31544@people&200"
+met26 = "FLAMES+31594@people&200"
+met27 = "FLAMES+315E4@people&200"
+met28 = "FLAMES+31634@people&200"
+mine = "FLAMES+2FA68&40"
+garbi = "byte:FLAMES+3148C&20"
+hq = "byte:FLAMES+314F3&20"
+radio = "byte:FLAMES+314F5&20"
+gift6_0 = "byte:FLAMES+30F56@people&80"
+gift11_0 = "byte:FLAMES+310E6@people&80"
+papers = "byte:FLAMES+2FA69&40"
 height = "FLAMES+28064"
 refill = "long:FLAMES+30458"
 all5 = "FLAMES+2FB92"
@@ -873,6 +998,9 @@ CALLED TOO EARLY? F9 LOADS YOUR LAST SAVE"""
 when = ["island=31", "sails!=65535", "sailed=0"]
 marks = [["1", 8022, 1986]]
 stands = { "1" = [8023, 1987] }
+steps = [
+  { to = "1", go = "Sirdah al-Idrisi", talk = { ask = "the wheel: a Flying Sub" }, done = [["gift6_0!=0"]] },
+]
 
 [[page]]
 at = 1
@@ -1474,6 +1602,9 @@ THERE PRESS F11: WHOM TO ATTACK FIRST"""
 when = ["sailed!=0", "left!=0", "island=31", "mode=5|11|17|21"]
 marks = [["1", 8022, 1986]]
 stands = { "1" = [8023, 1987] }
+steps = [
+  { to = "1", go = "Sirdah al-Idrisi", talk = { ask = "the wheel: a Flying Sub" }, done = [["gift6_0!=0"]] },
+]
 
 [[page]]
 at = 0
@@ -2087,7 +2218,7 @@ moving = [["2", "next"]]
 [[page]]
 at = 2
 title = "LOBOS: HOW TO FREE IT"
-when = ["island=2", "free2!=4", "sails!=65535", "sailed=0"]
+when = ["island=2", "free2!=4", "sailed=0"]
 text = """
 >COMPLETE ALL OF THIS. NUMBERS ARE ON THE MAP
 {goal1} ASSASSINATE ADMIRAL AMADU DENGEL
@@ -2103,17 +2234,23 @@ text = """
 4 BASE: EXIT, ROUTE TO 4, F4. SWIMMING, TURN
   (D) UNTIL THE COMPASS HAS S LEFT, W RIGHT.
   HOLD KEY W 1 SEC, SPACE (YOU WON'T SEE IT)
->CLICK THE RUNNING MAN UNTIL YOU SEE A BEACH"""
+?sails!=65535:>DONE? CLICK THE RUNNING MAN UNTIL A BEACH"""
 
 [[way]]
-when = ["island=2", "free2!=4", "sails!=65535", "sailed=0"]
+when = ["island=2", "free2!=4", "sailed=0"]
 marks = [["1", 1185, 3297], ["2", 836, 3140], ["3", 758, 3250], ["4", 912, 3264]]
 stands = { "3" = [759, 3251] }
+steps = [
+  { to = "1", go = "the radar", like = ["blast"], hit = [10], done = [["goal2!=0"]], do = [{ when = ["mode=5", "weapon=4"], say = "At 3 steps throw the grenade: Space." }, { when = ["mode=5"], say = "Take the grenade (Tab). At 3 steps throw it: Space." }] },
+  { to = "2", go = "Admiral Dengel", shoot = true, like = ["shoot", "blast"], done = [["goal1!=0"]] },
+  { to = "3", go = "Wilson", talk = { ask = "the pistol: a limpet mine", got = [["mine!=0"]] }, done = [["mine!=0"], ["goal3!=0"]] },
+  { to = "4", go = "the base", hit = [31], like = ["mine"], done = [["goal3!=0"]] },
+]
 
 [[page]]
 at = 2
 title = "DHAFRA: HOW TO FREE IT"
-when = ["island=3", "free3!=4", "sails!=65535", "sailed=0"]
+when = ["island=3", "free3!=4", "sailed=0"]
 text = """
 >COMPLETE ALL OF THIS. NUMBERS ARE ON THE MAP
 {goal1} ENLIST DOCTOR HABIB AYYUB
@@ -2129,25 +2266,34 @@ text = """
 5 SE: BLOW UP THE POLICE HQ, BOULDER VALLEY
 6 SE: SHAKE HANDS WITH DOCTOR HABIB AYYUB
 7 NE: SHAKE HANDS WITH GEORGE DAVIES
->CLICK THE RUNNING MAN UNTIL YOU SEE A BEACH"""
+?sails!=65535:>DONE? CLICK THE RUNNING MAN UNTIL A BEACH"""
 
 [[page]]
 at = 2
 title = "WHAT THE STEPS MEAN"
-when = ["screen=1", "world=2", "island=3", "free3!=4", "sails!=65535", "sailed=0"]
+when = ["screen=1", "world=2", "island=3", "free3!=4", "sailed=0"]
 text = """
 BLOW UP: USE DYNAMITE, A GRENADE, TANK SHELL
 OR A MISSILE FIRED STRAIGHT AT IT"""
 
 [[way]]
-when = ["island=3", "free3!=4", "sails!=65535", "sailed=0"]
+when = ["island=3", "free3!=4", "sailed=0"]
 marks = [["1", 5207, 4414], ["2", 5460, 4187], ["3", 5415, 4076], ["4", 5610, 4502], ["5", 5845, 4353], ["6", 6101, 4205], ["7", 6267, 4294]]
 stands = { "1" = [5210, 4413], "3" = [5418, 4075], "6" = [6104, 4204], "7" = [6270, 4293] }
+steps = [
+  { to = "1", go = "Sulima Ziyad", by = [[5150, 4466], [5182, 4460]], talk = { ask = "the burning house: she kills Mirek", got = [["alive7=0"]] }, done = [["alive7=0"], ["goal3!=0"]] },
+  { to = "2", go = "the mine at Garbi Scar", near = 10, like = ["blast"], hit = [17], done = [["garbi!=0"], ["goal2!=0"]] },
+  { to = "3", go = "Jan Karlstad", talk = { ask = "the wheel: a rocket pack" }, done = [["helps6!=0"], ["goal2!=0"]] },
+  { to = "4", go = "enemy HQ and radio station", near = 10, like = ["blast"], hit = [15, 11], done = [["hq!=0", "radio!=0"], ["goal5!=0", "goal6!=0"]] },
+  { to = "5", go = "the police HQ", near = 10, like = ["blast"], hit = [4], done = [["goal4!=0"]] },
+  { to = "6", go = "Doctor Habib Ayyub", talk = {  }, done = [["helps3!=0"], ["goal1!=0"]] },
+  { to = "7", go = "George Davies", talk = {  }, done = [["helps11!=0"], ["goal3!=0"]] },
+]
 
 [[page]]
 at = 2
 title = "CAMARGO: HOW TO FREE IT"
-when = ["island=4", "free4!=4", "sails!=65535", "sailed=0"]
+when = ["island=4", "free4!=4", "sailed=0"]
 text = """
 >COMPLETE ALL OF THIS. NUMBERS ARE ON THE MAP
 {goal1} ENLIST GENERAL FADI AL-HADI
@@ -2163,12 +2309,19 @@ text = """
 AVOID BABETTE ARNAUD: SHE WILL BETRAY YOU
 TANKS AT THE BOX: GRAB IT AND FLY AWAY
 IT IS NEARLY DARK AFTER 18:45
->CLICK THE RUNNING MAN UNTIL YOU SEE A BEACH"""
+?sails!=65535:>DONE? CLICK THE RUNNING MAN UNTIL A BEACH"""
 
 [[way]]
-when = ["island=4", "free4!=4", "sails!=65535", "sailed=0"]
+when = ["island=4", "free4!=4", "sailed=0"]
 marks = [["1", 4312, 360], ["2", 4176, 424], ["3", 5888, 568], ["4", 6064, 368], ["5", 4800, 632]]
 stands = { "1" = [4313, 361], "2" = [4177, 425], "3" = [5888.5, 568.5], "4" = [6065, 369], "5" = [4801, 633] }
+steps = [
+  { to = "1", go = "Lieutenant Sirhan", talk = {  }, done = [["goal2!=0"], ["met3!=0"]] },
+  { to = "2", go = "Wilhelm Kreuter", talk = { way = "the smile: charm", ask = "the wheel: a helicopter" }, done = [["gift11_0!=0"]] },
+  { to = "3", go = "a box of documents", near = 8, like = ["box"], done = [["papers!=0"]] },
+  { to = "4", go = "Comrade Bruchen", talk = {  }, done = [["met8!=0"]] },
+  { to = "5", go = "General al-Hadi", talk = {  }, done = [["goal1!=0"]] },
+]
 
 [[page]]
 at = 2
@@ -2189,7 +2342,7 @@ text = """
   COLONEL MASI BOURGUIBA. SHAKE HANDS
 AVOID BIANCA SAGAN: SHE WILL BETRAY YOU
 16 ENEMY HELICOPTERS NEAR BURQUEST
->CLICK THE RUNNING MAN UNTIL YOU SEE A BEACH"""
+>DONE? CLICK THE RUNNING MAN UNTIL A BEACH"""
 
 [[way]]
 when = ["island=5", "free5!=4", "sails!=65535", "sailed=0"]
@@ -2215,7 +2368,7 @@ text = """
 >WATCH OUT
 8 ENEMY HELICOPTERS NEAR FRITSCH
 BOX: STAND ON IT, PRESS E WHEN A HAND SHOWS
->CLICK THE RUNNING MAN UNTIL YOU SEE A BEACH"""
+>DONE? CLICK THE RUNNING MAN UNTIL A BEACH"""
 
 [[way]]
 when = ["island=6", "free6!=4", "sails!=65535", "sailed=0"]
@@ -2241,7 +2394,7 @@ text = """
 5 W: HAVE MICHAEL HOPSON AMBUSH THE SUBS
 AVOID JEFFREY AUSTIN: HE WILL BETRAY YOU
 10 ENEMY HELICOPTERS NEAR LIBERTY
->CLICK THE RUNNING MAN UNTIL YOU SEE A BEACH"""
+>DONE? CLICK THE RUNNING MAN UNTIL A BEACH"""
 
 [[way]]
 when = ["island=7", "free7!=4", "sails!=65535", "sailed=0"]
@@ -2267,7 +2420,7 @@ text = """
   SHAKE HANDS
 AVOID FRANCOISE JAVAL: SHE WILL BETRAY YOU
 8 ENEMY BALLOONS NEAR ECHO PASS
->CLICK THE RUNNING MAN UNTIL YOU SEE A BEACH"""
+>DONE? CLICK THE RUNNING MAN UNTIL A BEACH"""
 
 [[page]]
 at = 2
@@ -2300,7 +2453,7 @@ text = """
 AVOID EDITH COLEMAN: SHE WILL BETRAY YOU
 SUBMARINES GUARD THE BOX AND HIT YOU AT ONCE
 BOX: STAND ON IT, PRESS E WHEN A HAND SHOWS
->CLICK THE RUNNING MAN UNTIL YOU SEE A BEACH"""
+>DONE? CLICK THE RUNNING MAN UNTIL A BEACH"""
 
 [[way]]
 when = ["island=9", "free9!=4", "sails!=65535", "sailed=0"]
@@ -2326,7 +2479,7 @@ text = """
 6 SW: SHAKE HANDS WITH LADY ROWENA HARPER
 AVOID HENRY BAXTER: HE WILL BETRAY YOU
 10 ENEMY JEEPS NEAR QAWATIM
->CLICK THE RUNNING MAN UNTIL YOU SEE A BEACH"""
+>DONE? CLICK THE RUNNING MAN UNTIL A BEACH"""
 
 [[way]]
 when = ["island=10", "free10!=4", "sails!=65535", "sailed=0"]
@@ -2351,7 +2504,7 @@ AVOID ZEINAB MASUDI: SHE WILL BETRAY YOU
 BLOW UP: USE DYNAMITE, A GRENADE, TANK SHELL
 OR A MISSILE FIRED STRAIGHT AT IT
 SHOOT: WALK TOWARD HIM, HOLDING W AND SPACE
->CLICK THE RUNNING MAN UNTIL YOU SEE A BEACH"""
+>DONE? CLICK THE RUNNING MAN UNTIL A BEACH"""
 
 [[way]]
 when = ["island=11", "free11!=4", "sails!=65535", "sailed=0"]
@@ -2376,7 +2529,7 @@ text = """
 5 SE: DIVE AND HIT THE BASE AT WHITE COVE
 6 E: TALK TO ALISON TAYLOR. SHE BETRAYS YOU
 7 SE: SHAKE HANDS WITH CHRISTOPHER JONES
->CLICK THE RUNNING MAN UNTIL YOU SEE A BEACH"""
+>DONE? CLICK THE RUNNING MAN UNTIL A BEACH"""
 
 [[page]]
 at = 2
@@ -2413,7 +2566,7 @@ text = """
   CLICK CHARM, HAVE HIM BLOW UP MORTO
 5 NW: HAVE TALIB BLOW UP THE JAMSUN SEA BASE
 6 NW: SHAKE HANDS WITH AMEERA SHAALAN
->CLICK THE RUNNING MAN UNTIL YOU SEE A BEACH"""
+>DONE? CLICK THE RUNNING MAN UNTIL A BEACH"""
 
 [[way]]
 when = ["island=13", "free13!=4", "sails!=65535", "sailed=0"]
@@ -2439,7 +2592,7 @@ text = """
 8 NE: BLOW UP THE POLICE HQ AT SAKRI FIELDS
 AVOID THOMAS JENKINS: HE WILL BETRAY YOU
 12 ENEMY TANKS NEAR IBN MUSA
->CLICK THE RUNNING MAN UNTIL YOU SEE A BEACH"""
+>DONE? CLICK THE RUNNING MAN UNTIL A BEACH"""
 
 [[page]]
 at = 2
@@ -2468,7 +2621,7 @@ text = """
 >WATCH OUT
 AVOID MASSOUD QASSAR: SHE WILL BETRAY YOU
 DESTROY MEANS EVERY VEHICLE IN THE SQUADRON
->CLICK THE RUNNING MAN UNTIL YOU SEE A BEACH"""
+>DONE? CLICK THE RUNNING MAN UNTIL A BEACH"""
 
 [[way]]
 when = ["island=15", "free15!=4", "sails!=65535", "sailed=0"]
@@ -2493,12 +2646,15 @@ SHOT DOWN THERE? FINE, SHE IS CLOSE (EAST)
 UNDER FIRE AFTER THE JUMP? KEEP WALKING EAST
 DARK? I: NIGHT GLASSES FOR A FEW SECONDS
 TALKING TO BENSON (SE OF HER)? JUST EXIT
->CLICK THE RUNNING MAN UNTIL YOU SEE A BEACH"""
+>DONE? CLICK THE RUNNING MAN UNTIL A BEACH"""
 
 [[way]]
 when = ["island=16", "free16!=4", "sails!=65535", "sailed=0"]
 marks = [["1", 8438, 4744]]
 stands = { "1" = [8439, 4745] }
+steps = [
+  { to = "1", go = "Deborah Lamb", talk = { way = "the scales: reason", ask = "the burning house: she kills Benson", got = [["alive21=0"]] }, done = [["alive21=0"], ["goal1!=0"]] },
+]
 
 [[page]]
 at = 2
@@ -2519,7 +2675,7 @@ text = """
 DARK? ON THE GROUND PRESS I: NIGHT GLASSES
 A TANK AND JEEPS ARE NEAR HIM: BE QUICK
 HELICOPTER BETWEEN YOU TWO? WALK AROUND IT
->CLICK THE RUNNING MAN UNTIL YOU SEE A BEACH"""
+>DONE? CLICK THE RUNNING MAN UNTIL A BEACH"""
 
 [[way]]
 when = ["island=17", "free17!=4", "sails!=65535", "sailed=0"]
@@ -2545,12 +2701,19 @@ text = """
   UP, GOLD KEY, EXIT. CLICK THE RUNNING MAN
 4 LAWRENCE: THUMBS UP, EXIT. NO BLINDFOLD
 5 ELLIS: THUMBS UP, WAIT 20 SEC, EXIT TWICE
->CLICK THE RUNNING MAN UNTIL YOU SEE A BEACH"""
+>DONE? CLICK THE RUNNING MAN UNTIL A BEACH"""
 
 [[way]]
 when = ["island=18", "free18!=4", "sails!=65535", "sailed=0"]
 marks = [["1", 6988, 3688], ["2", 7140, 3604], ["3", 7228, 3924], ["4", 7144, 4064], ["5", 7096, 3846]]
 stands = { "1" = [6989, 3689], "2" = [7141, 3605], "3" = [7229, 3925], "4" = [7145, 4065], "5" = [7097, 3847] }
+steps = [
+  { to = "1", go = "Hugh Evans", talk = { way = "the smile: charm" }, done = [["goal4!=0"], ["helps7!=0"]] },
+  { to = "2", go = "Mavis Banks", talk = { way = "the money: bribery", ask = "the pistol: she has the documents", got = [["papers!=0"]] }, done = [["papers!=0"], ["goal2!=0"]] },
+  { to = "3", go = "Elizabeth Shaw", talk = { ask = "the hat: her friends will help you", got = [["eager17!=0"]] }, done = [["eager17!=0"], ["helps17!=0"]] },
+  { to = "4", go = "Audrey Lawrence", talk = {  }, done = [["helps17!=0"]] },
+  { to = "5", go = "Captain Ellis", talk = {  }, done = [["goal1!=0"]] },
+]
 
 [[page]]
 at = 2
@@ -2570,7 +2733,7 @@ text = """
 WITH W ALONE YOU HIT A HILL IN 8 SECONDS
 SHOTS FROM FAR AWAY FALL SHORT: GET CLOSE
 YOU START WITH THE KNIFE: PRESS TAB ONCE
->CLICK THE RUNNING MAN UNTIL YOU SEE A BEACH"""
+>DONE? CLICK THE RUNNING MAN UNTIL A BEACH"""
 
 [[way]]
 when = ["island=19", "free19!=4", "sails!=65535", "sailed=0"]
@@ -2596,7 +2759,7 @@ text = """
 5 W: BLOW UP EVERYTHING ON BOULDER PENINSULA
 >WATCH OUT
 6 ENEMY JEEPS NEAR BOULDER PENINSULA
->CLICK THE RUNNING MAN UNTIL YOU SEE A BEACH"""
+>DONE? CLICK THE RUNNING MAN UNTIL A BEACH"""
 
 [[page]]
 at = 2
@@ -2632,12 +2795,17 @@ text = """
   E: TALK. SMILE, 3RD ICON, THUMBS UP
 NOBODY THERE? WALK TOWARD THE WHITE DOT
 CLICK ONLY ON OPEN PAGES, OR YOU WILL SHOOT
->CLICK THE RUNNING MAN UNTIL YOU SEE A BEACH"""
+>DONE? CLICK THE RUNNING MAN UNTIL A BEACH"""
 
 [[way]]
 when = ["island=21", "free21!=4", "sails!=65535", "sailed=0"]
 marks = [["1", 9364, 5914], ["2", 9300, 5908], ["3", 9150, 5754]]
 stands = { "1" = [9365, 5915], "3" = [9151, 5755] }
+steps = [
+  { to = "1", go = "Cadi Tozer", talk = { way = "the smile: charm", ask = "the burning house: he blows up Feraigat Fields", got = [["goal1!=0"]] }, done = [["goal1!=0"]] },
+  { to = "2", go = "Major Baikie", near = 8, like = ["shoot"], shoot = true, done = [["alive6=0"], ["goal2!=0"]] },
+  { to = "3", go = "Soraya Gabirol", talk = { way = "the smile: charm", ask = "the burning house: she kills Hilmi", got = [["alive12=0"]] }, done = [["alive12=0"], ["goal3!=0"]] },
+]
 
 [[page]]
 at = 2
@@ -2657,7 +2825,7 @@ text = """
   SHAKE HANDS
 4 S: SHOOT GOVERNOR ZWIDE TOZER AT SITAMPIKA
 SHOOT: WALK TOWARD HIM, HOLDING W AND SPACE
->CLICK THE RUNNING MAN UNTIL YOU SEE A BEACH"""
+>DONE? CLICK THE RUNNING MAN UNTIL A BEACH"""
 
 [[way]]
 when = ["island=22", "free22!=4", "sails!=65535", "sailed=0"]
@@ -2683,7 +2851,7 @@ text = """
 4 NE: DOCUMENTS IN A BOX AT LODI SCAR (E)
 5 NE: DIVE AND HIT THE BASE AT BIRD WATER
 6 E: HIT BIRD LOWLANDS FACTORY. N: D'ANGELI
->CLICK THE RUNNING MAN UNTIL YOU SEE A BEACH"""
+>DONE? CLICK THE RUNNING MAN UNTIL A BEACH"""
 
 [[page]]
 at = 2
@@ -2719,12 +2887,18 @@ text = """
   TALK TO EACH OF THEM, THUMBS UP, EXIT
 NO HELICOPTER? DO THE SAME ON FOOT, YOU SWIM
 BLACK SCREEN? WAIT TO SEE LAND, THEN PRESS M
->CLICK THE RUNNING MAN UNTIL YOU SEE A BEACH"""
+>DONE? CLICK THE RUNNING MAN UNTIL A BEACH"""
 
 [[way]]
 when = ["island=24", "free24!=4", "sails!=65535", "sailed=0"]
 marks = [["1", 6553, 2907], ["2", 5508, 3204], ["3", 5524, 2608], ["4", 5160, 2192]]
 stands = { "1" = [6556, 2906], "2" = [5509, 3205], "3" = [5527, 2607], "4" = [5163, 2191] }
+steps = [
+  { to = "1", go = "Amilcar Tsombe", talk = { ask = "the hat: his friends will help you", got = [["eager4!=0"]] }, done = [["eager4!=0"]] },
+  { to = "2", go = "Muhmar Zaghlul", talk = {  }, done = [["goal2!=0"]] },
+  { to = "3", go = "Abbas Tabari", talk = {  }, done = [["goal1!=0"]] },
+  { to = "4", go = "Houshang Biskra", talk = {  }, done = [["goal3!=0"]] },
+]
 
 [[page]]
 at = 2
@@ -2743,7 +2917,7 @@ text = """
 AVOID ROBERT PALMER: HE WILL BETRAY YOU
 AVOID LEONARD SHAW: HE WILL BETRAY YOU
 5 ENEMY TRUCKS NEAR QARRA
->CLICK THE RUNNING MAN UNTIL YOU SEE A BEACH"""
+>DONE? CLICK THE RUNNING MAN UNTIL A BEACH"""
 
 [[page]]
 at = 2
@@ -2775,7 +2949,7 @@ text = """
 4 W: BLOW UP THE TOWN HALL AT ASALI REACH
 >WATCH OUT
 24 ENEMY JEEPS NEAR HOLMES
->CLICK THE RUNNING MAN UNTIL YOU SEE A BEACH"""
+>DONE? CLICK THE RUNNING MAN UNTIL A BEACH"""
 
 [[page]]
 at = 2
@@ -2811,7 +2985,7 @@ text = """
 7 AFTER PRISON TALK TO ALAMI, THEN ELLIS
 8 E: SHAKE HANDS WITH SAMANTHA WHITE
 AVOID YVONNE WILLIAMS: SHE WILL BETRAY YOU
->CLICK THE RUNNING MAN UNTIL YOU SEE A BEACH"""
+>DONE? CLICK THE RUNNING MAN UNTIL A BEACH"""
 
 [[page]]
 at = 2
@@ -2844,7 +3018,7 @@ text = """
 >WATCH OUT
 AVOID BERNADETTE LARROSA: SHE'LL BETRAY YOU
 6 ENEMY ZEPPELINS NEAR MU'TAB SEA
->CLICK THE RUNNING MAN UNTIL YOU SEE A BEACH"""
+>DONE? CLICK THE RUNNING MAN UNTIL A BEACH"""
 
 [[page]]
 at = 2
@@ -2879,7 +3053,7 @@ text = """
 7 SHAKE HANDS WITH SHIREEN IBN MUSA
 8 SHAKE HANDS WITH BIANCA FREGONA AGAIN
 12 ENEMY TANKS NEAR IBN MUSA
->CLICK THE RUNNING MAN UNTIL YOU SEE A BEACH"""
+>DONE? CLICK THE RUNNING MAN UNTIL A BEACH"""
 
 [[way]]
 when = ["island=29", "free29!=4", "sails!=65535", "sailed=0"]
@@ -2905,7 +3079,7 @@ text = """
 8 S: TALK TO BOSIU ALOOMA, TAKE DOCUMENTS
 AVOID MOUMIE AND SIEGLER: THEY BETRAY YOU
 8 ENEMY ZEPPELINS NEAR LUMAS
->CLICK THE RUNNING MAN UNTIL YOU SEE A BEACH"""
+>DONE? CLICK THE RUNNING MAN UNTIL A BEACH"""
 
 [[page]]
 at = 2
@@ -2940,7 +3114,7 @@ text = """
 5 E: BLOW UP THE BANK AT IRONSTONE FLATS
 AVOID SOPHIA ALBACH: SHE WILL BETRAY YOU
 12 ENEMY TANKS NEAR HILMI
->CLICK THE RUNNING MAN UNTIL YOU SEE A BEACH"""
+>DONE? CLICK THE RUNNING MAN UNTIL A BEACH"""
 
 [[page]]
 at = 2
@@ -2974,7 +3148,7 @@ text = """
 5 HERKI: GET CONTACTS FROM YAZID TABARI
 6 NW: GET CONTACTS FROM INDRA QARMAT
 7 W: SHAKE HANDS WITH GENERAL HAMDAN BUSTANI
->CLICK THE RUNNING MAN UNTIL YOU SEE A BEACH"""
+>DONE? CLICK THE RUNNING MAN UNTIL A BEACH"""
 
 [[page]]
 at = 2
@@ -3008,12 +3182,15 @@ text = """
 >WATCH OUT
 E ONLY AT THE HANDSHAKE, NOT THE LEAPING MAN
 MONEY OR THE KNIFE MAKES HER REFUSE FOR GOOD
->CLICK THE RUNNING MAN UNTIL YOU SEE A BEACH"""
+>DONE? CLICK THE RUNNING MAN UNTIL A BEACH"""
 
 [[way]]
 when = ["island=34", "free34!=4", "sails!=65535", "sailed=0"]
 marks = [["1", 4770, 1272]]
 stands = { "1" = [4773, 1271] }
+steps = [
+  { to = "1", go = "Lisa McDonald", talk = { way = "the scales: reason", ask = "the burning house: she kills the Admiral", got = [["alive0=0"]] }, done = [["alive0=0"], ["goal1!=0"]] },
+]
 
 [[page]]
 at = 2
@@ -3034,12 +3211,18 @@ text = """
 4 E: TALK TO CAPTAIN AL-HAMID, DO THE SAME
 >WATCH OUT
 CONDITION 1 PAGE: WAIT 15 SEC, EXIT TWICE
->CLICK THE RUNNING MAN UNTIL YOU SEE A BEACH"""
+>DONE? CLICK THE RUNNING MAN UNTIL A BEACH"""
 
 [[way]]
 when = ["island=35", "free35!=4", "sails!=65535", "sailed=0"]
 marks = [["1", 4000, 1454], ["2", 4314, 1260], ["3", 4415, 1511], ["4", 4439, 1521]]
 stands = { "1" = [4000.5, 1454.5], "2" = [4315, 1261], "3" = [4416, 1512], "4" = [4440, 1522] }
+steps = [
+  { to = "1", go = "a box of documents", near = 8, like = ["box"], done = [["papers!=0"]] },
+  { to = "2", go = "Father Yenulevitch", talk = {  }, done = [["met10!=0"]] },
+  { to = "3", go = "Bishop Williamson", talk = {  }, done = [["goal2!=0"]] },
+  { to = "4", go = "Captain al-Hamid", talk = {  }, done = [["goal1!=0"]] },
+]
 
 [[page]]
 at = 2
@@ -3060,7 +3243,7 @@ text = """
   SHAKE HANDS
 >WATCH OUT
 6 ENEMY TRUCKS NEAR PEARSON
->CLICK THE RUNNING MAN UNTIL YOU SEE A BEACH"""
+>DONE? CLICK THE RUNNING MAN UNTIL A BEACH"""
 
 [[way]]
 when = ["island=36", "free36!=4", "sails!=65535", "sailed=0"]
@@ -3086,7 +3269,7 @@ text = """
 5 NE: BLOW UP THE POLICE HQ AT FORTE FIELDS
 6 SHAKE HANDS WITH KITOMPA KAUNDA
 7 W: SHAKE HANDS WITH LOBENGULA YOULOU
->CLICK THE RUNNING MAN UNTIL YOU SEE A BEACH"""
+>DONE? CLICK THE RUNNING MAN UNTIL A BEACH"""
 
 [[page]]
 at = 2
@@ -3122,7 +3305,7 @@ text = """
   SHAKE HANDS, THEN CLICK DECEPTION
 5 S: JUST SHAKE HANDS WITH HAZAR AMIN
 6 W: SHOOT ALBERT HARPER ON SILVEIRO ISLAND
->CLICK THE RUNNING MAN UNTIL YOU SEE A BEACH"""
+>DONE? CLICK THE RUNNING MAN UNTIL A BEACH"""
 
 [[page]]
 at = 2
@@ -3156,7 +3339,7 @@ text = """
 6 SW: TALK TO HAROLD LAWRENCE, CLICK REASON
 7 W: SHAKE HANDS WITH NANDI FABRAL
 8 NW: BLOW UP THE FACTORY AT VOLCANO SISTER
->CLICK THE RUNNING MAN UNTIL YOU SEE A BEACH"""
+>DONE? CLICK THE RUNNING MAN UNTIL A BEACH"""
 
 [[page]]
 at = 2
@@ -3190,12 +3373,17 @@ text = """
 5 BACK TO MOUMIE, AT THE HOUSE WITH TWO RED
   PILLARS. THIS TIME HE JOINS YOU
 TIRED FROM WALKING OR SWIMMING? F2, 8 HOURS
->CLICK THE RUNNING MAN UNTIL YOU SEE A BEACH"""
+>DONE? CLICK THE RUNNING MAN UNTIL A BEACH"""
 
 [[way]]
 when = ["island=40", "free40!=4", "sails!=65535", "sailed=0"]
 marks = [["1", 972, 784], ["2", 570, 863], ["3,5", 642, 543]]
 stands = { "1" = [973, 785], "2" = [573, 862], "3,5" = [645, 542] }
+steps = [
+  { to = "1", go = "Linda Davies", talk = {  }, done = [["met17!=0"]] },
+  { to = "2", go = "Neil Gregory", talk = {  }, done = [["met8!=0"]] },
+  { to = "3,5", go = "Lord Moumie", talk = {  }, done = [["goal1!=0"]] },
+]
 
 [[page]]
 at = 2
@@ -3216,7 +3404,7 @@ text = """
 4 W: SCOWCROFT (REASON): CONTACTS, SHOOT HIM
 5 NE: HAVE PEARSON AMBUSH THE 20 MINISUBS
 6 E: TALK TO HUGHES, AND AGAIN AFTER PRISON
->CLICK THE RUNNING MAN UNTIL YOU SEE A BEACH"""
+>DONE? CLICK THE RUNNING MAN UNTIL A BEACH"""
 
 [[page]]
 at = 2
@@ -3249,7 +3437,7 @@ text = """
   SHAKE HANDS
 >WATCH OUT
 15 ENEMY FLYING BOATS NEAR LION POINT
->CLICK THE RUNNING MAN UNTIL YOU SEE A BEACH"""
+>DONE? CLICK THE RUNNING MAN UNTIL A BEACH"""
 
 [[page]]
 at = 2

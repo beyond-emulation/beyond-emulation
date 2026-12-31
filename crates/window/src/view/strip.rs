@@ -5,6 +5,7 @@ const PART: usize = 32;
 const LEAST: usize = 24;
 const SIDE: i32 = 64;
 const NARROW: i32 = 8;
+const SMALLEST: i32 = 9;
 const LOW: Duration = Duration::from_secs(4);
 const FLOW: u32 = DT_CENTER | DT_WORDBREAK | DT_NOPREFIX;
 
@@ -36,10 +37,19 @@ unsafe extern "system" fn paint(hwnd: HWND, message: u32, w: WPARAM, l: LPARAM) 
     GetClientRect(hwnd, &mut room);
     FillRect(dc, &room, GetStockObject(BLACK_BRUSH) as HBRUSH);
     let many = GetWindowTextW(hwnd, text.as_mut_ptr(), text.len() as i32);
-    let font = letters(GetWindowLongPtrW(hwnd, GWLP_USERDATA) as i32);
-    let old = SelectObject(dc, font);
-    let mut needs = RECT { right: room.right, ..Default::default() };
-    DrawTextW(dc, text.as_ptr(), many, &mut needs, FLOW | DT_CALCRECT);
+    let mut letter = GetWindowLongPtrW(hwnd, GWLP_USERDATA) as i32;
+    let (font, old, needs) = loop {
+        let mut needs = RECT { right: room.right, ..Default::default() };
+        let font = letters(letter);
+        let old = SelectObject(dc, font);
+        DrawTextW(dc, text.as_ptr(), many, &mut needs, FLOW | DT_CALCRECT);
+        if needs.bottom <= room.bottom || letter <= SMALLEST {
+            break (font, old, needs);
+        }
+        SelectObject(dc, old);
+        DeleteObject(font);
+        letter -= 1;
+    };
     room.top = ((room.bottom - needs.bottom) / 2).max(0);
     SetBkMode(dc, TRANSPARENT as i32);
     SetTextColor(dc, INK);

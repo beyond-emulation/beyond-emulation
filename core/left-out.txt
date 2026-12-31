@@ -46,3 +46,4 @@ src/builtin/textutil.cpp
 src/builtin/xcopy_exe.cpp
 src/builtin/zip.cpp
 src/hardware/imfc_rom.c
+third_party/SDL2/src/timer/unix/SDL_systimer.c

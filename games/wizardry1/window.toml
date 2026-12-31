@@ -8,6 +8,7 @@ intro = """
 +7928 press s
 +6600 mark play
 """
+commands = [["Save anywhere","Save now   F8","f8"],["Save anywhere","Load save   F9","f9"]]
 exercise = """
 +3900 press g
 +1700 pad b

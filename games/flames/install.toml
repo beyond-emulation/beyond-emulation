@@ -17,7 +17,7 @@ letters = [[207,6,8,9], [204,24,12,9], [234,40,15,9], [294,36,20,13]]
 "Driving of today" = "On land: W/S or the triggers drive forward and back, A/D or the left stick steers, X or gamepad B stops."
 "Boats of today" = "On and under water: the same keys as for driving. In a submarine, R/F or the right stick goes up and down."
 "Flying of today" = "In the air: the same keys. R/F or the right stick climbs and dives. Pulling the left stick back also climbs."
-"Level flight" = "The nose returns to level when you let go. With this off, it stays where you left it."
+"Level flight" = "The nose returns to level when you let go. Off: it stays where you left it, as it always does in a helicopter that stands still."
 "Look up and down" = "Use R/F, the right stick or the mouse to look up and down. It is precise enough to aim on foot and in the tank."
 "Aim with the mouse" = "Turn and aim with the mouse. Click in the game to capture the mouse, press Alt to release it."
 "Aiming mark" = "A white dot with a black outline shows where you are aiming the pistol, automatic weapons or tank gun."
@@ -27,6 +27,7 @@ letters = [[207,6,8,9], [204,24,12,9], [234,40,15,9], [294,36,20,13]]
 "One key back" = "Esc or gamepad B closes any screen. M also closes the map."
 "Choose with the mouse" = "In menus and on the map, click an icon or a place to select it."
 "Words on the picture" = "Short messages tell you when E finds nothing, your vehicle is lost or you are setting a route on the map."
+"Next step on the picture" = "The line under the picture says where to go next, how far it is, what to do there and who shoots at you. It also says what to click between the missions. The way itself: Lobos and Dhafra so far."
 "Numbers of the way on the map" = "The steps from the help pages are shown as numbers on the map. Click a number to choose exactly that place."
 "Pause while away" = "The game pauses while you use a menu or another window. After loading, it waits for a key or a click."
 "Save anywhere" = "F8 saves, F9 loads. The Play menu keeps every F8 save, plus autosaves at each arrival and every five minutes."
@@ -51,6 +52,8 @@ Controls = "F11 or a click of the left stick shows and hides the list of keys. P
 "F4 goes on" = "F4 always resumes your route, even after gunfire or after you stopped with X."
 "A click beside a person talks" = "On foot, when you see the handshake icon, a left click starts the talk. Space still attacks."
 "People white on the radar" = "People are white dots on the radar, no longer brown ones that are hard to tell from the orange houses."
+"Straight walk when wounded" = "After a head wound the view stays straight while you walk or drive. In the original it swung left and right until the wound had healed."
+"No buzz after the music" = "Notes left over from the music no longer hang on as a buzz while you walk, drive or fly."
 
 [names]
 "Steady pace" = "Steady game speed"
@@ -68,6 +71,7 @@ Controls = "F11 or a click of the left stick shows and hides the list of keys. P
 "One key back" = "Esc closes any screen"
 "Choose with the mouse" = "Point-and-click menus and map"
 "Words on the picture" = "On-screen hints"
+"Next step on the picture" = "Directions to the next step"
 "Numbers of the way on the map" = "Numbered steps on the map"
 "Pause while away" = "Auto-pause"
 Controls = "F11 help screen"
@@ -90,6 +94,8 @@ Controls = "F11 help screen"
 "F4 goes on" = "F4 resumes the route"
 "A click beside a person talks" = "Click to talk"
 "People white on the radar" = "White radar dots for people"
+"Straight walk when wounded" = "No swaying when wounded"
+"No buzz after the music" = "Fix: buzzing sound"
 
 [needs]
 "A click beside a person talks" = "Fire while held"
